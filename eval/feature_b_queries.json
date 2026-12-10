@@ -1,0 +1,591 @@
+{
+  "about": "Part 3 Feature B evaluation set. Graded relevance judgments over the 20 paintings in materials/styles/. Written by a human by looking at the 20 paintings themselves BEFORE any CLIP model was run on them, so the judgments cannot be circular. Grades: 2 = clearly what the query asks for, 1 = partially matches, absent = not relevant (0). The dev split is used to develop and tune the improvement; the test split is touched only for the final reported comparison. A third split, 'final', holds 20 additional queries written later by the same procedure (from the paintings, with no model output visible). It exists because the first held-out split was scored once under a protocol that turned out to be flawed: the candidate configuration had been selected by its fit on the development queries, which is exactly what the trained ranking head optimises. The corrected protocol selects by cross-validation inside the development split, and the 'final' split provides a clean, never-before-scored test set.",
+  "grades": {
+    "2": "clearly relevant",
+    "1": "partially relevant",
+    "0": "not relevant (omitted)"
+  },
+  "queries": [
+    {
+      "id": "q01",
+      "split": "dev",
+      "text": "short visible dots of pure colour, pointillism",
+      "rel": {
+        "seurat-grande-jatte.jpg": 2,
+        "signac-les-andelys.jpg": 2,
+        "cross-beach-at-cabasson.jpg": 2,
+        "vangogh-self-portrait-1887.jpg": 1,
+        "seurat-bathers-study.jpg": 1
+      }
+    },
+    {
+      "id": "q02",
+      "split": "test",
+      "text": "a calm sunny park with people relaxing",
+      "rel": {
+        "seurat-grande-jatte.jpg": 2,
+        "vangogh-poets-garden.jpg": 1,
+        "seurat-bathers-study.jpg": 1,
+        "signac-les-andelys.jpg": 1
+      }
+    },
+    {
+      "id": "q03",
+      "split": "dev",
+      "text": "a dark smoky nightclub crowded with people",
+      "rel": {
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 2
+      }
+    },
+    {
+      "id": "q04",
+      "split": "test",
+      "text": "flowers arranged in a vase on a table",
+      "rel": {
+        "cezanne-vase-of-tulips.jpg": 2,
+        "redon-still-life-with-flowers.jpg": 2,
+        "cezanne-basket-of-apples.jpg": 1,
+        "vangogh-la-berceuse.jpg": 1
+      }
+    },
+    {
+      "id": "q05",
+      "split": "dev",
+      "text": "bright flat areas of unmixed colour with strong outlines",
+      "rel": {
+        "gauguin-mahana-no-atua.jpg": 2,
+        "vangogh-bedroom.jpg": 2,
+        "gauguin-te-raau-rahi.jpg": 2,
+        "vangogh-la-berceuse.jpg": 1
+      }
+    },
+    {
+      "id": "q06",
+      "split": "test",
+      "text": "a blue sea seen from above a hillside town",
+      "rel": {
+        "cezanne-bay-of-marseille.jpg": 2,
+        "cross-beach-at-cabasson.jpg": 1
+      }
+    },
+    {
+      "id": "q07",
+      "split": "dev",
+      "text": "a portrait of a single person facing the viewer",
+      "rel": {
+        "vangogh-self-portrait-1887.jpg": 2,
+        "vangogh-la-berceuse.jpg": 2
+      }
+    },
+    {
+      "id": "q08",
+      "split": "test",
+      "text": "thick swirling brushstrokes in blue and orange",
+      "rel": {
+        "vangogh-self-portrait-1887.jpg": 2,
+        "vangogh-drinkers.jpg": 1,
+        "vangogh-fishing-in-spring.jpg": 1
+      }
+    },
+    {
+      "id": "q09",
+      "split": "dev",
+      "text": "a tropical scene with exotic plants and warm pink tones",
+      "rel": {
+        "gauguin-mahana-no-atua.jpg": 2,
+        "gauguin-te-raau-rahi.jpg": 2
+      }
+    },
+    {
+      "id": "q10",
+      "split": "test",
+      "text": "a quiet green forest, muted and subdued",
+      "rel": {
+        "vuillard-window-overlooking-the-woods.jpg": 2,
+        "vangogh-poets-garden.jpg": 1,
+        "gauguin-te-raau-rahi.jpg": 1
+      }
+    },
+    {
+      "id": "q11",
+      "split": "dev",
+      "text": "a river with a bridge and a small boat",
+      "rel": {
+        "vangogh-fishing-in-spring.jpg": 2,
+        "signac-les-andelys.jpg": 1,
+        "seurat-bathers-study.jpg": 1
+      }
+    },
+    {
+      "id": "q12",
+      "split": "test",
+      "text": "the inside of a room with furniture",
+      "rel": {
+        "vangogh-bedroom.jpg": 2,
+        "cezanne-vase-of-tulips.jpg": 1,
+        "lautrec-at-the-moulin-rouge.jpg": 1,
+        "lautrec-moulin-de-la-galette.jpg": 1
+      }
+    },
+    {
+      "id": "q13",
+      "split": "dev",
+      "text": "warm reds and oranges, fruit laid out on a cloth",
+      "rel": {
+        "cezanne-basket-of-apples.jpg": 2
+      }
+    },
+    {
+      "id": "q14",
+      "split": "test",
+      "text": "a sandy beach with bathers at the water's edge",
+      "rel": {
+        "cross-beach-at-cabasson.jpg": 2,
+        "seurat-bathers-study.jpg": 2
+      }
+    },
+    {
+      "id": "q15",
+      "split": "dev",
+      "text": "a dreamy soft composition with blurred edges and pastel colour",
+      "rel": {
+        "redon-still-life-with-flowers.jpg": 2,
+        "gauguin-mahana-no-atua.jpg": 1
+      }
+    },
+    {
+      "id": "q16",
+      "split": "test",
+      "text": "geometric blocky shapes that build up the landscape",
+      "rel": {
+        "cezanne-bay-of-marseille.jpg": 2,
+        "cezanne-basket-of-apples.jpg": 1
+      }
+    },
+    {
+      "id": "q17",
+      "split": "dev",
+      "text": "a cheerful yellow and green summer garden",
+      "rel": {
+        "vangogh-poets-garden.jpg": 2,
+        "seurat-grande-jatte.jpg": 1,
+        "gauguin-te-raau-rahi.jpg": 1
+      }
+    },
+    {
+      "id": "q18",
+      "split": "test",
+      "text": "a grey, cold, overcast city street",
+      "rel": {
+        "vangogh-moulin-de-blute-fin.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 1
+      }
+    },
+    {
+      "id": "q19",
+      "split": "dev",
+      "text": "people sitting around a table drinking",
+      "rel": {
+        "vangogh-drinkers.jpg": 2,
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 1
+      }
+    },
+    {
+      "id": "q20",
+      "split": "test",
+      "text": "a woman in a green dress against a decorative floral background",
+      "rel": {
+        "vangogh-la-berceuse.jpg": 2
+      }
+    },
+    {
+      "id": "q21",
+      "split": "dev",
+      "text": "deep blues dominating the whole picture",
+      "rel": {
+        "cezanne-bay-of-marseille.jpg": 2,
+        "vangogh-self-portrait-1887.jpg": 1,
+        "vangogh-drinkers.jpg": 1,
+        "vangogh-fishing-in-spring.jpg": 1
+      }
+    },
+    {
+      "id": "q22",
+      "split": "test",
+      "text": "a village with pale roofs beside the water",
+      "rel": {
+        "signac-les-andelys.jpg": 2,
+        "cezanne-bay-of-marseille.jpg": 2
+      }
+    },
+    {
+      "id": "q23",
+      "split": "dev",
+      "text": "an intense emotional face full of nervous energy",
+      "rel": {
+        "vangogh-self-portrait-1887.jpg": 2,
+        "vangogh-drinkers.jpg": 1
+      }
+    },
+    {
+      "id": "q24",
+      "split": "test",
+      "text": "a flat decorative pattern, almost like a tapestry",
+      "rel": {
+        "gauguin-mahana-no-atua.jpg": 2,
+        "vangogh-la-berceuse.jpg": 2,
+        "vuillard-window-overlooking-the-woods.jpg": 1,
+        "vangogh-bedroom.jpg": 1
+      }
+    },
+    {
+      "id": "q25",
+      "split": "dev",
+      "text": "one tall tree dominating the composition",
+      "rel": {
+        "gauguin-te-raau-rahi.jpg": 2,
+        "vangogh-poets-garden.jpg": 1,
+        "vuillard-window-overlooking-the-woods.jpg": 1
+      }
+    },
+    {
+      "id": "q26",
+      "split": "test",
+      "text": "soft light falling on water in springtime",
+      "rel": {
+        "vangogh-fishing-in-spring.jpg": 2,
+        "seurat-bathers-study.jpg": 2,
+        "signac-les-andelys.jpg": 1
+      }
+    },
+    {
+      "id": "q27",
+      "split": "dev",
+      "text": "dark earthy browns and blacks",
+      "rel": {
+        "lautrec-moulin-de-la-galette.jpg": 2,
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "redon-still-life-with-flowers.jpg": 1
+      }
+    },
+    {
+      "id": "q28",
+      "split": "test",
+      "text": "a crowded social evening lit by artificial light",
+      "rel": {
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 2,
+        "vangogh-moulin-de-blute-fin.jpg": 1
+      }
+    },
+    {
+      "id": "q29",
+      "split": "dev",
+      "text": "a still life with a dark glass bottle",
+      "rel": {
+        "cezanne-basket-of-apples.jpg": 2,
+        "cezanne-vase-of-tulips.jpg": 1
+      }
+    },
+    {
+      "id": "q30",
+      "split": "test",
+      "text": "pink and lilac colours",
+      "rel": {
+        "gauguin-mahana-no-atua.jpg": 2,
+        "cross-beach-at-cabasson.jpg": 1,
+        "redon-still-life-with-flowers.jpg": 1
+      }
+    },
+    {
+      "id": "q31",
+      "split": "dev",
+      "text": "a wide open landscape with distant hills",
+      "rel": {
+        "cezanne-bay-of-marseille.jpg": 2,
+        "signac-les-andelys.jpg": 2,
+        "vuillard-window-overlooking-the-woods.jpg": 1
+      }
+    },
+    {
+      "id": "q32",
+      "split": "test",
+      "text": "children playing outdoors in the sun",
+      "rel": {
+        "cross-beach-at-cabasson.jpg": 2,
+        "gauguin-te-raau-rahi.jpg": 1,
+        "seurat-grande-jatte.jpg": 1
+      }
+    },
+    {
+      "id": "q33",
+      "split": "dev",
+      "text": "a bedroom with yellow wooden furniture",
+      "rel": {
+        "vangogh-bedroom.jpg": 2
+      }
+    },
+    {
+      "id": "q34",
+      "split": "test",
+      "text": "strong vertical brush marks of grass and field",
+      "rel": {
+        "vangogh-poets-garden.jpg": 2,
+        "seurat-bathers-study.jpg": 1,
+        "gauguin-te-raau-rahi.jpg": 1
+      }
+    },
+    {
+      "id": "q35",
+      "split": "dev",
+      "text": "street lamps and a wooden terrace near a windmill",
+      "rel": {
+        "vangogh-moulin-de-blute-fin.jpg": 2
+      }
+    },
+    {
+      "id": "q36",
+      "split": "test",
+      "text": "harsh contrast between bold complementary colours",
+      "rel": {
+        "vangogh-la-berceuse.jpg": 2,
+        "vangogh-self-portrait-1887.jpg": 2,
+        "gauguin-mahana-no-atua.jpg": 1
+      }
+    },
+    {
+      "id": "q37",
+      "split": "dev",
+      "text": "a melancholy, gloomy mood",
+      "rel": {
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "redon-still-life-with-flowers.jpg": 1,
+        "vangogh-moulin-de-blute-fin.jpg": 1,
+        "lautrec-moulin-de-la-galette.jpg": 1
+      }
+    },
+    {
+      "id": "q38",
+      "split": "test",
+      "text": "a bright cheerful seaside holiday feeling",
+      "rel": {
+        "cross-beach-at-cabasson.jpg": 2,
+        "signac-les-andelys.jpg": 2,
+        "cezanne-bay-of-marseille.jpg": 1
+      }
+    },
+    {
+      "id": "q39",
+      "split": "dev",
+      "text": "many small human figures scattered across a landscape",
+      "rel": {
+        "seurat-grande-jatte.jpg": 2,
+        "signac-les-andelys.jpg": 1,
+        "gauguin-te-raau-rahi.jpg": 1,
+        "cross-beach-at-cabasson.jpg": 1
+      }
+    },
+    {
+      "id": "q40",
+      "split": "test",
+      "text": "a close-up of a bearded man's face",
+      "rel": {
+        "vangogh-self-portrait-1887.jpg": 2
+      }
+    },
+    {
+      "id": "q41",
+      "split": "final",
+      "text": "thick impasto paint with visible ridges",
+      "rel": {
+        "vangogh-self-portrait-1887.jpg": 2,
+        "vangogh-la-berceuse.jpg": 1,
+        "vangogh-drinkers.jpg": 1
+      }
+    },
+    {
+      "id": "q42",
+      "split": "final",
+      "text": "a small boat on calm water",
+      "rel": {
+        "vangogh-fishing-in-spring.jpg": 2,
+        "signac-les-andelys.jpg": 1
+      }
+    },
+    {
+      "id": "q43",
+      "split": "final",
+      "text": "an urban crowd seen from behind",
+      "rel": {
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 2,
+        "vangogh-moulin-de-blute-fin.jpg": 1
+      }
+    },
+    {
+      "id": "q44",
+      "split": "final",
+      "text": "a garden in full bloom",
+      "rel": {
+        "vangogh-poets-garden.jpg": 2,
+        "gauguin-te-raau-rahi.jpg": 1,
+        "cezanne-vase-of-tulips.jpg": 1
+      }
+    },
+    {
+      "id": "q45",
+      "split": "final",
+      "text": "strong diagonal perspective lines leading into the distance",
+      "rel": {
+        "vangogh-moulin-de-blute-fin.jpg": 2,
+        "seurat-grande-jatte.jpg": 1,
+        "signac-les-andelys.jpg": 1
+      }
+    },
+    {
+      "id": "q46",
+      "split": "final",
+      "text": "muted olive and khaki tones",
+      "rel": {
+        "vuillard-window-overlooking-the-woods.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 1,
+        "vangogh-poets-garden.jpg": 1
+      }
+    },
+    {
+      "id": "q47",
+      "split": "final",
+      "text": "a single piece of furniture as the main subject",
+      "rel": {
+        "vangogh-bedroom.jpg": 2
+      }
+    },
+    {
+      "id": "q48",
+      "split": "final",
+      "text": "dense foliage filling the frame",
+      "rel": {
+        "gauguin-te-raau-rahi.jpg": 2,
+        "vuillard-window-overlooking-the-woods.jpg": 2,
+        "vangogh-poets-garden.jpg": 1
+      }
+    },
+    {
+      "id": "q49",
+      "split": "final",
+      "text": "white and cream highlights on draped fabric",
+      "rel": {
+        "cezanne-basket-of-apples.jpg": 2,
+        "vangogh-la-berceuse.jpg": 1
+      }
+    },
+    {
+      "id": "q50",
+      "split": "final",
+      "text": "a figure seated in a chair",
+      "rel": {
+        "vangogh-la-berceuse.jpg": 2,
+        "lautrec-at-the-moulin-rouge.jpg": 1
+      }
+    },
+    {
+      "id": "q51",
+      "split": "final",
+      "text": "sunlight reflecting off the sea",
+      "rel": {
+        "cross-beach-at-cabasson.jpg": 2,
+        "cezanne-bay-of-marseille.jpg": 1
+      }
+    },
+    {
+      "id": "q52",
+      "split": "final",
+      "text": "tiny separated brush dots in blue and green",
+      "rel": {
+        "signac-les-andelys.jpg": 2,
+        "seurat-grande-jatte.jpg": 2,
+        "cross-beach-at-cabasson.jpg": 1
+      }
+    },
+    {
+      "id": "q53",
+      "split": "final",
+      "text": "a dark interior lit from one side",
+      "rel": {
+        "lautrec-at-the-moulin-rouge.jpg": 2,
+        "lautrec-moulin-de-la-galette.jpg": 2
+      }
+    },
+    {
+      "id": "q54",
+      "split": "final",
+      "text": "a hillside covered with houses",
+      "rel": {
+        "cezanne-bay-of-marseille.jpg": 2,
+        "signac-les-andelys.jpg": 2
+      }
+    },
+    {
+      "id": "q55",
+      "split": "final",
+      "text": "an arrangement of round fruit",
+      "rel": {
+        "cezanne-basket-of-apples.jpg": 2
+      }
+    },
+    {
+      "id": "q56",
+      "split": "final",
+      "text": "the warm yellow light of late afternoon",
+      "rel": {
+        "vangogh-poets-garden.jpg": 2,
+        "vangogh-bedroom.jpg": 1,
+        "gauguin-te-raau-rahi.jpg": 1
+      }
+    },
+    {
+      "id": "q57",
+      "split": "final",
+      "text": "stylised human figures with simplified faces",
+      "rel": {
+        "gauguin-mahana-no-atua.jpg": 2,
+        "vangogh-drinkers.jpg": 2,
+        "vangogh-la-berceuse.jpg": 1
+      }
+    },
+    {
+      "id": "q58",
+      "split": "final",
+      "text": "a bridge crossing over water",
+      "rel": {
+        "vangogh-fishing-in-spring.jpg": 2
+      }
+    },
+    {
+      "id": "q59",
+      "split": "final",
+      "text": "pale sand and shallow clear water",
+      "rel": {
+        "cross-beach-at-cabasson.jpg": 2,
+        "seurat-bathers-study.jpg": 1
+      }
+    },
+    {
+      "id": "q60",
+      "split": "final",
+      "text": "an intimate domestic scene",
+      "rel": {
+        "vangogh-bedroom.jpg": 2,
+        "vangogh-la-berceuse.jpg": 2,
+        "cezanne-vase-of-tulips.jpg": 1
+      }
+    }
+  ],
+  "splits": {
+    "dev": "develop and cross-validate",
+    "test": "first held-out evaluation (scored under the flawed protocol, reported for transparency)",
+    "final": "clean held-out evaluation, scored once under the corrected protocol"
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "content": "content_12",
+  "style": "vangogh-la-berceuse.jpg",
+  "size": 384,
+  "steps": 300,
+  "baseline": {
+    "clip_content_sim": 0.8344495296478271,
+    "ssim_content": 0.5464820265769958,
+    "edge_iou_content": 0.1747219214489615,
+    "clip_style_sim": 0.54609215259552,
+    "gram_heldout_dist": 2.894316164514521e-07,
+    "colour_emd_style": 0.10084049979252263,
+    "tv_ratio": 2.64371598655562,
+    "seconds": 25.611828327178955,
+    "content_loss": 0.1324218064546585,
+    "style_loss": 1.2038721308726963e-07,
+    "search_objective_target_prob": 0.025226151570677757
+  },
+  "enhanced": {
+    "clip_content_sim": 0.8280401229858398,
+    "ssim_content": 0.5272334814071655,
+    "edge_iou_content": 0.1495731782753928,
+    "clip_style_sim": 0.570669949054718,
+    "gram_heldout_dist": 1.4818113269754463e-07,
+    "colour_emd_style": 0.10308733255101171,
+    "tv_ratio": 2.605818769708475,
+    "seconds": 230.26996874809265,
+    "content_loss": 0.28261205554008484,
+    "style_loss": 6.041913991339243e-08,
+    "search_objective_target_prob": 0.06471753865480423,
+    "candidate": "uniformx4",
+    "trials": 9,
+    "style_weight": 4000000.0
+  },
+  "search_trace": [
+    {
+      "candidate": "uniformx1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.025226151570677757,
+      "photo_prob": 0.5440480709075928,
+      "ssim_content": 0.5419495701789856,
+      "content_loss": 0.1324218064546585,
+      "style_loss": 1.2038721308726963e-07,
+      "objective": 4.9913190610387606
+    },
+    {
+      "candidate": "finex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.028934601694345474,
+      "photo_prob": 0.5406087636947632,
+      "ssim_content": 0.5363078713417053,
+      "content_loss": 0.1205451712012291,
+      "style_loss": 1.117501824410283e-07,
+      "objective": 5.038208831884685
+    },
+    {
+      "candidate": "coarsex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.03323033079504967,
+      "photo_prob": 0.47633782029151917,
+      "ssim_content": 0.5525848865509033,
+      "content_loss": 0.14579354226589203,
+      "style_loss": 1.1366241636778796e-07,
+      "objective": 5.437065942860365
+    },
+    {
+      "candidate": "uniformx0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.019945178180933,
+      "photo_prob": 0.6340166926383972,
+      "ssim_content": 0.5584887862205505,
+      "content_loss": 0.07097739726305008,
+      "style_loss": 2.4112804908327234e-07,
+      "objective": 5.0210527194782255
+    },
+    {
+      "candidate": "finex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.019963186234235764,
+      "photo_prob": 0.5925684571266174,
+      "ssim_content": 0.5567644834518433,
+      "content_loss": 0.06733392179012299,
+      "style_loss": 2.049121263780762e-07,
+      "objective": 4.994366345364741
+    },
+    {
+      "candidate": "coarsex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.02015702798962593,
+      "photo_prob": 0.6403769850730896,
+      "ssim_content": 0.5741353034973145,
+      "content_loss": 0.07294000685214996,
+      "style_loss": 2.5451348051319655e-07,
+      "objective": 5.281962588160988
+    },
+    {
+      "candidate": "uniformx4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.06471753865480423,
+      "photo_prob": 0.26429349184036255,
+      "ssim_content": 0.5225118398666382,
+      "content_loss": 0.28261205554008484,
+      "style_loss": 6.041913991339243e-08,
+      "objective": 5.62246640023752
+    },
+    {
+      "candidate": "finex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.05815199762582779,
+      "photo_prob": 0.2965303957462311,
+      "ssim_content": 0.515679657459259,
+      "content_loss": 0.247958704829216,
+      "style_loss": 6.790730822103797e-08,
+      "objective": 5.406179471721332
+    },
+    {
+      "candidate": "coarsex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.05324987322092056,
+      "photo_prob": 0.23900647461414337,
+      "ssim_content": 0.5329650640487671,
+      "content_loss": 0.2937193512916565,
+      "style_loss": 4.9783039912654203e-08,
+      "objective": 5.594681169557054
+    }
+  ]
+}

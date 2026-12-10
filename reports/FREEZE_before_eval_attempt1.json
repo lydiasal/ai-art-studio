@@ -1,0 +1,79 @@
+{
+  "recorded_at_utc": "2026-12-08T21:45:11+00:00",
+  "purpose": "state of every artefact the final 20-photo evaluation depends on, recorded before that evaluation was run",
+  "python": "3.11.12",
+  "platform": "Darwin 25.6.0 arm64",
+  "git_commit": null,
+  "files": {
+    "student/checkpoints/style_policy.json": {
+      "exists": true,
+      "sha256": "dd1252d7431f0b23d5179fa5bab421b4c2a3cc79132347ea6784dd23057ff1f5",
+      "bytes": 1726
+    },
+    "student/checkpoints/style_classifier.pt": {
+      "exists": true,
+      "sha256": "d1a59729c9f4df3f7fdd5949fa957a30842277ef04b0862b8dca0e13fcd652aa",
+      "bytes": 44831371
+    },
+    "student/checkpoints/analyzer_final.pt": {
+      "exists": true,
+      "sha256": "7aef54ce9e83cbf37ef07c550ea63995073b00ee307f2d774a92daadfe541c8e",
+      "bytes": 44869525
+    },
+    "student/checkpoints/curator.pt": {
+      "exists": true,
+      "sha256": "05d5a709dde7825ec4e091733e8aa9caa9868b99a19a5dcc89d209b4c8a9e342",
+      "bytes": 5285
+    },
+    "student/checkpoints/ood.json": {
+      "exists": true,
+      "sha256": "1ffd518414d40a362a6beafcdcbd1235623c77432398a2871a91f0e92f35f217",
+      "bytes": 299
+    },
+    "src/nst.py": {
+      "exists": true,
+      "sha256": "2242b60640d2edf2f579b9eacfe7bbd46efde414cf3b2b96b26774a784539ef9",
+      "bytes": 12397
+    },
+    "src/enhance.py": {
+      "exists": true,
+      "sha256": "9f7093d3137b5000d08bac2714091be429c11df9393ed18bbf35db464e67d196",
+      "bytes": 13357
+    },
+    "src/style_classifier.py": {
+      "exists": true,
+      "sha256": "bb3ecd4f7d50b97c7c88c816be748d9a01ac221ee707dd6a7cc51b79ffb9f690",
+      "bytes": 15311
+    },
+    "src/run_eval20.py": {
+      "exists": true,
+      "sha256": "4db3f34e66d1f61aff8639db6a5b75a9eb7b3ba58c30c0ebda48997d14fb400b",
+      "bytes": 11644
+    },
+    "src/metrics_style.py": {
+      "exists": true,
+      "sha256": "a2d1ba77a98fabf539434b8de1b6e62f62bd97326e25f1fa6eb8a0f7ec46325b",
+      "bytes": 9980
+    },
+    "eval/content20_manifest.json": {
+      "exists": true,
+      "sha256": "d56dc54ae02e004afc8cd2b5913dfde4db9c329171588b2cd9f13af51c31962a",
+      "bytes": 5402
+    },
+    "eval/feature_b_queries.json": {
+      "exists": true,
+      "sha256": "f408714a0c160ff47dbde9f960f63c20c859db478ba98d39937f34ee3a61d2b7",
+      "bytes": 15995
+    },
+    "reports/enhance_tuning.json": {
+      "exists": true,
+      "sha256": "f43a23004d0e002e296a29ba168e38a05e494dd53a62ec62d2c908400fb193f3",
+      "bytes": 42017
+    },
+    "reports/style_baseline_grid.json": {
+      "exists": true,
+      "sha256": "77ca9e4dffadfa9d93fa552cd11f6f6b4dee9a8ea6ef8f4e2db2b20ff3bcef86",
+      "bytes": 21463
+    }
+  }
+}

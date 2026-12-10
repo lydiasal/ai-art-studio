@@ -1,0 +1,709 @@
+{
+  "test_set_size": 3669,
+  "accuracy": {
+    "analyzer_baseline": 0.8874352684655219,
+    "analyzer_final": 0.899155083128918
+  },
+  "error_rate": {
+    "analyzer_baseline": 0.1125647315344781,
+    "analyzer_final": 0.10084491687108199
+  },
+  "error_reduction": {
+    "absolute_accuracy_gain": 0.011719814663396111,
+    "relative_error_reduction": 0.10411622276029132,
+    "statement": "the frozen baseline gets 11.3% of the test set wrong and the fine-tuned model 10.1%, which removes 10% of the remaining errors"
+  },
+  "mcnemar": {
+    "both_correct": 3167,
+    "both_wrong": 281,
+    "only_baseline_correct": 89,
+    "only_finetuned_correct": 132,
+    "discordant_pairs": 221,
+    "p_value_exact": 0.004614808465468991,
+    "test": "McNemar, exact two-sided binomial on the discordant pairs"
+  },
+  "per_class": [
+    {
+      "breed": "Basset Hound",
+      "n": 100,
+      "baseline_acc": 0.92,
+      "finetuned_acc": 0.86,
+      "delta": -0.06000000000000005,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Beagle",
+      "n": 100,
+      "baseline_acc": 0.97,
+      "finetuned_acc": 0.92,
+      "delta": -0.04999999999999993,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Pomeranian",
+      "n": 100,
+      "baseline_acc": 0.97,
+      "finetuned_acc": 0.93,
+      "delta": -0.039999999999999925,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Miniature Pinscher",
+      "n": 100,
+      "baseline_acc": 0.91,
+      "finetuned_acc": 0.88,
+      "delta": -0.030000000000000027,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "English Cocker Spaniel",
+      "n": 100,
+      "baseline_acc": 0.95,
+      "finetuned_acc": 0.92,
+      "delta": -0.029999999999999916,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Chihuahua",
+      "n": 100,
+      "baseline_acc": 0.91,
+      "finetuned_acc": 0.89,
+      "delta": -0.020000000000000018,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "English Setter",
+      "n": 100,
+      "baseline_acc": 0.94,
+      "finetuned_acc": 0.92,
+      "delta": -0.019999999999999907,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Boxer",
+      "n": 99,
+      "baseline_acc": 0.9191919191919192,
+      "finetuned_acc": 0.9090909090909091,
+      "delta": -0.010101010101010166,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "American Pit Bull Terrier",
+      "n": 100,
+      "baseline_acc": 0.48,
+      "finetuned_acc": 0.47,
+      "delta": -0.010000000000000009,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Japanese Chin",
+      "n": 100,
+      "baseline_acc": 0.99,
+      "finetuned_acc": 0.98,
+      "delta": -0.010000000000000009,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Samoyed",
+      "n": 100,
+      "baseline_acc": 0.98,
+      "finetuned_acc": 0.97,
+      "delta": -0.010000000000000009,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Abyssinian",
+      "n": 98,
+      "baseline_acc": 0.8775510204081632,
+      "finetuned_acc": 0.8775510204081632,
+      "delta": 0.0,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "German Shorthaired",
+      "n": 100,
+      "baseline_acc": 1.0,
+      "finetuned_acc": 1.0,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Great Pyrenees",
+      "n": 100,
+      "baseline_acc": 0.95,
+      "finetuned_acc": 0.95,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Havanese",
+      "n": 100,
+      "baseline_acc": 0.95,
+      "finetuned_acc": 0.95,
+      "delta": 0.0,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Leonberger",
+      "n": 100,
+      "baseline_acc": 1.0,
+      "finetuned_acc": 1.0,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Pug",
+      "n": 100,
+      "baseline_acc": 0.97,
+      "finetuned_acc": 0.97,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Russian Blue",
+      "n": 100,
+      "baseline_acc": 0.84,
+      "finetuned_acc": 0.84,
+      "delta": 0.0,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Scottish Terrier",
+      "n": 99,
+      "baseline_acc": 0.98989898989899,
+      "finetuned_acc": 0.98989898989899,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Siamese",
+      "n": 100,
+      "baseline_acc": 0.86,
+      "finetuned_acc": 0.86,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Yorkshire Terrier",
+      "n": 100,
+      "baseline_acc": 0.98,
+      "finetuned_acc": 0.98,
+      "delta": 0.0,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Saint Bernard",
+      "n": 100,
+      "baseline_acc": 0.96,
+      "finetuned_acc": 0.97,
+      "delta": 0.010000000000000009,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Shiba Inu",
+      "n": 100,
+      "baseline_acc": 0.98,
+      "finetuned_acc": 0.99,
+      "delta": 0.010000000000000009,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Keeshond",
+      "n": 99,
+      "baseline_acc": 0.9797979797979798,
+      "finetuned_acc": 0.98989898989899,
+      "delta": 0.010101010101010166,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "American Bulldog",
+      "n": 100,
+      "baseline_acc": 0.88,
+      "finetuned_acc": 0.9,
+      "delta": 0.020000000000000018,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Ragdoll",
+      "n": 100,
+      "baseline_acc": 0.76,
+      "finetuned_acc": 0.78,
+      "delta": 0.020000000000000018,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Bengal",
+      "n": 100,
+      "baseline_acc": 0.88,
+      "finetuned_acc": 0.91,
+      "delta": 0.030000000000000027,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Maine Coon",
+      "n": 100,
+      "baseline_acc": 0.74,
+      "finetuned_acc": 0.77,
+      "delta": 0.030000000000000027,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Newfoundland",
+      "n": 100,
+      "baseline_acc": 0.95,
+      "finetuned_acc": 0.98,
+      "delta": 0.030000000000000027,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Staffordshire Bull Terrier",
+      "n": 89,
+      "baseline_acc": 0.5842696629213483,
+      "finetuned_acc": 0.6179775280898876,
+      "delta": 0.0337078651685393,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Bombay",
+      "n": 88,
+      "baseline_acc": 0.9318181818181818,
+      "finetuned_acc": 0.9659090909090909,
+      "delta": 0.03409090909090917,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Sphynx",
+      "n": 100,
+      "baseline_acc": 0.92,
+      "finetuned_acc": 0.96,
+      "delta": 0.039999999999999925,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Wheaten Terrier",
+      "n": 100,
+      "baseline_acc": 0.87,
+      "finetuned_acc": 0.94,
+      "delta": 0.06999999999999995,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Persian",
+      "n": 100,
+      "baseline_acc": 0.83,
+      "finetuned_acc": 0.91,
+      "delta": 0.08000000000000007,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Egyptian Mau",
+      "n": 97,
+      "baseline_acc": 0.8041237113402062,
+      "finetuned_acc": 0.8865979381443299,
+      "delta": 0.08247422680412364,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "British Shorthair",
+      "n": 100,
+      "baseline_acc": 0.72,
+      "finetuned_acc": 0.82,
+      "delta": 0.09999999999999998,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Birman",
+      "n": 100,
+      "baseline_acc": 0.66,
+      "finetuned_acc": 0.79,
+      "delta": 0.13,
+      "has_imagenet_class": false
+    }
+  ],
+  "worst_baseline_classes": [
+    {
+      "breed": "American Pit Bull Terrier",
+      "n": 100,
+      "baseline_acc": 0.48,
+      "finetuned_acc": 0.47,
+      "delta": -0.010000000000000009,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Staffordshire Bull Terrier",
+      "n": 89,
+      "baseline_acc": 0.5842696629213483,
+      "finetuned_acc": 0.6179775280898876,
+      "delta": 0.0337078651685393,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Birman",
+      "n": 100,
+      "baseline_acc": 0.66,
+      "finetuned_acc": 0.79,
+      "delta": 0.13,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "British Shorthair",
+      "n": 100,
+      "baseline_acc": 0.72,
+      "finetuned_acc": 0.82,
+      "delta": 0.09999999999999998,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Maine Coon",
+      "n": 100,
+      "baseline_acc": 0.74,
+      "finetuned_acc": 0.77,
+      "delta": 0.030000000000000027,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Ragdoll",
+      "n": 100,
+      "baseline_acc": 0.76,
+      "finetuned_acc": 0.78,
+      "delta": 0.020000000000000018,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Egyptian Mau",
+      "n": 97,
+      "baseline_acc": 0.8041237113402062,
+      "finetuned_acc": 0.8865979381443299,
+      "delta": 0.08247422680412364,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Persian",
+      "n": 100,
+      "baseline_acc": 0.83,
+      "finetuned_acc": 0.91,
+      "delta": 0.08000000000000007,
+      "has_imagenet_class": true
+    }
+  ],
+  "largest_gains": [
+    {
+      "breed": "Birman",
+      "n": 100,
+      "baseline_acc": 0.66,
+      "finetuned_acc": 0.79,
+      "delta": 0.13,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "British Shorthair",
+      "n": 100,
+      "baseline_acc": 0.72,
+      "finetuned_acc": 0.82,
+      "delta": 0.09999999999999998,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Egyptian Mau",
+      "n": 97,
+      "baseline_acc": 0.8041237113402062,
+      "finetuned_acc": 0.8865979381443299,
+      "delta": 0.08247422680412364,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Persian",
+      "n": 100,
+      "baseline_acc": 0.83,
+      "finetuned_acc": 0.91,
+      "delta": 0.08000000000000007,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Wheaten Terrier",
+      "n": 100,
+      "baseline_acc": 0.87,
+      "finetuned_acc": 0.94,
+      "delta": 0.06999999999999995,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Sphynx",
+      "n": 100,
+      "baseline_acc": 0.92,
+      "finetuned_acc": 0.96,
+      "delta": 0.039999999999999925,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Bombay",
+      "n": 88,
+      "baseline_acc": 0.9318181818181818,
+      "finetuned_acc": 0.9659090909090909,
+      "delta": 0.03409090909090917,
+      "has_imagenet_class": false
+    },
+    {
+      "breed": "Staffordshire Bull Terrier",
+      "n": 89,
+      "baseline_acc": 0.5842696629213483,
+      "finetuned_acc": 0.6179775280898876,
+      "delta": 0.0337078651685393,
+      "has_imagenet_class": true
+    }
+  ],
+  "largest_losses": [
+    {
+      "breed": "Basset Hound",
+      "n": 100,
+      "baseline_acc": 0.92,
+      "finetuned_acc": 0.86,
+      "delta": -0.06000000000000005,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Beagle",
+      "n": 100,
+      "baseline_acc": 0.97,
+      "finetuned_acc": 0.92,
+      "delta": -0.04999999999999993,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Pomeranian",
+      "n": 100,
+      "baseline_acc": 0.97,
+      "finetuned_acc": 0.93,
+      "delta": -0.039999999999999925,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Miniature Pinscher",
+      "n": 100,
+      "baseline_acc": 0.91,
+      "finetuned_acc": 0.88,
+      "delta": -0.030000000000000027,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "English Cocker Spaniel",
+      "n": 100,
+      "baseline_acc": 0.95,
+      "finetuned_acc": 0.92,
+      "delta": -0.029999999999999916,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Chihuahua",
+      "n": 100,
+      "baseline_acc": 0.91,
+      "finetuned_acc": 0.89,
+      "delta": -0.020000000000000018,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "English Setter",
+      "n": 100,
+      "baseline_acc": 0.94,
+      "finetuned_acc": 0.92,
+      "delta": -0.019999999999999907,
+      "has_imagenet_class": true
+    },
+    {
+      "breed": "Boxer",
+      "n": 99,
+      "baseline_acc": 0.9191919191919192,
+      "finetuned_acc": 0.9090909090909091,
+      "delta": -0.010101010101010166,
+      "has_imagenet_class": true
+    }
+  ],
+  "top_confusions": [
+    {
+      "true": "American Pit Bull Terrier",
+      "predicted": "Staffordshire Bull Terrier",
+      "baseline_count": 27,
+      "finetuned_count": 24
+    },
+    {
+      "true": "Birman",
+      "predicted": "Ragdoll",
+      "baseline_count": 23,
+      "finetuned_count": 14
+    },
+    {
+      "true": "Egyptian Mau",
+      "predicted": "Bengal",
+      "baseline_count": 18,
+      "finetuned_count": 10
+    },
+    {
+      "true": "Ragdoll",
+      "predicted": "Birman",
+      "baseline_count": 16,
+      "finetuned_count": 12
+    },
+    {
+      "true": "Staffordshire Bull Terrier",
+      "predicted": "American Pit Bull Terrier",
+      "baseline_count": 16,
+      "finetuned_count": 13
+    },
+    {
+      "true": "American Pit Bull Terrier",
+      "predicted": "American Bulldog",
+      "baseline_count": 14,
+      "finetuned_count": 16
+    },
+    {
+      "true": "Maine Coon",
+      "predicted": "Bengal",
+      "baseline_count": 14,
+      "finetuned_count": 9
+    },
+    {
+      "true": "British Shorthair",
+      "predicted": "Russian Blue",
+      "baseline_count": 12,
+      "finetuned_count": 2
+    },
+    {
+      "true": "Staffordshire Bull Terrier",
+      "predicted": "American Bulldog",
+      "baseline_count": 12,
+      "finetuned_count": 12
+    },
+    {
+      "true": "Maine Coon",
+      "predicted": "Ragdoll",
+      "baseline_count": 8,
+      "finetuned_count": 9
+    },
+    {
+      "true": "Bengal",
+      "predicted": "Egyptian Mau",
+      "baseline_count": 7,
+      "finetuned_count": 5
+    },
+    {
+      "true": "Birman",
+      "predicted": "Siamese",
+      "baseline_count": 7,
+      "finetuned_count": 6
+    },
+    {
+      "true": "Boxer",
+      "predicted": "American Bulldog",
+      "baseline_count": 7,
+      "finetuned_count": 8
+    },
+    {
+      "true": "Russian Blue",
+      "predicted": "British Shorthair",
+      "baseline_count": 7,
+      "finetuned_count": 7
+    },
+    {
+      "true": "Abyssinian",
+      "predicted": "Bengal",
+      "baseline_count": 6,
+      "finetuned_count": 7
+    }
+  ],
+  "imagenet_overlap": {
+    "mapping_check": {
+      "n_breeds": 37,
+      "n_with_imagenet_class": 25,
+      "n_without": 12,
+      "unverified_names": {},
+      "imagenet_class_count": 1000
+    },
+    "groups": {
+      "has_imagenet_class": {
+        "n_breeds": 25,
+        "n_images": 2483,
+        "baseline_acc": 0.9081755940394683,
+        "finetuned_acc": 0.9089810712847362,
+        "delta": 0.000805477245267805,
+        "relative_error_reduction": 0.008771929824561223,
+        "mcnemar": {
+          "both_correct": 2199,
+          "both_wrong": 170,
+          "only_baseline_correct": 56,
+          "only_finetuned_correct": 58,
+          "discordant_pairs": 114,
+          "p_value_exact": 0.9254349612567242,
+          "test": "McNemar, exact two-sided binomial on the discordant pairs"
+        }
+      },
+      "no_imagenet_class": {
+        "n_breeds": 12,
+        "n_images": 1186,
+        "baseline_acc": 0.8440134907251264,
+        "finetuned_acc": 0.8785834738617201,
+        "delta": 0.03456998313659365,
+        "relative_error_reduction": 0.22162162162162194,
+        "mcnemar": {
+          "both_correct": 968,
+          "both_wrong": 111,
+          "only_baseline_correct": 33,
+          "only_finetuned_correct": 74,
+          "discordant_pairs": 107,
+          "p_value_exact": 9.18202620626861e-05,
+          "test": "McNemar, exact two-sided binomial on the discordant pairs"
+        }
+      }
+    },
+    "mapping": {
+      "Abyssinian": "",
+      "American_Bulldog": "",
+      "American_Pit_Bull_Terrier": "American Staffordshire terrier",
+      "Basset_Hound": "basset",
+      "Beagle": "beagle",
+      "Bengal": "",
+      "Birman": "",
+      "Bombay": "",
+      "Boxer": "boxer",
+      "British_Shorthair": "",
+      "Chihuahua": "Chihuahua",
+      "Egyptian_Mau": "Egyptian cat",
+      "English_Cocker_Spaniel": "cocker spaniel",
+      "English_Setter": "English setter",
+      "German_Shorthaired": "German short-haired pointer",
+      "Great_Pyrenees": "Great Pyrenees",
+      "Havanese": "",
+      "Japanese_Chin": "Japanese spaniel",
+      "Keeshond": "keeshond",
+      "Leonberger": "Leonberg",
+      "Maine_Coon": "",
+      "Miniature_Pinscher": "miniature pinscher",
+      "Newfoundland": "Newfoundland",
+      "Persian": "Persian cat",
+      "Pomeranian": "Pomeranian",
+      "Pug": "pug",
+      "Ragdoll": "",
+      "Russian_Blue": "",
+      "Saint_Bernard": "Saint Bernard",
+      "Samoyed": "Samoyed",
+      "Scottish_Terrier": "Scotch terrier",
+      "Shiba_Inu": "",
+      "Siamese": "Siamese cat",
+      "Sphynx": "",
+      "Staffordshire_Bull_Terrier": "Staffordshire bullterrier",
+      "Wheaten_Terrier": "soft-coated wheaten terrier",
+      "Yorkshire_Terrier": "Yorkshire terrier"
+    }
+  },
+  "hierarchy": {
+    "species_acc_explicit_head": 0.9948214772417553,
+    "species_acc_implied_by_breed": 0.9934587080948487,
+    "consistency_head_vs_breed": 0.9910057236304171,
+    "breed_acc_when_species_head_correct": 0.9010958904109589,
+    "breed_acc_when_species_head_wrong": 0.5263157894736842,
+    "note": "the explicit species head is compared with the species you get for free by mapping the predicted breed to its parent, which is the honest test of whether the extra head earns its place"
+  },
+  "models": {
+    "baseline": "analyzer_baseline",
+    "finetuned": "analyzer_final"
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "setup": {
+    "pairs": [
+      [
+        "dev_beach",
+        "cross-beach-at-cabasson.jpg"
+      ],
+      [
+        "dev_vineyard",
+        "vangogh-poets-garden.jpg"
+      ],
+      [
+        "dev_church",
+        "cezanne-bay-of-marseille.jpg"
+      ]
+    ],
+    "style_weights": [
+      10000.0,
+      1000000.0,
+      100000000.0
+    ],
+    "steps": 300,
+    "size": 384,
+    "optimizers": [
+      "lbfgs",
+      "adam"
+    ],
+    "adam_lr": 0.02,
+    "lbfgs_lr": 1.0,
+    "lbfgs_detail": "one LBFGS iteration per step with strong-Wolfe line search"
+  },
+  "verdict": {
+    "lbfgs": {
+      "monotonic_in_style_weight": false,
+      "violations": [
+        {
+          "content": "dev_beach",
+          "from_weight": 10000.0,
+          "to_weight": 1000000.0,
+          "style_loss_from": 1.0726855634857202e-06,
+          "style_loss_to": 1.0724776075221598e-05
+        },
+        {
+          "content": "dev_beach",
+          "from_weight": 1000000.0,
+          "to_weight": 100000000.0,
+          "style_loss_from": 1.0724776075221598e-05,
+          "style_loss_to": 1.3068465705146082e-05
+        },
+        {
+          "content": "dev_vineyard",
+          "from_weight": 1000000.0,
+          "to_weight": 100000000.0,
+          "style_loss_from": 1.6185859763595545e-08,
+          "style_loss_to": 1.0633818448013699e-07
+        },
+        {
+          "content": "dev_church",
+          "from_weight": 1000000.0,
+          "to_weight": 100000000.0,
+          "style_loss_from": 3.748466781416937e-08,
+          "style_loss_to": 2.2862496962261503e-07
+        }
+      ],
+      "mean_seconds_per_image": 63.92430090904236
+    },
+    "adam": {
+      "monotonic_in_style_weight": true,
+      "violations": [],
+      "mean_seconds_per_image": 24.966904481252033
+    }
+  },
+  "conclusion": "Adam is used for the baseline because its achieved style loss falls monotonically as the style weight rises, while L-BFGS does not: at the largest weight L-BFGS stalls close to its initialisation, so the image ends up less stylised than at a smaller weight. L-BFGS is also slower per image here.",
+  "runs": [
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.0037750336341559887,
+      "style_loss": 1.0726855634857202e-06,
+      "weighted_style_loss": 0.010726855634857202,
+      "seconds": 89.44309997558594
+    },
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.2568718194961548,
+      "style_loss": 1.0724776075221598e-05,
+      "weighted_style_loss": 10.724776075221598,
+      "seconds": 43.440104961395264
+    },
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.27770286798477173,
+      "style_loss": 1.3068465705146082e-05,
+      "weighted_style_loss": 1306.8465705146082,
+      "seconds": 62.61325526237488
+    },
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "adam",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.004724288824945688,
+      "style_loss": 8.917081117942871e-07,
+      "weighted_style_loss": 0.008917081117942871,
+      "seconds": 23.98701000213623
+    },
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "adam",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.045471616089344025,
+      "style_loss": 7.229054688195902e-08,
+      "weighted_style_loss": 0.07229054688195902,
+      "seconds": 15.87070107460022
+    },
+    {
+      "content": "dev_beach",
+      "style": "cross-beach-at-cabasson.jpg",
+      "optimizer": "adam",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.3175636827945709,
+      "style_loss": 4.949211884763827e-08,
+      "weighted_style_loss": 4.949211884763827,
+      "seconds": 15.780244827270508
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.001843722304329276,
+      "style_loss": 2.641926641899772e-07,
+      "weighted_style_loss": 0.0026419266418997722,
+      "seconds": 79.80984497070312
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.015596366487443447,
+      "style_loss": 1.6185859763595545e-08,
+      "weighted_style_loss": 0.016185859763595545,
+      "seconds": 51.89486384391785
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.2854994535446167,
+      "style_loss": 1.0633818448013699e-07,
+      "weighted_style_loss": 10.633818448013699,
+      "seconds": 52.43060803413391
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "adam",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.0041977111250162125,
+      "style_loss": 2.754396177806484e-07,
+      "weighted_style_loss": 0.002754396177806484,
+      "seconds": 31.58650016784668
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "adam",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.020339148119091988,
+      "style_loss": 1.9884392798985573e-08,
+      "weighted_style_loss": 0.019884392798985573,
+      "seconds": 31.53743004798889
+    },
+    {
+      "content": "dev_vineyard",
+      "style": "vangogh-poets-garden.jpg",
+      "optimizer": "adam",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.20496654510498047,
+      "style_loss": 4.0558325586914634e-09,
+      "weighted_style_loss": 0.40558325586914634,
+      "seconds": 16.851975917816162
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.0024888322222977877,
+      "style_loss": 6.383930326592235e-07,
+      "weighted_style_loss": 0.006383930326592235,
+      "seconds": 52.83281898498535
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.03620573505759239,
+      "style_loss": 3.748466781416937e-08,
+      "weighted_style_loss": 0.03748466781416937,
+      "seconds": 97.780601978302
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "lbfgs",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.4491061568260193,
+      "style_loss": 2.2862496962261503e-07,
+      "weighted_style_loss": 22.862496962261503,
+      "seconds": 45.07351016998291
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "adam",
+      "style_weight": 10000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.0060198609717190266,
+      "style_loss": 6.492339821306814e-07,
+      "weighted_style_loss": 0.006492339821306814,
+      "seconds": 30.95902705192566
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "adam",
+      "style_weight": 1000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.04251377657055855,
+      "style_loss": 4.265564612637718e-08,
+      "weighted_style_loss": 0.04265564612637718,
+      "seconds": 30.699798107147217
+    },
+    {
+      "content": "dev_church",
+      "style": "cezanne-bay-of-marseille.jpg",
+      "optimizer": "adam",
+      "style_weight": 100000000.0,
+      "steps": 300,
+      "size": 384,
+      "content_loss": 0.3792349398136139,
+      "style_loss": 6.537690833141596e-09,
+      "weighted_style_loss": 0.6537690833141596,
+      "seconds": 27.429453134536743
+    }
+  ]
+}

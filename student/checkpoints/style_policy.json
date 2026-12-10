@@ -1,0 +1,69 @@
+{
+  "status": "frozen",
+  "baseline": {
+    "steps": 300,
+    "size": 384,
+    "content_weight": 1.0,
+    "style_weight": 1000000.0,
+    "tv_weight": 0.0,
+    "content_layer": "conv4_2",
+    "style_layer_weights": {
+      "conv1_1": 1.0,
+      "conv2_1": 1.0,
+      "conv3_1": 1.0,
+      "conv4_1": 1.0,
+      "conv5_1": 1.0
+    },
+    "optimizer": "adam",
+    "lr": null,
+    "init": "content",
+    "avg_pool": true,
+    "seed": 1337
+  },
+  "enhancement": {
+    "name": "classifier_guided_candidate_search",
+    "mu_ssim": 16.0,
+    "multipliers": [
+      0.25,
+      1.0,
+      4.0
+    ],
+    "profiles": [
+      "uniform",
+      "fine",
+      "coarse"
+    ],
+    "max_candidates": 9,
+    "layer_profiles": {
+      "uniform": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "fine": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "coarse": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      }
+    },
+    "objective": "log p(target painting | output) + mu_ssim * SSIM(output, content)",
+    "screening": "none; every candidate is painted at the full settings"
+  },
+  "notes": {
+    "baseline_selection": "chosen by visual inspection of the development-set comparison strips in reports/figures/style_grid/",
+    "development_content": "data/dev_content (Places365 validation photographs)",
+    "frozen_before_evaluation": true,
+    "evaluation_content": "eval/content20 \u2014 the 20 personal photos, never used for tuning, classifier training or method development"
+  }
+}

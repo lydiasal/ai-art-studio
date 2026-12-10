@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "score": "maxlogit_breed",
+  "score_name": "maxlogit_breed",
+  "threshold": 2.982393980026245,
+  "target_tpr": 0.95,
+  "tpr_at_threshold_on_validation": 0.9512195121951219,
+  "fpr_at_threshold_on_calibration_ood": 0.022,
+  "calibrated_on": "Oxford-IIIT Pet validation split vs Places365 validation subset A"
+}

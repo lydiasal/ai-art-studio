@@ -1,0 +1,139 @@
+# AI Art Studio — Introduction to Deep Learning, final project
+
+Backend inference engine for the AI Art Studio app. The Streamlit UI in
+`student/app.py` is the one supplied with the assignment and is **unmodified**;
+all of the work lives in `student/engine.py` (inference) and `src/` (training,
+tuning and evaluation).
+
+| Part | What it is | Where it is trained | Where it runs |
+| --- | --- | --- | --- |
+| 1 | Smart Subject Analyzer — 37 cat/dog breeds, hierarchical (species → breed) with open-set rejection of non-pets | `src/train_analyzer.py`, `src/tune_analyzer.py`, `src/calibrate_ood.py` | `ArtEngine.analyze_subject` |
+| 2 | Generative Engine — Gatys neural style transfer with a classifier-guided enhancement | `src/tune_style.py`, `src/style_classifier.py`, `src/tune_enhance.py` | `ArtEngine.stylize`, `ArtEngine.generate` |
+| 3 | Feature **B**, Semantic Curator — CLIP text→painting retrieval with an evaluated improvement | `src/run_feature_b.py` | `ArtEngine.match_style` |
+
+## Quick start
+
+```bash
+python -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m streamlit run student/app.py      # http://localhost:8501
+```
+
+The app needs the checkpoints in `student/checkpoints/` (not committed — see
+*Reproducing everything* below). Without them each tab shows a clear message
+instead of crashing.
+
+## Repository layout
+
+```text
+student/
+  app.py                   the assignment's UI, unmodified
+  engine.py                ArtEngine: all inference, no training
+  checkpoints/             trained weights + frozen settings (git-ignored)
+src/
+  device.py                device selection, seeding, MPS notes
+  data_pets.py             Part 1 data: splits, duplicate grouping, EDA record
+  models.py                backbone + head, freezing / unfreezing, hierarchy
+  train_analyzer.py        Part 1 training loop with W&B logging
+  tune_analyzer.py         Part 1 Optuna search over the fine-tuning space
+  calibrate_ood.py         Part 1 extension: open-set rejection calibration
+  nst.py                   Part 2 Gatys NST (forward hooks, Gram loss)
+  compare_optimizers.py    Part 2 evidence that L-BFGS is not monotonic here
+  tune_style.py            Part 2 visual-inspection grid + freezing the baseline
+  style_classifier.py      Part 2 classifier: 20 paintings vs photograph
+  enhance.py               Part 2 frozen enhancement procedure + style policy
+  tune_enhance.py          Part 2 dev-set choice of the objective's weight
+  validate_screening.py    Part 2 evidence that no cheap screening stage works
+  metrics_style.py         Part 2 metrics that sit OUTSIDE the search objective
+  run_eval20.py            Part 2 final evaluation on the 20 personal photos
+  preference_study.py      Part 2 blinded 2-rater preference study
+  freeze_evidence.py       timestamps + digests of everything the eval depends on
+  curator.py               Part 3 CLIP retrieval, ranking metrics, ranker fitting
+  run_feature_b.py         Part 3 experiment: baseline vs improvement
+  build_dev_content.py     builds the Part-2 development content set
+  analysis_part1.py        McNemar, per-class deltas, ImageNet-overlap split
+  analysis_part3.py        bootstrap intervals + the tag-overlap confound check
+  build_figures.py         every figure in the report, from the JSON results
+  build_report.py          assembles reports/REPORT.md and REPORT.html
+  split_sheet.py           cuts wide comparison sheets up for close inspection
+eval/
+  content20/               the 20 personal evaluation photos (frozen)
+  content20_manifest.json  their sizes and SHA-1 digests
+  feature_b_queries.json   60 hand-written queries with graded relevance
+reports/                   every result as JSON, plus figures/
+tests/run_tests.py         unit, contract and headless end-to-end tests
+data/                      datasets (git-ignored)
+```
+
+## Reproducing everything
+
+Each step writes its results to `reports/` and its artefacts to
+`student/checkpoints/`. W&B: run `wandb login` first, or prefix a command with
+`WANDB_MODE=offline` and `wandb sync` later.
+
+```bash
+# --- Part 1 -------------------------------------------------------------
+python -m src.data_pets                                   # splits + EDA record
+python -m src.train_analyzer --preset baseline --save-as analyzer_baseline
+python -m src.tune_analyzer --trials 30 --epochs 12       # Optuna search
+python -m src.tune_analyzer --retrain-best --save-as analyzer_finetune
+python -m src.tune_analyzer --retrain-best --hierarchical --save-as analyzer_final
+python -m src.calibrate_ood                               # open-set threshold
+
+# --- Part 2 -------------------------------------------------------------
+python -m src.build_dev_content                           # development photos
+python -m src.compare_optimizers                          # why Adam, not L-BFGS
+python -m src.tune_style grid --metrics                   # visual inspection
+python -m src.tune_style freeze --steps 300 --size 384 \
+        --style-weight 1e6 --optimizer adam               # chosen by eye
+python -m src.style_classifier --epochs 6 --wandb
+python -m src.tune_enhance render --style-weight 1e6      # all 9 candidates on dev
+python -m src.validate_screening                          # can screening be cheap? (no)
+python -m src.tune_enhance select                         # uses human_candidate_picks.json
+python -m src.freeze_evidence                             # digests, before the 20 photos
+python -m src.run_eval20                                  # the 20 photos, once
+python -m src.freeze_evidence --verify                    # nothing changed meanwhile
+python -m src.preference_study build                      # then rate, then: score
+
+# --- Part 3 -------------------------------------------------------------
+python -m src.run_feature_b
+
+# --- checks -------------------------------------------------------------
+python tests/run_tests.py
+```
+
+## How the held-out data is protected
+
+The assignment requires that the 20 final content photos were "never used for
+classifier training, tuning, or method development", and that Part 3's
+improvement is compared "on held-out queries". Concretely:
+
+* **The 20 photos** live in `eval/content20/` and are read by exactly one
+  script, `src/run_eval20.py`. All visual tuning of the style-transfer baseline
+  and the choice of lambda happen on `data/dev_content/` (Places365
+  photographs, provenance in `data/dev_content/PROVENANCE.json`). A test in
+  `tests/run_tests.py` asserts that no evaluation photo appears among the style
+  classifier's training negatives, and that the development and evaluation sets
+  share no files.
+* **Part 1's test split** (3669 images) is used once, for the final
+  baseline-versus-fine-tuned comparison. Optuna optimises validation accuracy
+  only. The open-set threshold is calibrated on the validation split against one
+  Places365 subset and reported on the test split against a disjoint subset plus
+  Flowers102.
+* **Part 3's queries** are split 20 development / 20 test / 20 final. Everything
+  with trainable parameters is selected by 5-fold cross-validation *inside* the
+  development split. `reports/feature_b_results.json` records a protocol error
+  that was caught and corrected, and why the third split exists.
+
+## Environment
+
+Developed on macOS, Apple Silicon (M3 Pro, 36 GB), Python 3.11, PyTorch 2.15
+with the **MPS** backend; no CUDA. MPS has no float64, so everything is float32.
+`tests/smoke_mps.py` checks every MPS-dependent operation the project needs
+(VGG-19 forward hooks, Gram matrices with gradients reaching the input pixels,
+LBFGS and Adam on pixels, CLIP encoding) and reports measured step timings.
+
+Only packages from the course environment are used; no extra libraries were
+added, which is why the perceptual metrics in `src/metrics_style.py` (SSIM,
+Canny edge IoU, colour earth-mover distance) are implemented directly rather
+than taken from `scikit-image` or `torchmetrics`.

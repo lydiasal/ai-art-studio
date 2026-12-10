@@ -1,0 +1,83 @@
+{
+  "best": {
+    "val_acc": 0.9965714285714286,
+    "epoch": 6,
+    "val_photo_recall": 1.0
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train/loss": 0.8034972615191277,
+      "train/acc": 0.878581560283688,
+      "val/loss": 0.4155340225696564,
+      "val/acc": 0.992,
+      "val/photo_recall": 0.9916666666666667
+    },
+    {
+      "epoch": 2,
+      "train/loss": 0.39063764919625954,
+      "train/acc": 0.9977304964539007,
+      "val/loss": 0.39719707141603744,
+      "val/acc": 0.9908571428571429,
+      "val/photo_recall": 0.9916666666666667
+    },
+    {
+      "epoch": 3,
+      "train/loss": 0.3718417140778075,
+      "train/acc": 1.0,
+      "val/loss": 0.38158424833842686,
+      "val/acc": 0.9931428571428571,
+      "val/photo_recall": 0.9916666666666667
+    },
+    {
+      "epoch": 4,
+      "train/loss": 0.36751699128049486,
+      "train/acc": 1.0,
+      "val/loss": 0.38101039389201574,
+      "val/acc": 0.9954285714285714,
+      "val/photo_recall": 0.9958333333333333
+    },
+    {
+      "epoch": 5,
+      "train/loss": 0.3624983401755069,
+      "train/acc": 1.0,
+      "val/loss": 0.374211517061506,
+      "val/acc": 0.9954285714285714,
+      "val/photo_recall": 0.9958333333333333
+    },
+    {
+      "epoch": 6,
+      "train/loss": 0.36093956457807663,
+      "train/acc": 1.0,
+      "val/loss": 0.3743936166422708,
+      "val/acc": 0.9965714285714286,
+      "val/photo_recall": 1.0
+    }
+  ],
+  "classes": [
+    "vangogh-bedroom.jpg",
+    "vangogh-self-portrait-1887.jpg",
+    "vangogh-poets-garden.jpg",
+    "vangogh-drinkers.jpg",
+    "vangogh-la-berceuse.jpg",
+    "vangogh-fishing-in-spring.jpg",
+    "vangogh-moulin-de-blute-fin.jpg",
+    "seurat-grande-jatte.jpg",
+    "seurat-bathers-study.jpg",
+    "cezanne-basket-of-apples.jpg",
+    "cezanne-bay-of-marseille.jpg",
+    "cezanne-vase-of-tulips.jpg",
+    "gauguin-te-raau-rahi.jpg",
+    "gauguin-mahana-no-atua.jpg",
+    "lautrec-at-the-moulin-rouge.jpg",
+    "lautrec-moulin-de-la-galette.jpg",
+    "signac-les-andelys.jpg",
+    "cross-beach-at-cabasson.jpg",
+    "redon-still-life-with-flowers.jpg",
+    "vuillard-window-overlooking-the-woods.jpg",
+    "__photograph__"
+  ],
+  "minutes": 3.8200860977172852,
+  "task": "21-way: which of the 20 gallery paintings is this patch from, or is it a photograph",
+  "negatives": "Oxford-IIIT Pet training images + Part-2 development photos; the 20 evaluation photos are excluded by assertion"
+}
