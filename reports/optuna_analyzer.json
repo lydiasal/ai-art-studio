@@ -1,0 +1,649 @@
+{
+  "study": "part1-finetune",
+  "search_space": {
+    "head_lr": "log-uniform 1e-4 .. 1e-2",
+    "backbone_lr": "log-uniform 1e-5 .. 1e-3",
+    "batch_size": "categorical {16, 32, 64}",
+    "weight_decay": "log-uniform 1e-5 .. 1e-2",
+    "dropout": "uniform 0.0 .. 0.5",
+    "unfreeze": "categorical {1, 2}  (layer4, or layer3+layer4)",
+    "label_smoothing": "categorical {0.0, 0.05, 0.1}",
+    "aug": "categorical {light, standard}",
+    "head_hidden": "categorical {0, 256}"
+  },
+  "sampler": "TPESampler(multivariate=True, seed=1337)",
+  "pruner": "MedianPruner(n_startup_trials=5, n_warmup_steps=3)",
+  "objective": "validation top-1 breed accuracy (held-out test set never used here)",
+  "epochs_per_trial": 12,
+  "n_trials": 30,
+  "n_completed": 30,
+  "n_pruned": 17,
+  "best_value": 0.9308943152427673,
+  "best_params": {
+    "unfreeze": 1,
+    "batch_size": 32,
+    "head_lr": 0.001951757650252517,
+    "backbone_lr": 4.575688300936877e-05,
+    "weight_decay": 0.00043850064999742495,
+    "dropout": 0.05792818344981235,
+    "head_hidden": 0,
+    "label_smoothing": 0.0,
+    "aug": "light"
+  },
+  "trials": [
+    {
+      "number": 0,
+      "state": "COMPLETE",
+      "value": 0.9214091897010803,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0010883927525046368,
+        "backbone_lr": 3.3410721258471175e-05,
+        "weight_decay": 0.008477266857909773,
+        "dropout": 0.3664072763452412,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {
+        "epoch": 12,
+        "minutes": 1.5286773840586345,
+        "val_breed_acc": 0.9214091897010803,
+        "val_breed_macro_f1": 0.9219721961519878,
+        "val_breed_top5": 0.9945799708366394,
+        "val_loss": 0.9972675305394946,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 1,
+      "state": "COMPLETE",
+      "value": 0.9173441529273987,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 64,
+        "head_lr": 0.00023747440644611846,
+        "backbone_lr": 3.7699387614667176e-05,
+        "weight_decay": 0.0010248411956781868,
+        "dropout": 0.24982413068600623,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {
+        "epoch": 9,
+        "minutes": 1.5216670473416647,
+        "val_breed_acc": 0.9173441529273987,
+        "val_breed_macro_f1": 0.9177868844856021,
+        "val_breed_top5": 0.9932249188423157,
+        "val_loss": 1.0380497327665004,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 2,
+      "state": "COMPLETE",
+      "value": 0.9173441529273987,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 64,
+        "head_lr": 0.009696390106782384,
+        "backbone_lr": 2.1171667584838407e-05,
+        "weight_decay": 2.3983045924566396e-05,
+        "dropout": 0.1874170922900355,
+        "head_hidden": 0,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {
+        "epoch": 11,
+        "minutes": 1.8780255675315858,
+        "val_breed_acc": 0.9173441529273987,
+        "val_breed_macro_f1": 0.9174641998373622,
+        "val_breed_top5": 0.989159882068634,
+        "val_loss": 1.0383009238617853,
+        "val_species_acc_from_breed": 0.9972899556159973
+      }
+    },
+    {
+      "number": 3,
+      "state": "COMPLETE",
+      "value": 0.9281842708587646,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.009880485529309608,
+        "backbone_lr": 3.231828250115004e-05,
+        "weight_decay": 1.1044182412019508e-05,
+        "dropout": 0.044522533601246916,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {
+        "epoch": 11,
+        "minutes": 2.1100990653038023,
+        "val_breed_acc": 0.9281842708587646,
+        "val_breed_macro_f1": 0.9287898234928852,
+        "val_breed_top5": 0.9918699264526367,
+        "val_loss": 1.0134571915073447,
+        "val_species_acc_from_breed": 0.9959349632263184
+      }
+    },
+    {
+      "number": 4,
+      "state": "COMPLETE",
+      "value": 0.9268292784690857,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.006624553819471495,
+        "backbone_lr": 4.453647160219624e-05,
+        "weight_decay": 0.0012615232532827737,
+        "dropout": 0.13272516916009697,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 8,
+        "minutes": 1.593173901240031,
+        "val_breed_acc": 0.9268292784690857,
+        "val_breed_macro_f1": 0.927255643728747,
+        "val_breed_top5": 0.9918699264526367,
+        "val_loss": 0.2814524039251045,
+        "val_species_acc_from_breed": 0.9972899556159973
+      }
+    },
+    {
+      "number": 5,
+      "state": "PRUNED",
+      "value": 0.8943089246749878,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 32,
+        "head_lr": 0.006230103504444565,
+        "backbone_lr": 6.924950254251516e-05,
+        "weight_decay": 0.0002526668686891064,
+        "dropout": 0.451963599665176,
+        "head_hidden": 0,
+        "label_smoothing": 0.05,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 6,
+      "state": "PRUNED",
+      "value": 0.783197820186615,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 64,
+        "head_lr": 0.00011360028745048603,
+        "backbone_lr": 2.9355254110186753e-05,
+        "weight_decay": 0.0016192950503017105,
+        "dropout": 0.4671049018575942,
+        "head_hidden": 0,
+        "label_smoothing": 0.05,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 7,
+      "state": "PRUNED",
+      "value": 0.8428184390068054,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.006761620767148203,
+        "backbone_lr": 0.0002825746792672717,
+        "weight_decay": 0.0020767507707548753,
+        "dropout": 0.048224992861176486,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 8,
+      "state": "PRUNED",
+      "value": 0.9092140793800354,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 64,
+        "head_lr": 0.00014241003249624966,
+        "backbone_lr": 0.00018707569858955755,
+        "weight_decay": 1.4970235618677966e-05,
+        "dropout": 0.36183991784899355,
+        "head_hidden": 0,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 9,
+      "state": "PRUNED",
+      "value": 0.8509485125541687,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 32,
+        "head_lr": 0.006312127817125347,
+        "backbone_lr": 0.00012492350651891206,
+        "weight_decay": 1.1896633194865951e-05,
+        "dropout": 0.04031983601288003,
+        "head_hidden": 0,
+        "label_smoothing": 0.05,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 10,
+      "state": "PRUNED",
+      "value": 0.8021680116653442,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.007805970859675256,
+        "backbone_lr": 2.9889780706147175e-05,
+        "weight_decay": 0.00034492948067909365,
+        "dropout": 0.022353632331648953,
+        "head_hidden": 256,
+        "label_smoothing": 0.0,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 11,
+      "state": "COMPLETE",
+      "value": 0.9295393228530884,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.002306676559485535,
+        "backbone_lr": 2.303740656123535e-05,
+        "weight_decay": 0.0006300535978340339,
+        "dropout": 0.20159020560260518,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 10,
+        "minutes": 2.466451382637024,
+        "val_breed_acc": 0.9295393228530884,
+        "val_breed_macro_f1": 0.9303157273260627,
+        "val_breed_top5": 0.9959349632263184,
+        "val_loss": 0.2517414389988253,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 12,
+      "state": "PRUNED",
+      "value": 0.8644986152648926,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 16,
+        "head_lr": 0.0037208970402757267,
+        "backbone_lr": 5.7209529331385324e-05,
+        "weight_decay": 2.0319028966481035e-05,
+        "dropout": 0.1672019129853271,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 13,
+      "state": "PRUNED",
+      "value": 0.9010840058326721,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.005398716498267526,
+        "backbone_lr": 1.2012838401200335e-05,
+        "weight_decay": 6.874745448736904e-05,
+        "dropout": 0.3096521830011072,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 14,
+      "state": "PRUNED",
+      "value": 0.8672086596488953,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.0018706000472112588,
+        "backbone_lr": 1.3628428441393571e-05,
+        "weight_decay": 0.0018322908973376015,
+        "dropout": 0.032174759485957063,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 15,
+      "state": "PRUNED",
+      "value": 0.8211382031440735,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.007872376703409234,
+        "backbone_lr": 3.758773194356632e-05,
+        "weight_decay": 0.00012932470195939848,
+        "dropout": 0.16059615768045998,
+        "head_hidden": 256,
+        "label_smoothing": 0.05,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 16,
+      "state": "PRUNED",
+      "value": 0.8861788511276245,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.0016345124997508339,
+        "backbone_lr": 3.103909126696733e-05,
+        "weight_decay": 5.658456139411248e-05,
+        "dropout": 0.0713627743416477,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 17,
+      "state": "PRUNED",
+      "value": 0.868563711643219,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.004093295593863894,
+        "backbone_lr": 7.599412534535284e-05,
+        "weight_decay": 0.00035643678546067514,
+        "dropout": 0.028478895748623684,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 18,
+      "state": "PRUNED",
+      "value": 0.8617886304855347,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 16,
+        "head_lr": 0.005698193234101621,
+        "backbone_lr": 2.206006265817431e-05,
+        "weight_decay": 0.0017020396790278411,
+        "dropout": 0.22868620553636562,
+        "head_hidden": 256,
+        "label_smoothing": 0.1,
+        "aug": "standard"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 19,
+      "state": "COMPLETE",
+      "value": 0.9295393228530884,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0010994436200459604,
+        "backbone_lr": 4.018792277603397e-05,
+        "weight_decay": 0.00034976495060451516,
+        "dropout": 0.04907782630288965,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 7,
+        "minutes": 1.9811519463857015,
+        "val_breed_acc": 0.9295393228530884,
+        "val_breed_macro_f1": 0.9301232684413524,
+        "val_breed_top5": 0.9959349632263184,
+        "val_loss": 0.25966533325703406,
+        "val_species_acc_from_breed": 0.9972899556159973
+      }
+    },
+    {
+      "number": 20,
+      "state": "PRUNED",
+      "value": 0.9186992049217224,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.001017466253083027,
+        "backbone_lr": 2.965214724721812e-05,
+        "weight_decay": 0.00012344893444644694,
+        "dropout": 0.29034551566160305,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 21,
+      "state": "PRUNED",
+      "value": 0.913279116153717,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.00046743546246593424,
+        "backbone_lr": 1.6724978099622475e-05,
+        "weight_decay": 0.0006686921679355474,
+        "dropout": 0.13275860921326968,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 22,
+      "state": "PRUNED",
+      "value": 0.9159891605377197,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0010228560693747028,
+        "backbone_lr": 1.9613623304475376e-05,
+        "weight_decay": 0.00240187019765374,
+        "dropout": 0.2523800779199843,
+        "head_hidden": 0,
+        "label_smoothing": 0.1,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 23,
+      "state": "COMPLETE",
+      "value": 0.9308943152427673,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.001951757650252517,
+        "backbone_lr": 4.575688300936877e-05,
+        "weight_decay": 0.00043850064999742495,
+        "dropout": 0.05792818344981235,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 7,
+        "minutes": 1.9675873319307964,
+        "val_breed_acc": 0.9308943152427673,
+        "val_breed_macro_f1": 0.9313802859562196,
+        "val_breed_top5": 0.9959349632263184,
+        "val_loss": 0.25854785442822376,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 24,
+      "state": "PRUNED",
+      "value": 0.9105691313743591,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.002395394784207859,
+        "backbone_lr": 2.3650658393210193e-05,
+        "weight_decay": 0.00012640712683468754,
+        "dropout": 0.05272295543712707,
+        "head_hidden": 0,
+        "label_smoothing": 0.1,
+        "aug": "light"
+      },
+      "user_attrs": {}
+    },
+    {
+      "number": 25,
+      "state": "COMPLETE",
+      "value": 0.924119234085083,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.002206626390041221,
+        "backbone_lr": 0.00011385880511062923,
+        "weight_decay": 0.001958451317956628,
+        "dropout": 0.14571820577021816,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 6,
+        "minutes": 2.2367081165313722,
+        "val_breed_acc": 0.924119234085083,
+        "val_breed_macro_f1": 0.9246793853108991,
+        "val_breed_top5": 0.9945799708366394,
+        "val_loss": 0.2939260666245067,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 26,
+      "state": "COMPLETE",
+      "value": 0.925474226474762,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0004598892494506635,
+        "backbone_lr": 7.485794030690611e-05,
+        "weight_decay": 0.0011086594401692885,
+        "dropout": 0.07169308214511144,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 9,
+        "minutes": 2.659022319316864,
+        "val_breed_acc": 0.925474226474762,
+        "val_breed_macro_f1": 0.9258250702036404,
+        "val_breed_top5": 0.9945799708366394,
+        "val_loss": 0.27703301805301206,
+        "val_species_acc_from_breed": 0.9972899556159973
+      }
+    },
+    {
+      "number": 27,
+      "state": "COMPLETE",
+      "value": 0.9308943152427673,
+      "params": {
+        "unfreeze": 2,
+        "batch_size": 32,
+        "head_lr": 0.0013910651663858143,
+        "backbone_lr": 3.5629158838016694e-05,
+        "weight_decay": 0.0010265453022628797,
+        "dropout": 0.09295190123909926,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 9,
+        "minutes": 3.287337529659271,
+        "val_breed_acc": 0.9308943152427673,
+        "val_breed_macro_f1": 0.931541709851454,
+        "val_breed_top5": 0.9959349632263184,
+        "val_loss": 0.25119033404865726,
+        "val_species_acc_from_breed": 0.9959349632263184
+      }
+    },
+    {
+      "number": 28,
+      "state": "COMPLETE",
+      "value": 0.9268292784690857,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0009866650720754488,
+        "backbone_lr": 2.1742461696768304e-05,
+        "weight_decay": 0.0017959483561874661,
+        "dropout": 0.04591716042732705,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 7,
+        "minutes": 2.4507429003715515,
+        "val_breed_acc": 0.9268292784690857,
+        "val_breed_macro_f1": 0.9274404727647702,
+        "val_breed_top5": 0.9959349632263184,
+        "val_loss": 0.2697981789671541,
+        "val_species_acc_from_breed": 0.998645007610321
+      }
+    },
+    {
+      "number": 29,
+      "state": "COMPLETE",
+      "value": 0.9308943152427673,
+      "params": {
+        "unfreeze": 1,
+        "batch_size": 32,
+        "head_lr": 0.0031321272528392406,
+        "backbone_lr": 4.079253758003725e-05,
+        "weight_decay": 0.002023071799251411,
+        "dropout": 0.2542970505302667,
+        "head_hidden": 0,
+        "label_smoothing": 0.0,
+        "aug": "light"
+      },
+      "user_attrs": {
+        "epoch": 12,
+        "minutes": 1.936568029721578,
+        "val_breed_acc": 0.9308943152427673,
+        "val_breed_macro_f1": 0.9319770075264455,
+        "val_breed_top5": 0.9918699264526367,
+        "val_loss": 0.2584320862402415,
+        "val_species_acc_from_breed": 0.9972899556159973
+      }
+    }
+  ]
+}

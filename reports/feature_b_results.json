@@ -1,0 +1,3781 @@
+{
+  "setup": {
+    "clip_model": "ViT-B-32-quickgelu / openai (pretrained, never fine-tuned)",
+    "gallery_size": 20,
+    "splits": {
+      "dev": 20,
+      "test": 20,
+      "final": 20
+    },
+    "judgments": "graded 2/1/0, written by hand from the paintings before any model was run on them",
+    "selection_rule": "5-fold cross-validated nDCG@5 within the dev split",
+    "features": [
+      "img_bare",
+      "img_ensemble",
+      "tag_text",
+      "title_text"
+    ]
+  },
+  "dev_cv": {
+    "baseline": {
+      "p_at_1": 0.75,
+      "p_at_5": 0.42000000000000004,
+      "r_at_5": 0.8233333333333333,
+      "ndcg_at_5": 0.7745447430366272,
+      "mrr": 0.825,
+      "ap": 0.7901971288515406,
+      "top1_grade": 1.35,
+      "cv_folds": 5,
+      "ndcg_at_5_std": 0.15407539704886292
+    },
+    "prompt_ensemble": {
+      "p_at_1": 0.8,
+      "p_at_5": 0.41,
+      "r_at_5": 0.7941666666666667,
+      "ndcg_at_5": 0.7817618699613187,
+      "mrr": 0.8613095238095237,
+      "ap": 0.7963144841269841,
+      "top1_grade": 1.5,
+      "cv_folds": 5,
+      "ndcg_at_5_std": 0.1591173999123945
+    },
+    "ensemble_tag_blend": {
+      "p_at_1": 0.8,
+      "p_at_5": 0.39,
+      "r_at_5": 0.7858333333333333,
+      "ndcg_at_5": 0.7893496708973045,
+      "mrr": 0.8833333333333332,
+      "ap": 0.8203323412698411,
+      "top1_grade": 1.45,
+      "cv_folds": 5,
+      "ndcg_at_5_std": 0.14291982145609802
+    },
+    "fusion_ranker": {
+      "p_at_1": 0.7,
+      "p_at_5": 0.4,
+      "r_at_5": 0.8024999999999999,
+      "ndcg_at_5": 0.7624760484993007,
+      "mrr": 0.8058333333333334,
+      "ap": 0.7775632353757354,
+      "top1_grade": 1.25,
+      "cv_folds": 5,
+      "ndcg_at_5_std": 0.10338689340439294
+    },
+    "diagonal_head_512": {
+      "p_at_1": 0.8,
+      "p_at_5": 0.39,
+      "r_at_5": 0.7799999999999999,
+      "ndcg_at_5": 0.7731425590952449,
+      "mrr": 0.8766666666666666,
+      "ap": 0.7576137773045668,
+      "top1_grade": 1.55,
+      "cv_folds": 5,
+      "ndcg_at_5_std": 0.13880539535809114
+    }
+  },
+  "grids": {
+    "tag_weight": {
+      "0.00": {
+        "p_at_1": 0.8,
+        "p_at_5": 0.41,
+        "r_at_5": 0.7941666666666667,
+        "ndcg_at_5": 0.7817618699613187,
+        "mrr": 0.8613095238095237,
+        "ap": 0.7963144841269841,
+        "top1_grade": 1.5,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.1591173999123945
+      },
+      "0.10": {
+        "p_at_1": 0.8,
+        "p_at_5": 0.39,
+        "r_at_5": 0.7858333333333333,
+        "ndcg_at_5": 0.7893496708973045,
+        "mrr": 0.8833333333333332,
+        "ap": 0.8203323412698411,
+        "top1_grade": 1.45,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.14291982145609802
+      },
+      "0.20": {
+        "p_at_1": 0.75,
+        "p_at_5": 0.38999999999999996,
+        "r_at_5": 0.8008333333333333,
+        "ndcg_at_5": 0.7747725304086589,
+        "mrr": 0.8446428571428571,
+        "ap": 0.8108794881588999,
+        "top1_grade": 1.4,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.1347640768839941
+      },
+      "0.30": {
+        "p_at_1": 0.75,
+        "p_at_5": 0.38999999999999996,
+        "r_at_5": 0.8008333333333333,
+        "ndcg_at_5": 0.7660364955273323,
+        "mrr": 0.8291666666666666,
+        "ap": 0.7872187738731856,
+        "top1_grade": 1.4,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.13694618174770354
+      },
+      "0.40": {
+        "p_at_1": 0.75,
+        "p_at_5": 0.37,
+        "r_at_5": 0.7675,
+        "ndcg_at_5": 0.7383274220405275,
+        "mrr": 0.8158333333333333,
+        "ap": 0.7506762192056311,
+        "top1_grade": 1.4,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.12851296221691832
+      },
+      "0.50": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.36000000000000004,
+        "r_at_5": 0.755,
+        "ndcg_at_5": 0.7019888058702843,
+        "mrr": 0.7841666666666667,
+        "ap": 0.7033898874817992,
+        "top1_grade": 1.3,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.1498182138625306
+      }
+    },
+    "selected_tag_weight": 0.1,
+    "fusion_weight_decay": {
+      "0.01": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.39999999999999997,
+        "r_at_5": 0.8024999999999999,
+        "ndcg_at_5": 0.7622867276686267,
+        "mrr": 0.8125,
+        "ap": 0.7680505952380953,
+        "top1_grade": 1.3,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.12377423013662069
+      },
+      "0.05": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.39999999999999997,
+        "r_at_5": 0.8024999999999999,
+        "ndcg_at_5": 0.7573101693476103,
+        "mrr": 0.8041666666666666,
+        "ap": 0.7689403998779,
+        "top1_grade": 1.3,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.1275608509720094
+      },
+      "0.1": {
+        "p_at_1": 0.65,
+        "p_at_5": 0.4,
+        "r_at_5": 0.8024999999999999,
+        "ndcg_at_5": 0.7520628687450461,
+        "mrr": 0.7808333333333334,
+        "ap": 0.7627896062271062,
+        "top1_grade": 1.2,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.08950417232452833
+      },
+      "0.3": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.4,
+        "r_at_5": 0.8024999999999999,
+        "ndcg_at_5": 0.7563493874953698,
+        "mrr": 0.8016666666666665,
+        "ap": 0.7670969655344655,
+        "top1_grade": 1.25,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.09919071258062741
+      },
+      "1.0": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.4,
+        "r_at_5": 0.8024999999999999,
+        "ndcg_at_5": 0.7624760484993007,
+        "mrr": 0.8058333333333334,
+        "ap": 0.7775632353757354,
+        "top1_grade": 1.25,
+        "cv_folds": 5,
+        "ndcg_at_5_std": 0.10338689340439294
+      }
+    },
+    "selected_fusion_weight_decay": 1.0,
+    "diagonal_head_in_sample_vs_cv": {
+      "in_sample_dev_ndcg_at_5": 0.975176423381636,
+      "cross_validated_dev_ndcg_at_5": 0.7731425590952449,
+      "n_parameters": 512,
+      "n_training_queries": 20,
+      "note": "the in-sample number is what the first, flawed protocol selected on",
+      "training_detail": {
+        "ndcg_at_5": 0.975176423381636,
+        "epoch": 80
+      }
+    },
+    "fusion_weights_refit_on_dev": {
+      "img_bare": 0.1335,
+      "img_ensemble": 0.1276,
+      "tag_text": 0.0803,
+      "title_text": -0.0002
+    }
+  },
+  "heldout": {
+    "test": {
+      "baseline": {
+        "p_at_1": 0.85,
+        "p_at_5": 0.42000000000000004,
+        "r_at_5": 0.7916666666666666,
+        "ndcg_at_5": 0.7909577216159659,
+        "mrr": 0.8933333333333333,
+        "ap": 0.7349550653594772,
+        "top1_grade": 1.6
+      },
+      "improved": {
+        "p_at_1": 0.85,
+        "p_at_5": 0.41,
+        "r_at_5": 0.775,
+        "ndcg_at_5": 0.7787415374589538,
+        "mrr": 0.925,
+        "ap": 0.742486885391297,
+        "top1_grade": 1.5
+      },
+      "delta": {
+        "p_at_1": 0.0,
+        "p_at_5": -0.010000000000000064,
+        "r_at_5": -0.016666666666666607,
+        "ndcg_at_5": -0.012216184157012089,
+        "mrr": 0.03166666666666673,
+        "ap": 0.007531820031819847,
+        "top1_grade": -0.10000000000000009
+      },
+      "per_query": {
+        "baseline": [
+          {
+            "id": "q02",
+            "text": "a calm sunny park with people relaxing",
+            "split": "test",
+            "top5": [
+              "seurat-grande-jatte.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 0.75,
+            "ndcg_at_5": 0.847309415119579,
+            "mrr": 1.0,
+            "ap": 0.75,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q04",
+            "text": "flowers arranged in a vase on a table",
+            "split": "test",
+            "top5": [
+              "cezanne-vase-of-tulips.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.8,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q06",
+            "text": "a blue sea seen from above a hillside town",
+            "split": "test",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "signac-les-andelys.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9502344167898356,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q08",
+            "text": "thick swirling brushstrokes in blue and orange",
+            "split": "test",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "cezanne-basket-of-apples.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.7763433706236033,
+            "mrr": 1.0,
+            "ap": 0.5625,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q10",
+            "text": "a quiet green forest, muted and subdued",
+            "split": "test",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-bedroom.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8821211986607034,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q12",
+            "text": "the inside of a room with furniture",
+            "split": "test",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "vangogh-la-berceuse.jpg",
+              "lautrec-moulin-de-la-galette.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 0.75,
+            "ndcg_at_5": 0.8105479816216159,
+            "mrr": 1.0,
+            "ap": 0.6777777777777778,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q14",
+            "text": "a sandy beach with bathers at the water's edge",
+            "split": "test",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-grande-jatte.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q16",
+            "text": "geometric blocky shapes that build up the landscape",
+            "split": "test",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-te-raau-rahi.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.38009376671593426,
+            "mrr": 0.3333333333333333,
+            "ap": 0.26666666666666666,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q18",
+            "text": "a grey, cold, overcast city street",
+            "split": "test",
+            "top5": [
+              "vangogh-moulin-de-blute-fin.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-bedroom.jpg",
+              "lautrec-moulin-de-la-galette.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9072278740982787,
+            "mrr": 1.0,
+            "ap": 0.7,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q20",
+            "text": "a woman in a green dress against a decorative floral background",
+            "split": "test",
+            "top5": [
+              "vangogh-la-berceuse.jpg",
+              "vangogh-bedroom.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "seurat-grande-jatte.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q22",
+            "text": "a village with pale roofs beside the water",
+            "split": "test",
+            "top5": [
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q24",
+            "text": "a flat decorative pattern, almost like a tapestry",
+            "split": "test",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-la-berceuse.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "signac-les-andelys.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.4770382338730848,
+            "mrr": 1.0,
+            "ap": 0.6004901960784313,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q26",
+            "text": "soft light falling on water in springtime",
+            "split": "test",
+            "top5": [
+              "seurat-bathers-study.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "vangogh-poets-garden.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.8670870086853021,
+            "mrr": 1.0,
+            "ap": 0.8333333333333334,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q28",
+            "text": "a crowded social evening lit by artificial light",
+            "split": "test",
+            "top5": [
+              "lautrec-at-the-moulin-rouge.jpg",
+              "lautrec-moulin-de-la-galette.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-bedroom.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.8670870086853021,
+            "mrr": 1.0,
+            "ap": 0.7291666666666666,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q30",
+            "text": "pink and lilac colours",
+            "split": "test",
+            "top5": [
+              "seurat-bathers-study.jpg",
+              "seurat-grande-jatte.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.24711688711205218,
+            "mrr": 0.2,
+            "ap": 0.2244047619047619,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q32",
+            "text": "children playing outdoors in the sun",
+            "split": "test",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "seurat-grande-jatte.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9360403422435027,
+            "mrr": 1.0,
+            "ap": 0.8055555555555555,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q34",
+            "text": "strong vertical brush marks of grass and field",
+            "split": "test",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "seurat-grande-jatte.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-drinkers.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.6387878864795979,
+            "mrr": 1.0,
+            "ap": 0.5396825396825397,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q36",
+            "text": "harsh contrast between bold complementary colours",
+            "split": "test",
+            "top5": [
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-bedroom.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-basket-of-apples.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.36188302980530945,
+            "mrr": 0.3333333333333333,
+            "ap": 0.42063492063492064,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q38",
+            "text": "a bright cheerful seaside holiday feeling",
+            "split": "test",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "signac-les-andelys.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.870236011805614,
+            "mrr": 1.0,
+            "ap": 0.7555555555555555,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q40",
+            "text": "a close-up of a bearded man's face",
+            "split": "test",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-bedroom.jpg",
+              "lautrec-moulin-de-la-galette.jpg",
+              "vangogh-drinkers.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          }
+        ],
+        "improved": [
+          {
+            "id": "q02",
+            "text": "a calm sunny park with people relaxing",
+            "split": "test",
+            "top5": [
+              "seurat-grande-jatte.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vangogh-poets-garden.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 0.75,
+            "ndcg_at_5": 0.8596139055669277,
+            "mrr": 1.0,
+            "ap": 0.7644230769230769,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q04",
+            "text": "flowers arranged in a vase on a table",
+            "split": "test",
+            "top5": [
+              "cezanne-vase-of-tulips.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.8,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q06",
+            "text": "a blue sea seen from above a hillside town",
+            "split": "test",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "signac-les-andelys.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9502344167898356,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q08",
+            "text": "thick swirling brushstrokes in blue and orange",
+            "split": "test",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-bedroom.jpg",
+              "vangogh-drinkers.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.762346330035624,
+            "mrr": 1.0,
+            "ap": 0.6095238095238095,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q10",
+            "text": "a quiet green forest, muted and subdued",
+            "split": "test",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vangogh-drinkers.jpg",
+              "seurat-grande-jatte.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8821211986607034,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q12",
+            "text": "the inside of a room with furniture",
+            "split": "test",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.7386919056633241,
+            "mrr": 1.0,
+            "ap": 0.7361111111111112,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q14",
+            "text": "a sandy beach with bathers at the water's edge",
+            "split": "test",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "seurat-bathers-study.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-grande-jatte.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9197207891481876,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q16",
+            "text": "geometric blocky shapes that build up the landscape",
+            "split": "test",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vangogh-poets-garden.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.4796249331362629,
+            "mrr": 0.5,
+            "ap": 0.39285714285714285,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q18",
+            "text": "a grey, cold, overcast city street",
+            "split": "test",
+            "top5": [
+              "vangogh-moulin-de-blute-fin.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-poets-garden.jpg",
+              "seurat-grande-jatte.jpg",
+              "lautrec-moulin-de-la-galette.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9072278740982787,
+            "mrr": 1.0,
+            "ap": 0.7,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q20",
+            "text": "a woman in a green dress against a decorative floral background",
+            "split": "test",
+            "top5": [
+              "vangogh-la-berceuse.jpg",
+              "vangogh-bedroom.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q22",
+            "text": "a village with pale roofs beside the water",
+            "split": "test",
+            "top5": [
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q24",
+            "text": "a flat decorative pattern, almost like a tapestry",
+            "split": "test",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-bedroom.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 0.75,
+            "ndcg_at_5": 0.5257872891854882,
+            "mrr": 1.0,
+            "ap": 0.615909090909091,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q26",
+            "text": "soft light falling on water in springtime",
+            "split": "test",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "seurat-bathers-study.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6012610260559063,
+            "mrr": 0.5,
+            "ap": 0.49999999999999994,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q28",
+            "text": "a crowded social evening lit by artificial light",
+            "split": "test",
+            "top5": [
+              "lautrec-at-the-moulin-rouge.jpg",
+              "lautrec-moulin-de-la-galette.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-drinkers.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.8670870086853021,
+            "mrr": 1.0,
+            "ap": 0.7254901960784313,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q30",
+            "text": "pink and lilac colours",
+            "split": "test",
+            "top5": [
+              "gauguin-mahana-no-atua.jpg",
+              "seurat-grande-jatte.jpg",
+              "seurat-bathers-study.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.6387878864795979,
+            "mrr": 1.0,
+            "ap": 0.5074074074074074,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q32",
+            "text": "children playing outdoors in the sun",
+            "split": "test",
+            "top5": [
+              "gauguin-te-raau-rahi.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "seurat-grande-jatte.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8821211986607034,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q34",
+            "text": "strong vertical brush marks of grass and field",
+            "split": "test",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vangogh-drinkers.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.6387878864795979,
+            "mrr": 1.0,
+            "ap": 0.5535714285714285,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q36",
+            "text": "harsh contrast between bold complementary colours",
+            "split": "test",
+            "top5": [
+              "gauguin-mahana-no-atua.jpg",
+              "vangogh-drinkers.jpg",
+              "vangogh-bedroom.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.26582598262939583,
+            "mrr": 1.0,
+            "ap": 0.5444444444444444,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q38",
+            "text": "a bright cheerful seaside holiday feeling",
+            "split": "test",
+            "top5": [
+              "gauguin-mahana-no-atua.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "seurat-grande-jatte.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "signac-les-andelys.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.6555911179039409,
+            "mrr": 0.5,
+            "ap": 0.5333333333333333,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q40",
+            "text": "a close-up of a bearded man's face",
+            "split": "test",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-drinkers.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-bedroom.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          }
+        ]
+      }
+    },
+    "final": {
+      "baseline": {
+        "p_at_1": 0.6,
+        "p_at_5": 0.36000000000000004,
+        "r_at_5": 0.7999999999999999,
+        "ndcg_at_5": 0.7232303213232724,
+        "mrr": 0.7766666666666666,
+        "ap": 0.6495006613756613,
+        "top1_grade": 1.2
+      },
+      "improved": {
+        "p_at_1": 0.8,
+        "p_at_5": 0.36,
+        "r_at_5": 0.8083333333333332,
+        "ndcg_at_5": 0.783801041109949,
+        "mrr": 0.8708333333333333,
+        "ap": 0.742536075036075,
+        "top1_grade": 1.5
+      },
+      "delta": {
+        "p_at_1": 0.20000000000000007,
+        "p_at_5": -5.551115123125783e-17,
+        "r_at_5": 0.008333333333333304,
+        "ndcg_at_5": 0.06057071978667661,
+        "mrr": 0.09416666666666673,
+        "ap": 0.09303541366041368,
+        "top1_grade": 0.30000000000000004
+      },
+      "per_query": {
+        "baseline": [
+          {
+            "id": "q41",
+            "text": "thick impasto paint with visible ridges",
+            "split": "final",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-bedroom.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.7984848580994974,
+            "mrr": 1.0,
+            "ap": 0.6269841269841269,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q42",
+            "text": "a small boat on calm water",
+            "split": "final",
+            "top5": [
+              "vangogh-fishing-in-spring.jpg",
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "seurat-bathers-study.jpg",
+              "cross-beach-at-cabasson.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q43",
+            "text": "an urban crowd seen from behind",
+            "split": "final",
+            "top5": [
+              "seurat-grande-jatte.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "lautrec-moulin-de-la-galette.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-te-raau-rahi.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6012610260559063,
+            "mrr": 0.5,
+            "ap": 0.49999999999999994,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q44",
+            "text": "a garden in full bloom",
+            "split": "final",
+            "top5": [
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.6641442115010364,
+            "mrr": 0.5,
+            "ap": 0.5333333333333333,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q45",
+            "text": "strong diagonal perspective lines leading into the distance",
+            "split": "final",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-bathers-study.jpg",
+              "vangogh-moulin-de-blute-fin.jpg",
+              "seurat-grande-jatte.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.600184553744539,
+            "mrr": 0.5,
+            "ap": 0.5333333333333333,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q46",
+            "text": "muted olive and khaki tones",
+            "split": "final",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-drinkers.jpg",
+              "cezanne-bay-of-marseille.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.6387878864795979,
+            "mrr": 1.0,
+            "ap": 0.49074074074074076,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q47",
+            "text": "a single piece of furniture as the main subject",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "seurat-bathers-study.jpg",
+              "lautrec-moulin-de-la-galette.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q48",
+            "text": "dense foliage filling the frame",
+            "split": "final",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-poets-garden.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "cezanne-bay-of-marseille.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9651954696014428,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q49",
+            "text": "white and cream highlights on draped fabric",
+            "split": "final",
+            "top5": [
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-self-portrait-1887.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.6433224083306327,
+            "mrr": 0.5,
+            "ap": 0.5,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q50",
+            "text": "a figure seated in a chair",
+            "split": "final",
+            "top5": [
+              "vangogh-la-berceuse.jpg",
+              "vangogh-bedroom.jpg",
+              "seurat-bathers-study.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.7601875334318685,
+            "mrr": 1.0,
+            "ap": 0.6428571428571428,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q51",
+            "text": "sunlight reflecting off the sea",
+            "split": "final",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9502344167898356,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q52",
+            "text": "tiny separated brush dots in blue and green",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "vangogh-drinkers.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-la-berceuse.jpg",
+              "seurat-grande-jatte.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.20567105523212453,
+            "mrr": 0.2,
+            "ap": 0.20324074074074075,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q53",
+            "text": "a dark interior lit from one side",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "vangogh-poets-garden.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.3065735963827292,
+            "mrr": 0.3333333333333333,
+            "ap": 0.30952380952380953,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q54",
+            "text": "a hillside covered with houses",
+            "split": "final",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "signac-les-andelys.jpg",
+              "vangogh-poets-garden.jpg",
+              "gauguin-te-raau-rahi.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9197207891481876,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q55",
+            "text": "an arrangement of round fruit",
+            "split": "final",
+            "top5": [
+              "cezanne-basket-of-apples.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "cross-beach-at-cabasson.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q56",
+            "text": "the warm yellow light of late afternoon",
+            "split": "final",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.7763433706236033,
+            "mrr": 1.0,
+            "ap": 0.5666666666666667,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q57",
+            "text": "stylised human figures with simplified faces",
+            "split": "final",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-drinkers.jpg",
+              "seurat-grande-jatte.jpg",
+              "cross-beach-at-cabasson.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.43354350434265104,
+            "mrr": 0.5,
+            "ap": 0.5555555555555555,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q58",
+            "text": "a bridge crossing over water",
+            "split": "final",
+            "top5": [
+              "vangogh-moulin-de-blute-fin.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-bathers-study.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.6309297535714575,
+            "mrr": 0.5,
+            "ap": 0.5,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q59",
+            "text": "pale sand and shallow clear water",
+            "split": "final",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-bathers-study.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9238850086262381,
+            "mrr": 1.0,
+            "ap": 0.75,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q60",
+            "text": "an intimate domestic scene",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "seurat-bathers-study.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "cross-beach-at-cabasson.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.6461369845040973,
+            "mrr": 1.0,
+            "ap": 0.611111111111111,
+            "top1_grade": 2.0
+          }
+        ],
+        "improved": [
+          {
+            "id": "q41",
+            "text": "thick impasto paint with visible ridges",
+            "split": "final",
+            "top5": [
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-poets-garden.jpg",
+              "vangogh-drinkers.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9778585125241057,
+            "mrr": 1.0,
+            "ap": 0.9166666666666666,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q42",
+            "text": "a small boat on calm water",
+            "split": "final",
+            "top5": [
+              "vangogh-fishing-in-spring.jpg",
+              "signac-les-andelys.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "seurat-bathers-study.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q43",
+            "text": "an urban crowd seen from behind",
+            "split": "final",
+            "top5": [
+              "lautrec-moulin-de-la-galette.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-drinkers.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.8670870086853021,
+            "mrr": 1.0,
+            "ap": 0.7666666666666666,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q44",
+            "text": "a garden in full bloom",
+            "split": "final",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "cezanne-vase-of-tulips.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9220433016555235,
+            "mrr": 1.0,
+            "ap": 0.7555555555555555,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q45",
+            "text": "strong diagonal perspective lines leading into the distance",
+            "split": "final",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "cezanne-bay-of-marseille.jpg",
+              "vangogh-drinkers.jpg",
+              "vangogh-moulin-de-blute-fin.jpg",
+              "seurat-bathers-study.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.27511096828801057,
+            "mrr": 0.25,
+            "ap": 0.3055555555555555,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q46",
+            "text": "muted olive and khaki tones",
+            "split": "final",
+            "top5": [
+              "cezanne-basket-of-apples.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-poets-garden.jpg",
+              "vangogh-drinkers.jpg",
+              "cezanne-bay-of-marseille.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.5627272554209044,
+            "mrr": 0.5,
+            "ap": 0.4797979797979797,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q47",
+            "text": "a single piece of furniture as the main subject",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q48",
+            "text": "dense foliage filling the frame",
+            "split": "final",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "vangogh-fishing-in-spring.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8670870086853021,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q49",
+            "text": "white and cream highlights on draped fabric",
+            "split": "final",
+            "top5": [
+              "cezanne-basket-of-apples.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-la-berceuse.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9502344167898356,
+            "mrr": 1.0,
+            "ap": 0.8333333333333333,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q50",
+            "text": "a figure seated in a chair",
+            "split": "final",
+            "top5": [
+              "vangogh-la-berceuse.jpg",
+              "vangogh-bedroom.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "seurat-bathers-study.jpg",
+              "cezanne-basket-of-apples.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.5,
+            "ndcg_at_5": 0.7601875334318685,
+            "mrr": 1.0,
+            "ap": 0.6428571428571428,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q51",
+            "text": "sunlight reflecting off the sea",
+            "split": "final",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "cross-beach-at-cabasson.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "signac-les-andelys.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8597186998521972,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 1.0
+          },
+          {
+            "id": "q52",
+            "text": "tiny separated brush dots in blue and green",
+            "split": "final",
+            "top5": [
+              "vangogh-drinkers.jpg",
+              "vangogh-bedroom.jpg",
+              "vangogh-la-berceuse.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.0,
+            "r_at_5": 0.0,
+            "ndcg_at_5": 0.0,
+            "mrr": 0.16666666666666666,
+            "ap": 0.1994949494949495,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q53",
+            "text": "a dark interior lit from one side",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "lautrec-at-the-moulin-rouge.jpg",
+              "vangogh-poets-garden.jpg",
+              "lautrec-moulin-de-la-galette.jpg",
+              "vangogh-la-berceuse.jpg"
+            ],
+            "p_at_1": 0.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.6509209298071326,
+            "mrr": 0.5,
+            "ap": 0.5,
+            "top1_grade": 0.0
+          },
+          {
+            "id": "q54",
+            "text": "a hillside covered with houses",
+            "split": "final",
+            "top5": [
+              "cezanne-bay-of-marseille.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "vangogh-poets-garden.jpg",
+              "signac-les-andelys.jpg",
+              "gauguin-te-raau-rahi.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8772153153380493,
+            "mrr": 1.0,
+            "ap": 0.75,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q55",
+            "text": "an arrangement of round fruit",
+            "split": "final",
+            "top5": [
+              "cezanne-basket-of-apples.jpg",
+              "cezanne-vase-of-tulips.jpg",
+              "redon-still-life-with-flowers.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "vangogh-poets-garden.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q56",
+            "text": "the warm yellow light of late afternoon",
+            "split": "final",
+            "top5": [
+              "vangogh-poets-garden.jpg",
+              "vuillard-window-overlooking-the-woods.jpg",
+              "gauguin-te-raau-rahi.jpg",
+              "seurat-bathers-study.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 0.6666666666666666,
+            "ndcg_at_5": 0.7984848580994974,
+            "mrr": 1.0,
+            "ap": 0.7222222222222222,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q57",
+            "text": "stylised human figures with simplified faces",
+            "split": "final",
+            "top5": [
+              "vangogh-drinkers.jpg",
+              "vangogh-self-portrait-1887.jpg",
+              "seurat-grande-jatte.jpg",
+              "vangogh-la-berceuse.jpg",
+              "gauguin-mahana-no-atua.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.6,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.8518080397362219,
+            "mrr": 1.0,
+            "ap": 0.7000000000000001,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q58",
+            "text": "a bridge crossing over water",
+            "split": "final",
+            "top5": [
+              "vangogh-fishing-in-spring.jpg",
+              "vangogh-moulin-de-blute-fin.jpg",
+              "seurat-bathers-study.jpg",
+              "signac-les-andelys.jpg",
+              "vuillard-window-overlooking-the-woods.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 1.0,
+            "mrr": 1.0,
+            "ap": 1.0,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q59",
+            "text": "pale sand and shallow clear water",
+            "split": "final",
+            "top5": [
+              "cross-beach-at-cabasson.jpg",
+              "gauguin-mahana-no-atua.jpg",
+              "signac-les-andelys.jpg",
+              "seurat-bathers-study.jpg",
+              "cezanne-bay-of-marseille.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.4,
+            "r_at_5": 1.0,
+            "ndcg_at_5": 0.9238850086262381,
+            "mrr": 1.0,
+            "ap": 0.75,
+            "top1_grade": 2.0
+          },
+          {
+            "id": "q60",
+            "text": "an intimate domestic scene",
+            "split": "final",
+            "top5": [
+              "vangogh-bedroom.jpg",
+              "cezanne-basket-of-apples.jpg",
+              "vangogh-drinkers.jpg",
+              "vangogh-poets-garden.jpg",
+              "seurat-bathers-study.jpg"
+            ],
+            "p_at_1": 1.0,
+            "p_at_5": 0.2,
+            "r_at_5": 0.3333333333333333,
+            "ndcg_at_5": 0.5316519652587917,
+            "mrr": 1.0,
+            "ap": 0.5285714285714286,
+            "top1_grade": 2.0
+          }
+        ]
+      }
+    },
+    "final_all_candidates": {
+      "baseline": {
+        "p_at_1": 0.6,
+        "p_at_5": 0.36000000000000004,
+        "r_at_5": 0.7999999999999999,
+        "ndcg_at_5": 0.7232303213232724,
+        "mrr": 0.7766666666666666,
+        "ap": 0.6495006613756613,
+        "top1_grade": 1.2
+      },
+      "prompt_ensemble": {
+        "p_at_1": 0.7,
+        "p_at_5": 0.3600000000000001,
+        "r_at_5": 0.8083333333333332,
+        "ndcg_at_5": 0.7535170799924803,
+        "mrr": 0.8266666666666665,
+        "ap": 0.6780128205128205,
+        "top1_grade": 1.4
+      },
+      "ensemble_tag_blend": {
+        "p_at_1": 0.8,
+        "p_at_5": 0.36,
+        "r_at_5": 0.8083333333333332,
+        "ndcg_at_5": 0.783801041109949,
+        "mrr": 0.8708333333333333,
+        "ap": 0.742536075036075,
+        "top1_grade": 1.5
+      },
+      "fusion_ranker": {
+        "p_at_1": 0.65,
+        "p_at_5": 0.36,
+        "r_at_5": 0.7999999999999999,
+        "ndcg_at_5": 0.7489882371033996,
+        "mrr": 0.8016666666666665,
+        "ap": 0.6948015873015871,
+        "top1_grade": 1.25
+      },
+      "diagonal_head_512": {
+        "p_at_1": 0.6,
+        "p_at_5": 0.35000000000000003,
+        "r_at_5": 0.8,
+        "ndcg_at_5": 0.7154213254996011,
+        "mrr": 0.7446428571428572,
+        "ap": 0.6683909119203236,
+        "top1_grade": 1.2
+      }
+    },
+    "final_per_query_by_candidate": {
+      "baseline": [
+        {
+          "id": "q41",
+          "text": "thick impasto paint with visible ridges",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "vangogh-bedroom.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7984848580994974,
+          "mrr": 1.0,
+          "ap": 0.6269841269841269,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q42",
+          "text": "a small boat on calm water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q43",
+          "text": "an urban crowd seen from behind",
+          "split": "final",
+          "top5": [
+            "seurat-grande-jatte.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "lautrec-moulin-de-la-galette.jpg",
+            "seurat-bathers-study.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.6012610260559063,
+          "mrr": 0.5,
+          "ap": 0.49999999999999994,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q44",
+          "text": "a garden in full bloom",
+          "split": "final",
+          "top5": [
+            "redon-still-life-with-flowers.jpg",
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6641442115010364,
+          "mrr": 0.5,
+          "ap": 0.5333333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q45",
+          "text": "strong diagonal perspective lines leading into the distance",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.600184553744539,
+          "mrr": 0.5,
+          "ap": 0.5333333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q46",
+          "text": "muted olive and khaki tones",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-drinkers.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.6387878864795979,
+          "mrr": 1.0,
+          "ap": 0.49074074074074076,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q47",
+          "text": "a single piece of furniture as the main subject",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "seurat-bathers-study.jpg",
+            "lautrec-moulin-de-la-galette.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q48",
+          "text": "dense foliage filling the frame",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9651954696014428,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q49",
+          "text": "white and cream highlights on draped fabric",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-self-portrait-1887.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6433224083306327,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q50",
+          "text": "a figure seated in a chair",
+          "split": "final",
+          "top5": [
+            "vangogh-la-berceuse.jpg",
+            "vangogh-bedroom.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.7601875334318685,
+          "mrr": 1.0,
+          "ap": 0.6428571428571428,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q51",
+          "text": "sunlight reflecting off the sea",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9502344167898356,
+          "mrr": 1.0,
+          "ap": 0.8333333333333333,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q52",
+          "text": "tiny separated brush dots in blue and green",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-drinkers.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "vangogh-la-berceuse.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.20567105523212453,
+          "mrr": 0.2,
+          "ap": 0.20324074074074075,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q53",
+          "text": "a dark interior lit from one side",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.3065735963827292,
+          "mrr": 0.3333333333333333,
+          "ap": 0.30952380952380953,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q54",
+          "text": "a hillside covered with houses",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "signac-les-andelys.jpg",
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9197207891481876,
+          "mrr": 1.0,
+          "ap": 0.8333333333333333,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q55",
+          "text": "an arrangement of round fruit",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q56",
+          "text": "the warm yellow light of late afternoon",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7763433706236033,
+          "mrr": 1.0,
+          "ap": 0.5666666666666667,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q57",
+          "text": "stylised human figures with simplified faces",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-drinkers.jpg",
+            "seurat-grande-jatte.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.43354350434265104,
+          "mrr": 0.5,
+          "ap": 0.5555555555555555,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q58",
+          "text": "a bridge crossing over water",
+          "split": "final",
+          "top5": [
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6309297535714575,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q59",
+          "text": "pale sand and shallow clear water",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q60",
+          "text": "an intimate domestic scene",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.6461369845040973,
+          "mrr": 1.0,
+          "ap": 0.611111111111111,
+          "top1_grade": 2.0
+        }
+      ],
+      "prompt_ensemble": [
+        {
+          "id": "q41",
+          "text": "thick impasto paint with visible ridges",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "signac-les-andelys.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.5627272554209044,
+          "mrr": 0.5,
+          "ap": 0.47222222222222215,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q42",
+          "text": "a small boat on calm water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q43",
+          "text": "an urban crowd seen from behind",
+          "split": "final",
+          "top5": [
+            "lautrec-moulin-de-la-galette.jpg",
+            "seurat-grande-jatte.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vangogh-drinkers.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7974779478881874,
+          "mrr": 1.0,
+          "ap": 0.6805555555555555,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q44",
+          "text": "a garden in full bloom",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8999018141796293,
+          "mrr": 1.0,
+          "ap": 0.7000000000000001,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q45",
+          "text": "strong diagonal perspective lines leading into the distance",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-poets-garden.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.44295238679582505,
+          "mrr": 0.3333333333333333,
+          "ap": 0.41111111111111115,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q46",
+          "text": "muted olive and khaki tones",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "cross-beach-at-cabasson.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.6387878864795979,
+          "mrr": 1.0,
+          "ap": 0.49999999999999994,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q47",
+          "text": "a single piece of furniture as the main subject",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q48",
+          "text": "dense foliage filling the frame",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9651954696014428,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q49",
+          "text": "white and cream highlights on draped fabric",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6199062332840657,
+          "mrr": 0.5,
+          "ap": 0.5833333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q50",
+          "text": "a figure seated in a chair",
+          "split": "final",
+          "top5": [
+            "vangogh-la-berceuse.jpg",
+            "vangogh-bedroom.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9072278740982787,
+          "mrr": 1.0,
+          "ap": 0.7,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q51",
+          "text": "sunlight reflecting off the sea",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "signac-les-andelys.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q52",
+          "text": "tiny separated brush dots in blue and green",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-drinkers.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.20567105523212453,
+          "mrr": 0.2,
+          "ap": 0.2333333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q53",
+          "text": "a dark interior lit from one side",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.38685280723454163,
+          "mrr": 0.5,
+          "ap": 0.41666666666666663,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q54",
+          "text": "a hillside covered with houses",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "signac-les-andelys.jpg",
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9197207891481876,
+          "mrr": 1.0,
+          "ap": 0.8333333333333333,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q55",
+          "text": "an arrangement of round fruit",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q56",
+          "text": "the warm yellow light of late afternoon",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cross-beach-at-cabasson.jpg",
+            "seurat-bathers-study.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.762346330035624,
+          "mrr": 1.0,
+          "ap": 0.5435897435897435,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q57",
+          "text": "stylised human figures with simplified faces",
+          "split": "final",
+          "top5": [
+            "vangogh-drinkers.jpg",
+            "seurat-grande-jatte.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.6461369845040973,
+          "mrr": 1.0,
+          "ap": 0.625,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q58",
+          "text": "a bridge crossing over water",
+          "split": "final",
+          "top5": [
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "seurat-bathers-study.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "signac-les-andelys.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6309297535714575,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q59",
+          "text": "pale sand and shallow clear water",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q60",
+          "text": "an intimate domestic scene",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "vangogh-la-berceuse.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7606220037494031,
+          "mrr": 1.0,
+          "ap": 0.611111111111111,
+          "top1_grade": 2.0
+        }
+      ],
+      "ensemble_tag_blend": [
+        {
+          "id": "q41",
+          "text": "thick impasto paint with visible ridges",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-drinkers.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9778585125241057,
+          "mrr": 1.0,
+          "ap": 0.9166666666666666,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q42",
+          "text": "a small boat on calm water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q43",
+          "text": "an urban crowd seen from behind",
+          "split": "final",
+          "top5": [
+            "lautrec-moulin-de-la-galette.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "seurat-grande-jatte.jpg",
+            "vangogh-drinkers.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.8670870086853021,
+          "mrr": 1.0,
+          "ap": 0.7666666666666666,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q44",
+          "text": "a garden in full bloom",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9220433016555235,
+          "mrr": 1.0,
+          "ap": 0.7555555555555555,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q45",
+          "text": "strong diagonal perspective lines leading into the distance",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "vangogh-drinkers.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.27511096828801057,
+          "mrr": 0.25,
+          "ap": 0.3055555555555555,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q46",
+          "text": "muted olive and khaki tones",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-drinkers.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.5627272554209044,
+          "mrr": 0.5,
+          "ap": 0.4797979797979797,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q47",
+          "text": "a single piece of furniture as the main subject",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q48",
+          "text": "dense foliage filling the frame",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8670870086853021,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 1.0
+        },
+        {
+          "id": "q49",
+          "text": "white and cream highlights on draped fabric",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9502344167898356,
+          "mrr": 1.0,
+          "ap": 0.8333333333333333,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q50",
+          "text": "a figure seated in a chair",
+          "split": "final",
+          "top5": [
+            "vangogh-la-berceuse.jpg",
+            "vangogh-bedroom.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-basket-of-apples.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.7601875334318685,
+          "mrr": 1.0,
+          "ap": 0.6428571428571428,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q51",
+          "text": "sunlight reflecting off the sea",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "cross-beach-at-cabasson.jpg",
+            "seurat-bathers-study.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8597186998521972,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 1.0
+        },
+        {
+          "id": "q52",
+          "text": "tiny separated brush dots in blue and green",
+          "split": "final",
+          "top5": [
+            "vangogh-drinkers.jpg",
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.0,
+          "r_at_5": 0.0,
+          "ndcg_at_5": 0.0,
+          "mrr": 0.16666666666666666,
+          "ap": 0.1994949494949495,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q53",
+          "text": "a dark interior lit from one side",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vangogh-poets-garden.jpg",
+            "lautrec-moulin-de-la-galette.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6509209298071326,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q54",
+          "text": "a hillside covered with houses",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "signac-les-andelys.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8772153153380493,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q55",
+          "text": "an arrangement of round fruit",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q56",
+          "text": "the warm yellow light of late afternoon",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "seurat-bathers-study.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7984848580994974,
+          "mrr": 1.0,
+          "ap": 0.7222222222222222,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q57",
+          "text": "stylised human figures with simplified faces",
+          "split": "final",
+          "top5": [
+            "vangogh-drinkers.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "seurat-grande-jatte.jpg",
+            "vangogh-la-berceuse.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8518080397362219,
+          "mrr": 1.0,
+          "ap": 0.7000000000000001,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q58",
+          "text": "a bridge crossing over water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "seurat-bathers-study.jpg",
+            "signac-les-andelys.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q59",
+          "text": "pale sand and shallow clear water",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q60",
+          "text": "an intimate domestic scene",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "vangogh-drinkers.jpg",
+            "vangogh-poets-garden.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.5316519652587917,
+          "mrr": 1.0,
+          "ap": 0.5285714285714286,
+          "top1_grade": 2.0
+        }
+      ],
+      "fusion_ranker": [
+        {
+          "id": "q41",
+          "text": "thick impasto paint with visible ridges",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.8403030283801005,
+          "mrr": 1.0,
+          "ap": 0.8095238095238094,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q42",
+          "text": "a small boat on calm water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q43",
+          "text": "an urban crowd seen from behind",
+          "split": "final",
+          "top5": [
+            "lautrec-moulin-de-la-galette.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "seurat-grande-jatte.jpg",
+            "vangogh-drinkers.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.8670870086853021,
+          "mrr": 1.0,
+          "ap": 0.7666666666666666,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q44",
+          "text": "a garden in full bloom",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8999018141796293,
+          "mrr": 1.0,
+          "ap": 0.7000000000000001,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q45",
+          "text": "strong diagonal perspective lines leading into the distance",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "seurat-bathers-study.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.44295238679582505,
+          "mrr": 0.3333333333333333,
+          "ap": 0.41111111111111115,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q46",
+          "text": "muted olive and khaki tones",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-drinkers.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.4030302838010049,
+          "mrr": 0.5,
+          "ap": 0.38888888888888884,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q47",
+          "text": "a single piece of furniture as the main subject",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q48",
+          "text": "dense foliage filling the frame",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.8670870086853021,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 1.0
+        },
+        {
+          "id": "q49",
+          "text": "white and cream highlights on draped fabric",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-poets-garden.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6433224083306327,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q50",
+          "text": "a figure seated in a chair",
+          "split": "final",
+          "top5": [
+            "vangogh-la-berceuse.jpg",
+            "vangogh-bedroom.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "cezanne-basket-of-apples.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.7601875334318685,
+          "mrr": 1.0,
+          "ap": 0.6428571428571428,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q51",
+          "text": "sunlight reflecting off the sea",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "signac-les-andelys.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q52",
+          "text": "tiny separated brush dots in blue and green",
+          "split": "final",
+          "top5": [
+            "vangogh-drinkers.jpg",
+            "vangogh-bedroom.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.20567105523212453,
+          "mrr": 0.2,
+          "ap": 0.20476190476190478,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q53",
+          "text": "a dark interior lit from one side",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.5,
+          "ndcg_at_5": 0.38685280723454163,
+          "mrr": 0.5,
+          "ap": 0.41666666666666663,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q54",
+          "text": "a hillside covered with houses",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "signac-les-andelys.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6509209298071326,
+          "mrr": 0.5,
+          "ap": 0.5,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q55",
+          "text": "an arrangement of round fruit",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q56",
+          "text": "the warm yellow light of late afternoon",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "cross-beach-at-cabasson.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7984848580994974,
+          "mrr": 1.0,
+          "ap": 0.6388888888888888,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q57",
+          "text": "stylised human figures with simplified faces",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-drinkers.jpg",
+            "seurat-grande-jatte.jpg",
+            "vangogh-la-berceuse.jpg",
+            "gauguin-mahana-no-atua.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6555911179039409,
+          "mrr": 0.5,
+          "ap": 0.5333333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q58",
+          "text": "a bridge crossing over water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q59",
+          "text": "pale sand and shallow clear water",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-bay-of-marseille.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q60",
+          "text": "an intimate domestic scene",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-poets-garden.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.6344874928748538,
+          "mrr": 1.0,
+          "ap": 0.6333333333333333,
+          "top1_grade": 2.0
+        }
+      ],
+      "diagonal_head_512": [
+        {
+          "id": "q41",
+          "text": "thick impasto paint with visible ridges",
+          "split": "final",
+          "top5": [
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-drinkers.jpg",
+            "signac-les-andelys.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "vangogh-fishing-in-spring.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.8403030283801005,
+          "mrr": 1.0,
+          "ap": 0.8333333333333334,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q42",
+          "text": "a small boat on calm water",
+          "split": "final",
+          "top5": [
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q43",
+          "text": "an urban crowd seen from behind",
+          "split": "final",
+          "top5": [
+            "seurat-grande-jatte.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "lautrec-moulin-de-la-galette.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-drinkers.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.715746045301212,
+          "mrr": 0.5,
+          "ap": 0.6388888888888888,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q44",
+          "text": "a garden in full bloom",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "cezanne-vase-of-tulips.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9638614719361266,
+          "mrr": 1.0,
+          "ap": 0.8666666666666667,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q45",
+          "text": "strong diagonal perspective lines leading into the distance",
+          "split": "final",
+          "top5": [
+            "vangogh-moulin-de-blute-fin.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "seurat-bathers-study.jpg",
+            "signac-les-andelys.jpg",
+            "vangogh-self-portrait-1887.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.7763433706236033,
+          "mrr": 1.0,
+          "ap": 0.625,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q46",
+          "text": "muted olive and khaki tones",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "lautrec-moulin-de-la-galette.jpg",
+            "vangogh-la-berceuse.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "signac-les-andelys.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.20151514190050246,
+          "mrr": 0.5,
+          "ap": 0.31666666666666665,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q47",
+          "text": "a single piece of furniture as the main subject",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "signac-les-andelys.jpg",
+            "vangogh-la-berceuse.jpg",
+            "seurat-grande-jatte.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q48",
+          "text": "dense foliage filling the frame",
+          "split": "final",
+          "top5": [
+            "gauguin-te-raau-rahi.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-fishing-in-spring.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.6,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q49",
+          "text": "white and cream highlights on draped fabric",
+          "split": "final",
+          "top5": [
+            "vuillard-window-overlooking-the-woods.jpg",
+            "signac-les-andelys.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-la-berceuse.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.5271341073823443,
+          "mrr": 0.3333333333333333,
+          "ap": 0.3666666666666667,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q50",
+          "text": "a figure seated in a chair",
+          "split": "final",
+          "top5": [
+            "vangogh-la-berceuse.jpg",
+            "vangogh-bedroom.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9072278740982787,
+          "mrr": 1.0,
+          "ap": 0.7,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q51",
+          "text": "sunlight reflecting off the sea",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "seurat-bathers-study.jpg",
+            "cezanne-bay-of-marseille.jpg",
+            "signac-les-andelys.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q52",
+          "text": "tiny separated brush dots in blue and green",
+          "split": "final",
+          "top5": [
+            "vangogh-drinkers.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-la-berceuse.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "seurat-bathers-study.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.0,
+          "r_at_5": 0.0,
+          "ndcg_at_5": 0.0,
+          "mrr": 0.14285714285714285,
+          "ap": 0.2216931216931217,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q53",
+          "text": "a dark interior lit from one side",
+          "split": "final",
+          "top5": [
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "lautrec-moulin-de-la-galette.jpg",
+            "vangogh-poets-garden.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.6934264036172708,
+          "mrr": 0.5,
+          "ap": 0.5833333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q54",
+          "text": "a hillside covered with houses",
+          "split": "final",
+          "top5": [
+            "cezanne-bay-of-marseille.jpg",
+            "signac-les-andelys.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q55",
+          "text": "an arrangement of round fruit",
+          "split": "final",
+          "top5": [
+            "cezanne-basket-of-apples.jpg",
+            "cezanne-vase-of-tulips.jpg",
+            "redon-still-life-with-flowers.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "mrr": 1.0,
+          "ap": 1.0,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q56",
+          "text": "the warm yellow light of late afternoon",
+          "split": "final",
+          "top5": [
+            "vangogh-poets-garden.jpg",
+            "gauguin-te-raau-rahi.jpg",
+            "vuillard-window-overlooking-the-woods.jpg",
+            "vangogh-la-berceuse.jpg",
+            "cross-beach-at-cabasson.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 0.6666666666666666,
+          "ndcg_at_5": 0.8403030283801005,
+          "mrr": 1.0,
+          "ap": 0.7916666666666666,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q57",
+          "text": "stylised human figures with simplified faces",
+          "split": "final",
+          "top5": [
+            "seurat-grande-jatte.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-self-portrait-1887.jpg",
+            "vangogh-drinkers.jpg",
+            "lautrec-at-the-moulin-rouge.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.2289700384906115,
+          "mrr": 0.25,
+          "ap": 0.33730158730158727,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q58",
+          "text": "a bridge crossing over water",
+          "split": "final",
+          "top5": [
+            "seurat-bathers-study.jpg",
+            "vangogh-moulin-de-blute-fin.jpg",
+            "vangogh-fishing-in-spring.jpg",
+            "signac-les-andelys.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.5,
+          "mrr": 0.3333333333333333,
+          "ap": 0.3333333333333333,
+          "top1_grade": 0.0
+        },
+        {
+          "id": "q59",
+          "text": "pale sand and shallow clear water",
+          "split": "final",
+          "top5": [
+            "cross-beach-at-cabasson.jpg",
+            "gauguin-mahana-no-atua.jpg",
+            "signac-les-andelys.jpg",
+            "seurat-bathers-study.jpg",
+            "vangogh-drinkers.jpg"
+          ],
+          "p_at_1": 1.0,
+          "p_at_5": 0.4,
+          "r_at_5": 1.0,
+          "ndcg_at_5": 0.9238850086262381,
+          "mrr": 1.0,
+          "ap": 0.75,
+          "top1_grade": 2.0
+        },
+        {
+          "id": "q60",
+          "text": "an intimate domestic scene",
+          "split": "final",
+          "top5": [
+            "seurat-bathers-study.jpg",
+            "cezanne-basket-of-apples.jpg",
+            "vangogh-bedroom.jpg",
+            "lautrec-at-the-moulin-rouge.jpg",
+            "vuillard-window-overlooking-the-woods.jpg"
+          ],
+          "p_at_1": 0.0,
+          "p_at_5": 0.2,
+          "r_at_5": 0.3333333333333333,
+          "ndcg_at_5": 0.26582598262939583,
+          "mrr": 0.3333333333333333,
+          "ap": 0.25326797385620914,
+          "top1_grade": 0.0
+        }
+      ]
+    }
+  },
+  "chosen": {
+    "name": "ensemble_tag_blend",
+    "ensemble": true,
+    "tag_weight": 0.1,
+    "use_head": false,
+    "use_fusion": false,
+    "dev_cv_ndcg_at_5": 0.7893496708973045
+  }
+}

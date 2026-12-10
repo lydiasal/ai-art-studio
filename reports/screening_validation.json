@@ -1,0 +1,734 @@
+{
+  "setup": {
+    "screen_sizes": [
+      192,
+      256
+    ],
+    "screen_steps": 300,
+    "full_size": 384,
+    "reference": "the full-resolution runs in reports/enhance_tuning.json",
+    "question": "does a full-convergence run at a smaller resolution rank the candidates the way the full-resolution run does?"
+  },
+  "schemes": {
+    "short_run_100steps_at_384px": {
+      "per_lambda": {
+        "0.0": {
+          "mean_spearman": 0.9027777777777778,
+          "top1_agreement": 0.6666666666666666
+        },
+        "0.25": {
+          "mean_spearman": 0.7694444444444445,
+          "top1_agreement": 0.3333333333333333
+        },
+        "0.5": {
+          "mean_spearman": 0.7833333333333333,
+          "top1_agreement": 0.5
+        },
+        "1.0": {
+          "mean_spearman": 0.8388888888888889,
+          "top1_agreement": 0.16666666666666666
+        },
+        "2.0": {
+          "mean_spearman": 0.9194444444444444,
+          "top1_agreement": 0.5
+        },
+        "4.0": {
+          "mean_spearman": 0.9555555555555556,
+          "top1_agreement": 0.6666666666666666
+        },
+        "8.0": {
+          "mean_spearman": 0.9583333333333334,
+          "top1_agreement": 0.8333333333333334
+        }
+      },
+      "mean_top1_agreement": 0.5238095238095238,
+      "mean_spearman": 0.8753968253968255
+    },
+    "full_run_300steps_at_192px": {
+      "per_lambda": {
+        "0.0": {
+          "mean_spearman": 0.8805555555555555,
+          "top1_agreement": 0.3333333333333333
+        },
+        "0.25": {
+          "mean_spearman": 0.6777777777777779,
+          "top1_agreement": 0.3333333333333333
+        },
+        "0.5": {
+          "mean_spearman": 0.6444444444444444,
+          "top1_agreement": 0.0
+        },
+        "1.0": {
+          "mean_spearman": 0.7194444444444444,
+          "top1_agreement": 0.0
+        },
+        "2.0": {
+          "mean_spearman": 0.875,
+          "top1_agreement": 0.0
+        },
+        "4.0": {
+          "mean_spearman": 0.9666666666666667,
+          "top1_agreement": 0.3333333333333333
+        },
+        "8.0": {
+          "mean_spearman": 0.9777777777777779,
+          "top1_agreement": 0.5
+        }
+      },
+      "mean_top1_agreement": 0.21428571428571427,
+      "mean_spearman": 0.8202380952380953
+    },
+    "full_run_300steps_at_256px": {
+      "per_lambda": {
+        "0.0": {
+          "mean_spearman": 0.8333333333333334,
+          "top1_agreement": 0.5
+        },
+        "0.25": {
+          "mean_spearman": 0.6805555555555557,
+          "top1_agreement": 0.3333333333333333
+        },
+        "0.5": {
+          "mean_spearman": 0.736111111111111,
+          "top1_agreement": 0.3333333333333333
+        },
+        "1.0": {
+          "mean_spearman": 0.8249999999999998,
+          "top1_agreement": 0.3333333333333333
+        },
+        "2.0": {
+          "mean_spearman": 0.9222222222222222,
+          "top1_agreement": 0.5
+        },
+        "4.0": {
+          "mean_spearman": 0.9527777777777778,
+          "top1_agreement": 0.3333333333333333
+        },
+        "8.0": {
+          "mean_spearman": 0.9666666666666667,
+          "top1_agreement": 0.8333333333333334
+        }
+      },
+      "mean_top1_agreement": 0.4523809523809524,
+      "mean_spearman": 0.8452380952380951
+    }
+  },
+  "raw": {
+    "192px": [
+      {
+        "content": "dev_vineyard",
+        "style": "vangogh-poets-garden.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.18998102843761444,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.1833501011133194,
+            "content_norm": 0.9897220005065883
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.2024550437927246,
+            "content_norm": 1.0837132867776786
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.14815351366996765,
+            "content_norm": 0.5633062972615436
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.14373022317886353,
+            "content_norm": 0.45596134347932654
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.1506955325603485,
+            "content_norm": 0.5659460815186309
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.23054638504981995,
+            "content_norm": 2.6943169001002216
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.2364853322505951,
+            "content_norm": 2.514234825771462
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.2839084565639496,
+            "content_norm": 2.893084572046116
+          }
+        ]
+      },
+      {
+        "content": "dev_river",
+        "style": "vangogh-fishing-in-spring.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.5071392059326172,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.45867234468460083,
+            "content_norm": 0.8505893059823785
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.4053538739681244,
+            "content_norm": 1.1572465854912939
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.35012099146842957,
+            "content_norm": 0.32951901383098475
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.32560890913009644,
+            "content_norm": 0.3168489439505801
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.3154151439666748,
+            "content_norm": 0.36175760155244724
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.5068594217300415,
+            "content_norm": 2.8016314168481924
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.4861970543861389,
+            "content_norm": 2.3273940253250474
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.49537259340286255,
+            "content_norm": 3.065589637547481
+          }
+        ]
+      },
+      {
+        "content": "dev_beach",
+        "style": "cross-beach-at-cabasson.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.0940883681178093,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.08432267606258392,
+            "content_norm": 1.0276467321297986
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.07175805419683456,
+            "content_norm": 0.9511229205626036
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.06330473721027374,
+            "content_norm": 0.390769616615713
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.05618629977107048,
+            "content_norm": 0.4106477323055884
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.0376448929309845,
+            "content_norm": 0.3620456255837953
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.1836669147014618,
+            "content_norm": 2.3446244780784258
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.16039352118968964,
+            "content_norm": 2.3404362209511227
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.13589370250701904,
+            "content_norm": 2.2454787897637662
+          }
+        ]
+      },
+      {
+        "content": "dev_church",
+        "style": "cezanne-bay-of-marseille.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.12000292539596558,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.09890475124120712,
+            "content_norm": 0.9581741801182578
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.09084303677082062,
+            "content_norm": 1.0592840440340408
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.03354192152619362,
+            "content_norm": 0.4595537703439092
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.03103077970445156,
+            "content_norm": 0.46579245291055693
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.02848760411143303,
+            "content_norm": 0.4425146766657944
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.3007986545562744,
+            "content_norm": 2.596145086123457
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.2285449206829071,
+            "content_norm": 2.2181842807336474
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.2495380938053131,
+            "content_norm": 2.7345564819288684
+          }
+        ]
+      },
+      {
+        "content": "dev_alley",
+        "style": "vangogh-bedroom.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.4020577073097229,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.34351807832717896,
+            "content_norm": 0.8431817692917416
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.2566147446632385,
+            "content_norm": 1.0256528534129523
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.23789982497692108,
+            "content_norm": 0.3198227336128881
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.2164727747440338,
+            "content_norm": 0.2789552016610402
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.1909375935792923,
+            "content_norm": 0.386747432435215
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.515045166015625,
+            "content_norm": 2.281360195728237
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.5068553686141968,
+            "content_norm": 1.8694509606128566
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.4390954375267029,
+            "content_norm": 2.5855173288050577
+          }
+        ]
+      },
+      {
+        "content": "dev_florist",
+        "style": "redon-still-life-with-flowers.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.07495326548814774,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.08255286514759064,
+            "content_norm": 1.0333514737587843
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.05646393448114395,
+            "content_norm": 0.9178647275542529
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.030424218624830246,
+            "content_norm": 0.5112785168265886
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.022604679688811302,
+            "content_norm": 0.5442907889185608
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.023653669282794,
+            "content_norm": 0.45217845986723565
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.23195087909698486,
+            "content_norm": 1.8378494859944425
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.15960028767585754,
+            "content_norm": 1.8799458620057536
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.21035142242908478,
+            "content_norm": 1.7661344101546648
+          }
+        ]
+      }
+    ],
+    "256px": [
+      {
+        "content": "dev_vineyard",
+        "style": "vangogh-poets-garden.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.3246718943119049,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.3179470896720886,
+            "content_norm": 1.080586514958133
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.3647995889186859,
+            "content_norm": 1.0544333419845673
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.29350584745407104,
+            "content_norm": 0.4967382938781077
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.2877684533596039,
+            "content_norm": 0.461464674287235
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.23853492736816406,
+            "content_norm": 0.4592463797372569
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.3402605652809143,
+            "content_norm": 2.6270062935211187
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.278350293636322,
+            "content_norm": 2.6389389587975502
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.3572884202003479,
+            "content_norm": 2.511317648463031
+          }
+        ]
+      },
+      {
+        "content": "dev_river",
+        "style": "vangogh-fishing-in-spring.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.5147059559822083,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.4333931803703308,
+            "content_norm": 0.8500167877677217
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.3452132046222687,
+            "content_norm": 1.1741058981957555
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.2999555170536041,
+            "content_norm": 0.3337946516984588
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.2812642455101013,
+            "content_norm": 0.31016115673496414
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.32141223549842834,
+            "content_norm": 0.34299267955296575
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.5295289158821106,
+            "content_norm": 2.6771803879193894
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.43365007638931274,
+            "content_norm": 2.2657903339102754
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.4533604681491852,
+            "content_norm": 2.8956855845416696
+          }
+        ]
+      },
+      {
+        "content": "dev_beach",
+        "style": "cross-beach-at-cabasson.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.16461284458637238,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.20841041207313538,
+            "content_norm": 1.0716163369445502
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.1743258237838745,
+            "content_norm": 0.9239512469764313
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.08757760375738144,
+            "content_norm": 0.41628920704545525
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.13342773914337158,
+            "content_norm": 0.447766373536294
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.09029383957386017,
+            "content_norm": 0.38240852281610527
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.27500706911087036,
+            "content_norm": 2.397756895651021
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.2949908375740051,
+            "content_norm": 2.4568781600806844
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.27840152382850647,
+            "content_norm": 2.2111562613941294
+          }
+        ]
+      },
+      {
+        "content": "dev_church",
+        "style": "cezanne-bay-of-marseille.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.15816965699195862,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.1440846025943756,
+            "content_norm": 0.9572082959681577
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.14837679266929626,
+            "content_norm": 1.1382533416612604
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.0800088495016098,
+            "content_norm": 0.4589933023174416
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.08174483478069305,
+            "content_norm": 0.46031328502097774
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.05873579904437065,
+            "content_norm": 0.5065551558305644
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.3769755959510803,
+            "content_norm": 2.516696697486618
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.3222830593585968,
+            "content_norm": 2.206344076699242
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.31474485993385315,
+            "content_norm": 2.6718071127547462
+          }
+        ]
+      },
+      {
+        "content": "dev_alley",
+        "style": "vangogh-bedroom.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.5217587351799011,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.4353327751159668,
+            "content_norm": 0.7754717628317709
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.4876337945461273,
+            "content_norm": 1.1271365456112963
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.291759192943573,
+            "content_norm": 0.3339980561085495
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.2417631894350052,
+            "content_norm": 0.2901843630188035
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.29592040181159973,
+            "content_norm": 0.3991507927792392
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.5831289291381836,
+            "content_norm": 2.217098427364163
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.5812610387802124,
+            "content_norm": 1.84294381673319
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.6082537174224854,
+            "content_norm": 2.317833874568658
+          }
+        ]
+      },
+      {
+        "content": "dev_florist",
+        "style": "redon-still-life-with-flowers.jpg",
+        "candidates": [
+          {
+            "candidate": "uniformx1",
+            "target_prob": 0.08381891250610352,
+            "content_norm": 1.0
+          },
+          {
+            "candidate": "finex1",
+            "target_prob": 0.05935860797762871,
+            "content_norm": 1.072206832069797
+          },
+          {
+            "candidate": "coarsex1",
+            "target_prob": 0.09499464929103851,
+            "content_norm": 0.9297485374530697
+          },
+          {
+            "candidate": "uniformx0.25",
+            "target_prob": 0.037982627749443054,
+            "content_norm": 0.5105715391213815
+          },
+          {
+            "candidate": "finex0.25",
+            "target_prob": 0.02987850084900856,
+            "content_norm": 0.5549282259255078
+          },
+          {
+            "candidate": "coarsex0.25",
+            "target_prob": 0.03794631361961365,
+            "content_norm": 0.451419898357451
+          },
+          {
+            "candidate": "uniformx4",
+            "target_prob": 0.18087223172187805,
+            "content_norm": 1.8912322446368455
+          },
+          {
+            "candidate": "finex4",
+            "target_prob": 0.08642105758190155,
+            "content_norm": 1.9327418497322886
+          },
+          {
+            "candidate": "coarsex4",
+            "target_prob": 0.20746643841266632,
+            "content_norm": 1.8668330153988366
+          }
+        ]
+      }
+    ]
+  }
+}

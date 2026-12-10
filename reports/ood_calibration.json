@@ -1,0 +1,180 @@
+{
+  "protocol": {
+    "in_distribution_selection": "Oxford-IIIT Pet validation (738 images)",
+    "in_distribution_heldout": "Oxford-IIIT Pet test (3669 images)",
+    "ood_calibration": "Places365 val subset A (1000 images)",
+    "ood_heldout": "Places365 val subset B (1000 images) and Flowers102 test (500 images)",
+    "target_tpr": 0.95,
+    "note": "the 20 personal photos are reported qualitatively only and never influenced the score choice or the threshold"
+  },
+  "selection": {
+    "msp_breed": {
+      "auroc_val_vs_calib": 0.9795460704607046,
+      "aupr_ood_val_vs_calib": 0.983795561844586,
+      "threshold_at_95tpr": 0.6173803210258484,
+      "calib_tpr": 0.9512195121951219,
+      "calib_fpr": 0.165
+    },
+    "maxlogit_breed": {
+      "auroc_val_vs_calib": 0.9901029810298103,
+      "aupr_ood_val_vs_calib": 0.9886802462818395,
+      "threshold_at_95tpr": 2.982393980026245,
+      "calib_tpr": 0.9512195121951219,
+      "calib_fpr": 0.022
+    },
+    "energy_breed": {
+      "auroc_val_vs_calib": 0.9870081300813008,
+      "aupr_ood_val_vs_calib": 0.9793424397656241,
+      "threshold_at_95tpr": 3.3078649044036865,
+      "calib_tpr": 0.9512195121951219,
+      "calib_fpr": 0.014
+    },
+    "msp_species": {
+      "auroc_val_vs_calib": 0.9845,
+      "aupr_ood_val_vs_calib": 0.9826040327375992,
+      "threshold_at_95tpr": 0.9876732230186462,
+      "calib_tpr": 0.9512195121951219,
+      "calib_fpr": 0.04
+    },
+    "hierarchy_prod": {
+      "auroc_val_vs_calib": 0.9884512195121952,
+      "aupr_ood_val_vs_calib": 0.9912239390063396,
+      "threshold_at_95tpr": 0.6122565865516663,
+      "calib_tpr": 0.9512195121951219,
+      "calib_fpr": 0.086
+    }
+  },
+  "selected": {
+    "score": "maxlogit_breed",
+    "threshold": 2.982393980026245
+  },
+  "heldout": {
+    "places_subset_b": {
+      "auroc": 0.9827089125102207,
+      "aupr_ood": 0.9045134702516764,
+      "tpr": 0.9239574816026165,
+      "fpr": 0.021,
+      "n_ood": 1000
+    },
+    "flowers102": {
+      "auroc": 0.9912292177705097,
+      "aupr_ood": 0.9038621492402579,
+      "tpr": 0.9239574816026165,
+      "fpr": 0.004,
+      "n_ood": 500
+    },
+    "baseline_msp_breed_places_subset_b": {
+      "auroc": 0.967634369037885,
+      "tpr": 0.9304987735077678,
+      "fpr": 0.17,
+      "threshold": 0.6173803210258484
+    },
+    "always_accept": {
+      "auroc": 0.5,
+      "tpr": 1.0,
+      "fpr": 1.0
+    }
+  },
+  "personal_photos": [
+    {
+      "file": "content_01.jpeg",
+      "score": 0.030794210731983185,
+      "rejected": true
+    },
+    {
+      "file": "content_02.jpeg",
+      "score": 1.332158088684082,
+      "rejected": true
+    },
+    {
+      "file": "content_03.jpeg",
+      "score": -1.583022952079773,
+      "rejected": true
+    },
+    {
+      "file": "content_04.jpeg",
+      "score": 0.2925127446651459,
+      "rejected": true
+    },
+    {
+      "file": "content_05.jpeg",
+      "score": 0.4503234028816223,
+      "rejected": true
+    },
+    {
+      "file": "content_06.jpeg",
+      "score": 1.2569211721420288,
+      "rejected": true
+    },
+    {
+      "file": "content_07.jpeg",
+      "score": 0.4010787308216095,
+      "rejected": true
+    },
+    {
+      "file": "content_08.jpeg",
+      "score": -0.6405580639839172,
+      "rejected": true
+    },
+    {
+      "file": "content_09.jpeg",
+      "score": -0.2488744854927063,
+      "rejected": true
+    },
+    {
+      "file": "content_10.jpeg",
+      "score": -0.3214268088340759,
+      "rejected": true
+    },
+    {
+      "file": "content_11.jpeg",
+      "score": -0.7328487634658813,
+      "rejected": true
+    },
+    {
+      "file": "content_12.jpeg",
+      "score": 0.07170063257217407,
+      "rejected": true
+    },
+    {
+      "file": "content_13.jpeg",
+      "score": -1.1349453926086426,
+      "rejected": true
+    },
+    {
+      "file": "content_14.jpeg",
+      "score": 2.831190586090088,
+      "rejected": true
+    },
+    {
+      "file": "content_15.jpeg",
+      "score": -0.4307175576686859,
+      "rejected": true
+    },
+    {
+      "file": "content_16.jpeg",
+      "score": -0.9945203065872192,
+      "rejected": true
+    },
+    {
+      "file": "content_17.jpeg",
+      "score": -1.0409080982208252,
+      "rejected": true
+    },
+    {
+      "file": "content_18.jpeg",
+      "score": 0.48511803150177,
+      "rejected": true
+    },
+    {
+      "file": "content_19.jpeg",
+      "score": 3.797584056854248,
+      "rejected": false
+    },
+    {
+      "file": "content_20.jpeg",
+      "score": -0.7096289396286011,
+      "rejected": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "about": "A human pick of the best of the nine candidates for each development pair, used to choose lambda. The assignment tunes the style-transfer baseline by visual inspection, so a visual judgement on the development set is the appropriate target for the automatic selection to agree with.",
+  "criterion": "Which candidate most clearly carries the painting's character while leaving the photograph's subject plainly readable. Judged from reports/figures/candidate_sheets/, viewed in pieces at full resolution so brushwork was visible.",
+  "disclosure": "These picks were made by the agent that implemented the project, not by an independent rater. They are used only to choose one scalar (lambda) on the development set, never to evaluate anything, and the evaluation on the 20 personal photographs does not depend on them.",
+  "picks": {
+    "dev_vineyard__vangogh-poets-garden": "coarsex4",
+    "dev_river__vangogh-fishing-in-spring": "uniformx1",
+    "dev_beach__cross-beach-at-cabasson": "uniformx4",
+    "dev_church__cezanne-bay-of-marseille": "finex0.25",
+    "dev_alley__vangogh-bedroom": "uniformx4",
+    "dev_florist__redon-still-life-with-flowers": "uniformx0.25"
+  },
+  "notes": {
+    "dev_vineyard__vangogh-poets-garden": "the painting is strongly olive-yellow; x4 matches that palette and its hatching while the mountain and orchard rows stay clear",
+    "dev_river__vangogh-fishing-in-spring": "x1 captures the hatched brushwork; x4 is more painterly but amplifies red speckle leaking in from the painting's photographed frame",
+    "dev_beach__cross-beach-at-cabasson": "x4 is needed before the pointillist dotting and pastel palette appear; the silhouetted figures survive it",
+    "dev_church__cezanne-bay-of-marseille": "the Gothic tracery and rose window dissolve at x1 and are gone at x4, so the lowest weight is the only one that keeps the subject; the fine-layer profile preserves the stonework texture",
+    "dev_alley__vangogh-bedroom": "x4 gives the thick impasto and flat colour planes of The Bedroom with the alley's perspective fully intact",
+    "dev_florist__redon-still-life-with-flowers": "x0.25 already converts the vivid pink to Redon's dusty palette; higher weights add dark speckle without adding character"
+  },
+  "observation": "The picks span three different style-weight multipliers, which is the case for choosing per image rather than globally: photographs with fine structure (the cathedral) need far less style weight than photographs with simple structure (the beach)."
+}

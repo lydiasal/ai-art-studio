@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "source": "Oxford-IIIT Pet (Parkhi et al., 2012), https://www.robots.ox.ac.uk/~vgg/data/pets/",
+    "licence": "Creative Commons Attribution-ShareAlike 4.0 (images), see dataset page",
+    "official_split": {
+      "trainval": 3680,
+      "test": 3669
+    },
+    "val_fraction_of_trainval": 0.2,
+    "seed": 1337,
+    "dedup": {
+      "method": "8x8 difference hash, Hamming distance <= 4, union-find grouping",
+      "groups_total": 3668,
+      "groups_with_more_than_one_image": 11,
+      "images_in_multi_image_groups": 23,
+      "note": "all images of a duplicate group are assigned to the same split"
+    },
+    "hierarchy": {
+      "levels": [
+        "species",
+        "breed"
+      ],
+      "species": [
+        "cat",
+        "dog"
+      ],
+      "n_breeds": 37
+    }
+  },
+  "splits": {
+    "train": {
+      "n_images": 2942,
+      "n_classes": 37,
+      "species": {
+        "cat": 949,
+        "dog": 1993
+      },
+      "min_class": 74,
+      "max_class": 80
+    },
+    "val": {
+      "n_images": 738,
+      "n_classes": 37,
+      "species": {
+        "cat": 239,
+        "dog": 499
+      },
+      "min_class": 19,
+      "max_class": 21
+    },
+    "test": {
+      "n_images": 3669,
+      "n_classes": 37,
+      "species": {
+        "cat": 1183,
+        "dog": 2486
+      },
+      "min_class": 88,
+      "max_class": 100
+    }
+  },
+  "class_distribution": {
+    "train": {
+      "Abyssinian": 80,
+      "American Bulldog": 80,
+      "American Pit Bull Terrier": 80,
+      "Basset Hound": 80,
+      "Beagle": 80,
+      "Bengal": 80,
+      "Birman": 80,
+      "Bombay": 76,
+      "Boxer": 80,
+      "British Shorthair": 80,
+      "Chihuahua": 80,
+      "Egyptian Mau": 74,
+      "English Cocker Spaniel": 77,
+      "English Setter": 80,
+      "German Shorthaired": 80,
+      "Great Pyrenees": 80,
+      "Havanese": 80,
+      "Japanese Chin": 80,
+      "Keeshond": 79,
+      "Leonberger": 80,
+      "Maine Coon": 80,
+      "Miniature Pinscher": 80,
+      "Newfoundland": 77,
+      "Persian": 80,
+      "Pomeranian": 80,
+      "Pug": 80,
+      "Ragdoll": 80,
+      "Russian Blue": 80,
+      "Saint Bernard": 80,
+      "Samoyed": 80,
+      "Scottish Terrier": 80,
+      "Shiba Inu": 80,
+      "Siamese": 79,
+      "Sphynx": 80,
+      "Staffordshire Bull Terrier": 80,
+      "Wheaten Terrier": 80,
+      "Yorkshire Terrier": 80
+    },
+    "val": {
+      "Abyssinian": 20,
+      "American Bulldog": 20,
+      "American Pit Bull Terrier": 20,
+      "Basset Hound": 20,
+      "Beagle": 20,
+      "Bengal": 20,
+      "Birman": 20,
+      "Bombay": 20,
+      "Boxer": 20,
+      "British Shorthair": 20,
+      "Chihuahua": 20,
+      "Egyptian Mau": 19,
+      "English Cocker Spaniel": 19,
+      "English Setter": 20,
+      "German Shorthaired": 20,
+      "Great Pyrenees": 20,
+      "Havanese": 20,
+      "Japanese Chin": 20,
+      "Keeshond": 21,
+      "Leonberger": 20,
+      "Maine Coon": 20,
+      "Miniature Pinscher": 20,
+      "Newfoundland": 19,
+      "Persian": 20,
+      "Pomeranian": 20,
+      "Pug": 20,
+      "Ragdoll": 20,
+      "Russian Blue": 20,
+      "Saint Bernard": 20,
+      "Samoyed": 20,
+      "Scottish Terrier": 20,
+      "Shiba Inu": 20,
+      "Siamese": 20,
+      "Sphynx": 20,
+      "Staffordshire Bull Terrier": 20,
+      "Wheaten Terrier": 20,
+      "Yorkshire Terrier": 20
+    },
+    "test": {
+      "Abyssinian": 98,
+      "American Bulldog": 100,
+      "American Pit Bull Terrier": 100,
+      "Basset Hound": 100,
+      "Beagle": 100,
+      "Bengal": 100,
+      "Birman": 100,
+      "Bombay": 88,
+      "Boxer": 99,
+      "British Shorthair": 100,
+      "Chihuahua": 100,
+      "Egyptian Mau": 97,
+      "English Cocker Spaniel": 100,
+      "English Setter": 100,
+      "German Shorthaired": 100,
+      "Great Pyrenees": 100,
+      "Havanese": 100,
+      "Japanese Chin": 100,
+      "Keeshond": 99,
+      "Leonberger": 100,
+      "Maine Coon": 100,
+      "Miniature Pinscher": 100,
+      "Newfoundland": 100,
+      "Persian": 100,
+      "Pomeranian": 100,
+      "Pug": 100,
+      "Ragdoll": 100,
+      "Russian Blue": 100,
+      "Saint Bernard": 100,
+      "Samoyed": 100,
+      "Scottish Terrier": 99,
+      "Shiba Inu": 100,
+      "Siamese": 100,
+      "Sphynx": 100,
+      "Staffordshire Bull Terrier": 89,
+      "Wheaten Terrier": 100,
+      "Yorkshire Terrier": 100
+    }
+  }
+}
