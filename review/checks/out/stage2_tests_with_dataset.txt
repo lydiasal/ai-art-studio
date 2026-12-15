@@ -1,0 +1,24 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+[data]
+  SKIP  splits_are_disjoint_and_cover_every_class                       run `python -m src.data_pets` first
+  ok    duplicate_groups_never_straddle_a_split                         0.00s
+  ok    recorded_stats_match_the_actual_splits                          7.85s
+  ok    breed_to_species_table_is_complete                              0.01s
+  SKIP  evaluation_photos_are_never_training_data                       no evaluation photos present
+  SKIP  development_content_is_disjoint_from_the_evaluation_photos      development content not built
+  ok    feature_b_queries_are_well_formed                               0.00s
+
+[engine]
+  ok    engine_constructs_and_exposes_the_gallery                       0.06s
+  ok    style_policy_has_every_key_the_sidebar_reads                    0.00s
+  ok    model_card_names_a_part_three_feature                           0.03s
+  ok    analyze_subject_returns_the_documented_shape                    0.50s
+  SKIP  analyze_subject_rejects_a_photo_that_is_not_a_pet               no development landscape photo
+  ok    stylize_returns_an_image_and_the_weights_it_was_given           0.88s
+  ok    generate_baseline_and_enhanced_both_return_a_mode               1.14s
+  ok    generate_falls_back_instead_of_crashing_on_an_unknown_painting  0.71s
+  ok    match_style_ranks_gallery_files_and_rejects_an_empty_prompt     4.99s
+  ok    unimplemented_features_raise_not_implemented                    0.00s
+
+13 passed, 0 failed, 4 skipped

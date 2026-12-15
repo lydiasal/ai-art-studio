@@ -1,0 +1,138 @@
+{
+  "init_seconds": 0.9,
+  "describe_device": "mps \u2014 Apple M5 (24 GiB unified memory)",
+  "model_card": {
+    "subject": "analyzer_final.pt \u2014 resnet18 fine-tuned (species -> breed, 37 breeds), test top-1 89.9%, macro-F1 89.7%, rejects non-pets at MSP < 2.982",
+    "style": "Gatys NST on VGG-19 via forward hooks \u2014 baseline: 300 adam steps at 384px, content 1 / style 1e+06 on conv4_2; enhanced: candidate search scored by style_classifier.pt (21-way painting/photo patch classifier, val acc 99.7%)",
+    "features": {
+      "B": "CLIP ViT-B-32 retrieval over 20 paintings, improved by ensemble_tag_blend \u2014 held-out nDCG@5 0.723 \u2192 0.784"
+    }
+  },
+  "style_policy": {
+    "status": "frozen",
+    "baseline": {
+      "steps": 300,
+      "size": 384,
+      "content_weight": 1.0,
+      "style_weight": 1000000.0,
+      "content_layer": "conv4_2",
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "optimizer": "adam",
+      "init": "content"
+    },
+    "enhancement": {
+      "name": "classifier_guided_candidate_search",
+      "uses_search": true,
+      "trials": 9
+    }
+  },
+  "analyze_pet": {
+    "label": "Abyssinian",
+    "confidence": 0.9999619722366333,
+    "detail": "analyzer_final.pt \u00b7 resnet18, 37 breeds, test top-1 89.9%",
+    "hierarchy": [
+      {
+        "level": "species",
+        "label": "cat",
+        "confidence": 0.9999097585678101
+      },
+      {
+        "level": "breed",
+        "label": "Abyssinian",
+        "confidence": 0.9999619722366333
+      }
+    ],
+    "scores": {
+      "Abyssinian": 0.9999619722366333,
+      "Shiba Inu": 9.99723943095887e-06,
+      "Russian Blue": 9.404004231328145e-06,
+      "Siamese": 9.27933524508262e-06,
+      "Miniature Pinscher": 3.6918670502927853e-06
+    }
+  },
+  "analyze_non_pet": {
+    "label": "not a cat or dog",
+    "confidence": null,
+    "detail": "analyzer_final.pt \u00b7 resnet18, 37 breeds, test top-1 89.9% \u00b7 open-set score 1.195 < threshold 2.982 (maxlogit_breed, calibrated on validation; TPR nan% on held-in pets, FPR nan% on non-pets)",
+    "rejected": true,
+    "reason": "This photo does not look like one of the 37 cat and dog breeds the analyzer was trained on, so no breed is reported. The closest class would have been American Pit Bull Terrier (47%)."
+  },
+  "match_style": {
+    "ranked": [
+      {
+        "file": "lautrec-at-the-moulin-rouge.jpg",
+        "title": "At the Moulin Rouge",
+        "artist": "Henri de Toulouse-Lautrec",
+        "score": 0.2991185784339905
+      },
+      {
+        "file": "lautrec-moulin-de-la-galette.jpg",
+        "title": "Moulin de la Galette",
+        "artist": "Henri de Toulouse-Lautrec",
+        "score": 0.28267034888267517
+      },
+      {
+        "file": "vangogh-bedroom.jpg",
+        "title": "The Bedroom",
+        "artist": "Vincent van Gogh",
+        "score": 0.2565227448940277
+      },
+      {
+        "file": "vangogh-drinkers.jpg",
+        "title": "The Drinkers",
+        "artist": "Vincent van Gogh",
+        "score": 0.2527613639831543
+      },
+      {
+        "file": "gauguin-mahana-no-atua.jpg",
+        "title": "Mahana no atua (Day of the God)",
+        "artist": "Paul Gauguin",
+        "score": 0.2340116798877716
+      }
+    ],
+    "method": "CLIP ViT-B-32 cosine similarity, ensemble_tag_blend (held-out nDCG@5 0.784, P@1 0.80) \u00b7 0.14s",
+    "prompt": "a dark gloomy nightclub"
+  },
+  "generate_baseline": {
+    "style_name": "The Poet's Garden",
+    "content_weight": 1.0,
+    "style_weight": 1000000.0,
+    "steps": 300,
+    "size": 384,
+    "seconds": 35.36829710006714,
+    "content_loss": 0.019748041406273842,
+    "style_loss": 1.9640351567318248e-08,
+    "optimizer": "adam",
+    "mode": "baseline",
+    "fallback_reason": "",
+    "candidate": "baseline",
+    "target_prob": null,
+    "trials": null,
+    "search_seconds": null,
+    "wall_seconds": 36.5
+  },
+  "generate_enhanced": {
+    "style_name": "The Poet's Garden",
+    "content_weight": 1.0,
+    "style_weight": 250000.0,
+    "steps": 300,
+    "size": 384,
+    "seconds": 36.3667848110199,
+    "content_loss": 0.011075155809521675,
+    "style_loss": 4.483081639250486e-08,
+    "optimizer": "adam",
+    "mode": "enhanced",
+    "fallback_reason": "",
+    "candidate": "coarsex0.25",
+    "target_prob": 0.3689331114292145,
+    "trials": 9,
+    "search_seconds": 325.1952269077301,
+    "wall_seconds": 325.2
+  }
+}

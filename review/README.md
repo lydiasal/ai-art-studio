@@ -29,6 +29,15 @@ The plan we follow is `review-workflow-plan.md` in our course folder (not in thi
 | `claims/part1.md`, `part2.md`, `part3.md`, `app.md` | every claim in the report, each next to its evidence or marked as missing evidence | 1 |
 | `claims/part2-eval20-SEALED.md` | Part 2 claims about the 20 final photos. **Do not open until you have done the blind rating.** | 1 |
 | `stage1-summary.md` | the worst problems found in Stage 1, on one page (no 20-photo results) | 1 |
-| `checks/` | small read-only scripts the claims files cite as evidence | 1 |
+| `checks/` | small read-only scripts the claims and problem files cite as evidence | 1–2 |
+| `checks/out/` | saved outputs of the Stage 2 runs: the all-pairs duplicate check, the test suite and every engine method with the real weights (summary: `stage2_real_weights_summary.md`) | 2 |
+| `problems/RANKED.md` | **the one ranked problem list (R-01 …) that Stage 3 works from**, with "Team must answer", the cheap wins and what is not checked | 2 |
+| `problems/RANKED-SEALED.md` | the ranked problems about the 20 final photos. **Do not open until you have done the blind rating.** | 2 |
+| `problems/part1.md` … `app.md`, `*-skeptic.md` | each reviewer's list and the skeptic's verdicts on it; `RANKED.md` merges them | 2 |
+| `problems/part2-SEALED.md`, `part2-SEALED-skeptic.md` | the sealed reviewer and skeptic lists. **Do not open until you have done the blind rating.** | 2 |
+| `human-claims.md` | every "a person did/saw/chose this" claim in the report, for us to fill in | 2 |
+| `timeline.md` | the draft's dates as recorded, for us to complete | 2 |
+| `inputs.md` | the inputs the checks need, where they are, and what to ask Lydia for | 2 |
+| `question-bank-seeds.md` | defense questions found while reviewing (no 20-photo results) | 2 |
 
 The code guide is `CODE_GUIDE.md` at the repo root, not here, because it may be submitted once checked.
