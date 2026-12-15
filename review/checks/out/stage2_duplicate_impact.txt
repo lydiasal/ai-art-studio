@@ -1,0 +1,4 @@
+test images with a near-identical copy in trainval: 23 of 3669
+analyzer_baseline  all: 0.8874  without duplicates: 0.8870  on the 23 duplicates: 22/23 correct
+analyzer_finetune  all: 0.9049  without duplicates: 0.9046  on the 23 duplicates: 22/23 correct
+analyzer_final     all: 0.8992  without duplicates: 0.8988  on the 23 duplicates: 22/23 correct

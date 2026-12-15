@@ -8,6 +8,8 @@
 - the report's Part 2 result sections (§2.6–2.9) and its Visual appendix
 - `review/claims/part2-eval20-SEALED.md`
 - `reports/preference_study/_key_do_not_open_before_rating.json`
+- `reports/figures/style_grid/` and `reports/figures/candidate_sheets/`, and the report's §2.3–2.5 figures. They show development photos only, but they show what the frozen settings and the enhancement's candidates look like, which could give away which output is which.
+- `review/problems/part2-SEALED.md` and `review/problems/part2-SEALED-skeptic.md`
 
 ## What it needs (blocked)
 

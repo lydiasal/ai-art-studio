@@ -1,0 +1,141 @@
+{
+  "images": {
+    "trainval": 3680,
+    "test": 3669
+  },
+  "threshold": 4,
+  "pairs_total": 45,
+  "trainval_test_pairs": {
+    "count": 23,
+    "by_distance": {
+      "0": 20,
+      "1": 3,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "pairs": [
+      [
+        "Bombay_146",
+        "Bombay_82",
+        0
+      ],
+      [
+        "Egyptian_Mau_138",
+        "Egyptian_Mau_219",
+        1
+      ],
+      [
+        "japanese_chin_137",
+        "japanese_chin_85",
+        0
+      ],
+      [
+        "japanese_chin_140",
+        "japanese_chin_88",
+        0
+      ],
+      [
+        "keeshond_140",
+        "keeshond_97",
+        0
+      ],
+      [
+        "keeshond_141",
+        "keeshond_47",
+        0
+      ],
+      [
+        "Abyssinian_151",
+        "Abyssinian_99",
+        1
+      ],
+      [
+        "British_Shorthair_160",
+        "British_Shorthair_278",
+        0
+      ],
+      [
+        "British_Shorthair_186",
+        "British_Shorthair_271",
+        0
+      ],
+      [
+        "Egyptian_Mau_186",
+        "Egyptian_Mau_6",
+        1
+      ],
+      [
+        "german_shorthaired_150",
+        "german_shorthaired_3",
+        0
+      ],
+      [
+        "german_shorthaired_179",
+        "german_shorthaired_19",
+        0
+      ],
+      [
+        "german_shorthaired_180",
+        "german_shorthaired_20",
+        0
+      ],
+      [
+        "great_pyrenees_173",
+        "great_pyrenees_89",
+        0
+      ],
+      [
+        "japanese_chin_158",
+        "japanese_chin_81",
+        0
+      ],
+      [
+        "japanese_chin_176",
+        "japanese_chin_20",
+        0
+      ],
+      [
+        "japanese_chin_187",
+        "japanese_chin_200",
+        0
+      ],
+      [
+        "japanese_chin_188",
+        "japanese_chin_78",
+        0
+      ],
+      [
+        "keeshond_152",
+        "keeshond_99",
+        0
+      ],
+      [
+        "keeshond_175",
+        "keeshond_27",
+        0
+      ],
+      [
+        "leonberger_187",
+        "leonberger_1",
+        0
+      ],
+      [
+        "leonberger_189",
+        "leonberger_2",
+        0
+      ],
+      [
+        "newfoundland_149",
+        "newfoundland_2",
+        0
+      ]
+    ]
+  },
+  "trainval_pairs": 13,
+  "trainval_pairs_missed_by_draft_shortcut": {
+    "count": 0,
+    "pairs": []
+  },
+  "note": "Whether a missed trainval pair actually straddles train/validation needs data/pets_splits.json."
+}
