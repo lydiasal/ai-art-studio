@@ -8,13 +8,28 @@
 # W&B: run `wandb login` first for online logging, or export WANDB_MODE=offline
 # and `wandb sync wandb/offline-*` later.
 #
-# Two steps need a human and will stop and tell you so:
-#   * choosing the style weight by looking at reports/figures/style_grid/
-#   * the blinded preference study ballots
+# Sections all, part1, part2 and part3 RETRAIN the models and OVERWRITE the frozen files
+# (student/checkpoints/, reports/FREEZE.json, the evaluation results). The project is
+# frozen, so once student/checkpoints/style_policy.json exists those sections refuse to
+# run unless you set ALLOW_RETRAIN=1. The sections that are safe to rerun are `report`
+# and `tests`.
+#
+# Two steps need a human, and the script does not wait for them:
+#   * choosing the style weight by looking at reports/figures/style_grid/ (part2 stops
+#     only if student/checkpoints/style_policy.json does not exist yet)
+#   * filling in the blinded preference study ballots (part2 builds them; scoring is a
+#     separate command)
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=./.venv/bin/python
 SECTION="${1:-all}"
+
+if [[ "$SECTION" =~ ^(all|part1|part2|part3)$ && -f student/checkpoints/style_policy.json \
+      && "${ALLOW_RETRAIN:-0}" != 1 ]]; then
+  echo "run_all.sh $SECTION retrains the models and overwrites the frozen files."
+  echo "Use './run_all.sh report' or './run_all.sh tests', or set ALLOW_RETRAIN=1 if you really mean it."
+  exit 1
+fi
 
 step() { printf '\n\033[1m==> %s\033[0m\n' "$1"; }
 
