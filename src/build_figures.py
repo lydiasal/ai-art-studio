@@ -382,18 +382,20 @@ def feature_b_figures() -> None:
     x = np.arange(len(names))
     cv_vals = [cv.get(n, {}).get("ndcg_at_5", np.nan) for n in names]
     fin_vals = [final.get(n, {}).get("ndcg_at_5", np.nan) for n in names]
-    ax.bar(x - 0.2, cv_vals, 0.4, label="dev, 5-fold cross-validated", color=BASE_C)
+    folds = next(iter(cv.values())).get("cv_folds", 5)
+    ax.bar(x - 0.2, cv_vals, 0.4, label=f"dev ({folds}-fold CV if trained, else dev mean)",
+           color=BASE_C)
     ax.bar(x + 0.2, fin_vals, 0.4, label="held-out 'final' split", color=ENH_C)
     insample = data.get("grids", {}).get("diagonal_head_in_sample_vs_cv")
     if insample and "diagonal_head_512" in names:
         i = names.index("diagonal_head_512")
         ax.scatter([i - 0.2], [insample["in_sample_dev_ndcg_at_5"]], marker="*", s=120,
                    color="#d4a017", zorder=3,
-                   label="diagonal head, in-sample dev fit (what the flawed protocol saw)")
+                   label="diagonal head, in-sample dev fit (saved run)")
     ax.set(xticks=x, xticklabels=[n.replace("_", "\n") for n in names],
            ylabel="nDCG@5", ylim=(0, 1.05), title="Part 3 — Feature B, nDCG@5")
     ax.tick_params(axis="x", labelsize=7)
-    ax.legend(fontsize=6.5, loc="lower left")
+    ax.legend(fontsize=6.5, loc="upper left", bbox_to_anchor=(1.01, 1.0))  # outside the bars
     _save(fig, "part3_feature_b.png")
 
     held = data.get("heldout", {})
