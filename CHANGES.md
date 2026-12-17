@@ -20,3 +20,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-34 | §1.2 training paragraph + settings table from each model's config; §1.5 second-head sentence | the report never said how the models were trained | – | May |
 | R-51 | Part 1 labels: "MSP, same model (Places B)", "app model, extension", loss-panel title, unfrozen-stages legend | labels confused which model is which | – | May |
 | R-52 | §1.1 "about 80" computed from the split stats; §1.3 "where exactly one of the two models is right" | typed number; "disagree on" was loose | – | May |
+| R-36 | §3.2 tag-blend sentence and ranker training settings added; rephrasing claim softened | method description was incomplete and the penalty wording imprecise | – | May |
