@@ -3,7 +3,7 @@
 # and its artefacts to student/checkpoints/, so steps can be re-run individually.
 #
 #   ./run_all.sh            run everything
-#   ./run_all.sh part1      run one section (part1 | part2 | part3 | report | tests)
+#   ./run_all.sh part1      run one section (setup | part1 | part2 | part3 | report | tests)
 #
 # W&B: run `wandb login` first for online logging, or export WANDB_MODE=offline
 # and `wandb sync wandb/offline-*` later.
@@ -56,10 +56,13 @@ if [[ "$SECTION" == "all" || "$SECTION" == "part1" ]]; then
   $PY -m src.tune_analyzer --retrain-best --hierarchical --save-as analyzer_final
 
   step "Part 1 extension — calibrate open-set rejection"
+  # The reported run had data/dev_content_reserved.json present (built by src.build_dev_content);
+  # without it a different Places365 subset is drawn. Downloads Flowers102 on the first run.
   $PY -m src.calibrate_ood
 
   step "Part 1 — analysis: McNemar, per-class deltas, ImageNet overlap"
   $PY -m src.analysis_part1
+  $PY -m src.analysis_part1 --finetuned analyzer_final --out reports/part1_analysis_hierarchical.json
 fi
 
 if [[ "$SECTION" == "all" || "$SECTION" == "part2" ]]; then
@@ -81,6 +84,8 @@ if [[ "$SECTION" == "all" || "$SECTION" == "part2" ]]; then
           --steps 300 --size 384 --style-weight 1e6 --optimizer adam
 
 NOTE
+  # Manual step (run by hand after looking at the strips):
+  #   $PY -m src.tune_style freeze --steps 300 --size 384 --style-weight 1e6 --optimizer adam
   if [[ ! -f student/checkpoints/style_policy.json ]]; then
     echo "  (no frozen baseline yet — stopping here)"; exit 0
   fi
@@ -88,10 +93,16 @@ NOTE
   step "Part 2 — train the style classifier (20 paintings vs photograph)"
   $PY -m src.style_classifier --epochs 6 --wandb
 
-  step "Part 2 — choose lambda on the development set and validate the screening"
+  step "Part 2 — first design: λ and screening (historical; overwrites a frozen file)"
   SW=$($PY -c "import json;print(json.load(open('student/checkpoints/style_policy.json'))['baseline']['style_weight'])")
-  $PY -m src.tune_enhance render --style-weight "$SW"
-  echo "  (optionally add reports/human_candidate_picks.json, then: $PY -m src.tune_enhance select)"
+  # tune_enhance refuses to overwrite reports/enhance_tuning.json without --force;
+  # ALLOW_RETRAIN=1 was set to get here, so it is passed.
+  $PY -m src.tune_enhance render --style-weight "$SW" --force
+  $PY -m src.validate_screening
+  # Manual step (needs reports/human_candidate_picks.json):
+  #   $PY -m src.tune_enhance select --force
+  # The final objective's SSIM weight μ = 16 is set by hand in tune_style freeze
+  # (--mu-ssim, default 16); no script here tunes it.
 
   step "Part 2 — record what is frozen, before the 20 photographs are touched"
   $PY -m src.freeze_evidence
@@ -109,10 +120,11 @@ fi
 
 if [[ "$SECTION" == "all" || "$SECTION" == "part3" ]]; then
   step "Part 3 — Feature B experiment (CLIP retrieval, baseline vs improvement)"
+  # never rerun: it refits and overwrites student/checkpoints/curator.pt and the results
   $PY -m src.run_feature_b
 
   step "Part 3 — bootstrap intervals and the tag-overlap confound check"
-  $PY -m src.analysis_part3
+  $PY -m src.analysis_part3   # reads the JSON only; safe to rerun
 fi
 
 if [[ "$SECTION" == "all" || "$SECTION" == "report" ]]; then
