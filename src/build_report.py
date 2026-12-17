@@ -1485,16 +1485,46 @@ def part3(doc: Doc) -> None:
                 )
 
     doc.h(3, "3.6 Successes, failures and limitations")
+    # Every per-query number below is looked up by query id in the saved held-out rows.
+    nd, split_d = {}, {}  # nd: query id -> (text, raw CLIP nDCG@5, chosen nDCG@5)
+    for split in ("test", "final"):
+        pq = fb.get("heldout", {}).get(split, {}).get("per_query", {})
+        imp = {r["id"]: r["ndcg_at_5"] for r in pq.get("improved", [])}
+        rows = [r for r in pq.get("baseline", []) if r["id"] in imp]
+        nd.update({r["id"]: (r["text"], r["ndcg_at_5"], imp[r["id"]]) for r in rows})
+        split_d[split] = [imp[r["id"]] - r["ndcg_at_5"] for r in rows]
+    by_cand = fb.get("heldout", {}).get("final_per_query_by_candidate", {})
+    base_final = {r["id"]: r["ndcg_at_5"] for r in by_cand.get("baseline", [])}
+    ens_d = [r["ndcg_at_5"] - base_final[r["id"]] for r in by_cand.get("prompt_ensemble", [])]
+    better = {k: sum(x > 1e-12 for x in d) for k, d in [*split_d.items(), ("ens", ens_d)]}
+    worse = {k: sum(x < -1e-12 for x in d) for k, d in [*split_d.items(), ("ens", ens_d)]}
+    ens_ci = ((an or {}).get("components_on_final_split", {}).get("prompt_ensemble", {})
+              .get("bootstrap_difference", {}))
+    ens_ci_text = (f", and its 95% interval [{num(ens_ci['lo'], 3)}, {num(ens_ci['hi'], 3)}] "
+                   f"{'excludes' if ens_ci['excludes_zero'] else 'includes'} zero"
+                   if ens_ci else "")
+
+    top_gain = sorted(nd, key=lambda q: nd[q][2] - nd[q][1], reverse=True)
+
+    def ex(qid: str) -> str:
+        text, raw, new = nd[qid]
+        return f"\"{text}\" ({num(raw, 3)} → {num(new, 3)})"
+
     doc.add(
-        "**Successes.** Raw CLIP is already a strong retriever on this gallery, and prompt "
-        "ensembling improves it consistently and for free. The queries it handles best are "
-        "the ones describing concrete subject matter — a nightclub, a vase of flowers, a "
-        "beach.\n\n"
-        "**Failures.** Queries about technique rather than subject (\"thick impasto paint "
-        "with visible ridges\") are much weaker, which is unsurprising: CLIP's training "
-        "signal is captions, and captions describe subjects far more often than they "
-        "describe brushwork. Queries about mood (\"a melancholy, gloomy mood\") are "
-        "similarly unreliable.\n\n"
+        f"**Successes.** Raw CLIP is already strong on queries about concrete subject "
+        f"matter. {sum(r >= 1 - 1e-12 for _, r, _ in nd.values())} of the {len(nd)} "
+        f"held-out queries get a perfect nDCG@5 of {num(1, 3)} from raw CLIP, for example "
+        f"\"{nd['q04'][0]}\" and \"{nd['q42'][0]}\". The improved configuration's largest "
+        f"gains are on {ex(top_gain[0])} and {ex(top_gain[1])}.\n\n"
+        f"**Failures.** The weakest queries describe technique, composition or colour rather "
+        f"than subject: \"{nd['q52'][0]}\" ({num(nd['q52'][1], 3)} with raw CLIP, "
+        f"{num(nd['q52'][2], 3)} improved), {ex('q45')}, {ex('q36')}. A likely reason is that "
+        f"CLIP learned from web captions, which more often name what is shown than how it is "
+        f"painted. The gain is not consistent: on `final` the improved configuration is "
+        f"better than raw CLIP on {better['final']} queries and worse on {worse['final']}, "
+        f"and on `test` better on {better['test']} and worse on {worse['test']}. Prompt "
+        f"ensembling alone is better on {better['ens']} `final` queries and worse on "
+        f"{worse['ens']}{ens_ci_text}.\n\n"
         "**Limitations.** Twenty paintings and twenty queries per split is a small "
         "evaluation, and the confidence intervals above show it. CLIP has almost certainly "
         "seen these canonical paintings during pretraining, so absolute scores are "
