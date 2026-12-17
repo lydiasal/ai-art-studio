@@ -320,5 +320,36 @@
         "confidence": 0.95
       }
     }
+  },
+  "components_by_query_group_on_final": {
+    "tag_word": {
+      "shares_a_tag_word": {
+        "n_queries": 11,
+        "raw_clip_ndcg_at_5": 0.6552262564526312,
+        "ensembling_minus_raw_clip": 0.06914688710421057,
+        "tag_blend_minus_ensembling": 0.04951686492104723
+      },
+      "no_shared_tag_word": {
+        "n_queries": 9,
+        "raw_clip_ndcg_at_5": 0.8063464006096115,
+        "ensembling_minus_raw_clip": -0.017208953862462018,
+        "tag_blend_minus_ensembling": 0.006777078690872851
+      }
+    },
+    "raw_clip_median": 0.7121658724664525,
+    "difficulty": {
+      "raw_clip_below_median": {
+        "n_queries": 10,
+        "raw_clip_ndcg_at_5": 0.5370554980144772,
+        "ensembling_minus_raw_clip": 0.06586838927741578,
+        "tag_blend_minus_ensembling": 0.05823450127227936
+      },
+      "raw_clip_at_or_above_median": {
+        "n_queries": 10,
+        "raw_clip_ndcg_at_5": 0.9094051446320673,
+        "ensembling_minus_raw_clip": -0.00529487193899969,
+        "tag_blend_minus_ensembling": 0.002333420962658095
+      }
+    }
   }
 }

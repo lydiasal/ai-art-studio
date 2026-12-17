@@ -1226,7 +1226,7 @@ Small latent bug to know: `student/engine.py:196` passes `head` to `Curator` but
 
 ### Other file
 
-**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 94–120), scores each candidate against the baseline on `final` (122–140), and checks whether the two splits' intervals overlap (142–164).
+**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 94–120), scores each candidate against the baseline on `final` (122–140), splits the tag-word groups and a raw-CLIP median split into the ensembling step and the tag blend's own step (`components_by_query_group_on_final`, 142–167; report §3.5), and checks whether the two splits' intervals overlap (169–191).
 
 A bootstrap resamples the 20 queries with replacement 20,000 times, and the spread of the resampled means gives the interval. This is not from the course; the nearest course idea is the "±0.011 uncertainty with 1,000 validation points" remark in ch03 §5b.
 
@@ -1238,7 +1238,7 @@ A bootstrap resamples the 20 queries with replacement 20,000 times, and the spre
 
 - **EXPLAINER.md:326** says `curator.pt` holds "CLIP gallery embeddings plus the chosen retrieval configuration". Wrong: no embeddings are saved (`run_feature_b.py:204-217`). The engine recomputes them at load time. The file is only 5,285 bytes (`FREEZE.json`), far too small for 20 vectors of 512 numbers.
 - **EXPLAINER.md:252–253** says `run_feature_b.py` "scores the held-out splits once". Wrong: each run scores `final` for all 5 candidates (lines 189–199), and the report says `test` was also scored under the earlier, flawed protocol.
-- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, both 95% intervals include zero, and report §3.5 says most of it is tag-word overlap.
+- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, both 95% intervals include zero, and report §3.5 says the data cannot tell tag-word overlap from query difficulty.
 - **EXPLAINER.md:257–260**: the diagram draws `ArtEngine.match_style()` below `analysis_part3.py`, as if the app used the analysis. It does not; the app reads only `curator.pt`.
 
 Code comments the examiners may read that also disagree with the results:
@@ -1253,4 +1253,4 @@ The method is simple and in line with the assignment: frozen CLIP, plus prompt e
 - how the pairwise hinge loss links to the course's triplet loss;
 - where cross-validation is real (fusion, head) and where it is not (the tag weight).
 
-The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound argument: prompt ensembling shows the same pattern that the report blames on the tags.
+The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound: prompt ensembling shows the same tag-word pattern as the tag blend, so the data cannot tell tag-word overlap from query difficulty.
