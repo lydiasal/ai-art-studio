@@ -432,8 +432,8 @@ class ArtEngine:
             }
 
         if mode == "baseline":
-            return packed(self.enhancer.baseline_paint(content_image, style_image, cfg,
-                                                       progress=progress), "baseline")
+            return packed(self._baseline(content_image, style_image, cfg, progress),
+                          "baseline")
 
         try:
             if style_file is None:
@@ -445,8 +445,7 @@ class ArtEngine:
                                         trials=kwargs.get("trials"), progress=progress)
             return packed(out, "enhanced")
         except Exception as exc:  # noqa: BLE001
-            fallback = self.enhancer.baseline_paint(content_image, style_image, cfg,
-                                                    progress=progress)
+            fallback = self._baseline(content_image, style_image, cfg, progress)
             return packed(fallback, "baseline_fallback", f"{type(exc).__name__}: {exc}")
 
     def _style_file_for(self, style_name: str, style_image: Image.Image) -> str | None:
@@ -457,6 +456,14 @@ class ArtEngine:
         path = getattr(style_image, "filename", "") or ""
         name = Path(path).name
         return name if name in self.style_by_file else None
+
+    def _baseline(self, content_image: Image.Image, style_image: Image.Image, cfg,
+                  progress=None) -> dict:
+        """The frozen baseline paint, the same image as `Enhancer.baseline_paint`, but
+        without building the enhancer, so it does not need the style classifier."""
+        out = self.transfer.paint(content_image, style_image, cfg, progress=progress)
+        out["candidate"] = "baseline"
+        return out
 
     # ------------------------------------------------------------------
     # PART 3 — Feature B, Semantic Curator
