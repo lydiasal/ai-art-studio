@@ -601,8 +601,8 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 - **Known gaps:**
   - The bucket shortcut (lines 73–85) can miss pairs at distance 4, and it skips buckets bigger than 400.
   - Test photos are never hashed against trainval.
-  - The eval resize is 255 px, not 256.
-  - The "light" augmentation used by the final models is crop + flip only.
+  - The eval resize is 255 px, not 256 (the report says 255 since R-20).
+  - The "light" augmentation used by the final models is crop + flip only (the report says so since R-20).
 
 **`src/analysis_part1.py`** computes the report's statistics: the McNemar test, per-class changes, the most-confused breed pairs, and the split into breeds that do or do not have an ImageNet class. **McNemar's test is not from the course.** It looks only at the photos where exactly one of the two models is right, and asks whether that split is too lopsided to be chance.
 

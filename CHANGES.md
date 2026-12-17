@@ -15,3 +15,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-56 | the VGG frozen-backbone test also asserts eval mode | the report's "a unit test asserts both" was half true | – | May |
 | R-18 | §1.3 gain-share sentence computed from part1_analysis.json, with the mapping sensitivity | "essentially all" was false | "essentially all" → 49 of 64 (77%); "two thirds" → 68% | May |
 | R-19 | §1.4 budget from trial states, floats to 3 significant digits; Optuna figure draws each trial once | n_completed counts pruned trials; pruned plotted twice | 30 completed → 13 completed, 17 pruned | May |
+| R-20 | §1.1 transforms: both strengths, each model's strength from config.aug, eval resize 255 px | described the baseline's augmentation for all models | 256 px → 255 px | May |
