@@ -160,7 +160,9 @@ def part1(doc: Doc) -> None:
             f"covering {dd['images_in_multi_image_groups']} images**. Splitting is then done "
             f"over groups, never over individual images, so no near-duplicate pair straddles "
             f"the train/validation boundary. The official `test` split is left exactly as "
-            f"published and is used once.\n"
+            f"published. It is never used for training or tuning. It is scored only after a "
+            f"model and its settings are fixed: once per saved model, and by the open-set "
+            f"calibration script for §1.5.\n"
         )
         doc.add(
             "**Transforms.** Training: random resized crop to 224 px (scale 0.65–1.0), "
@@ -1323,6 +1325,11 @@ def part4(doc: Doc) -> None:
                 "Generate path paints it"],
                ["Models tab", "`model_card`",
                 "names the checkpoints actually loaded and their measured scores"]])
+    # the sample size the evaluation-photo test draws, read from the test itself
+    import re
+    m = re.search(r"_photo_sources\(n_pets=(\d+), n_places=(\d+)\)",
+                  (ROOT / "tests" / "run_tests.py").read_text())
+    sample = f"a {int(m[1]) + int(m[2])}-photo sample" if m else "a small sample"
     doc.add(
         "**Integration notes.** Models load lazily, so the first screen draws immediately "
         "and a tab only pays for the models it needs — loading VGG-19, CLIP and two "
@@ -1336,8 +1343,11 @@ def part4(doc: Doc) -> None:
         "metrics, the image metrics, the open-set statistics), the style-transfer "
         "implementation (hooks fire, the backbone stays frozen, gradient reaches the "
         "pixels, losses fall, a zero style weight leaves the photo alone, repeat runs "
-        "match), the data discipline (splits disjoint, duplicate groups intact, evaluation "
-        "photos absent from every training source), the engine's API contract, and the "
+        "match), the data discipline (splits disjoint, duplicate groups intact, a SHA-1 "
+        "check that the development and evaluation photos share no file, and a file-path "
+        f"check against {sample} of the style classifier's photo sources; that last check "
+        "cannot detect a copied or resized photo, so it is not proof that the 20 photos are "
+        "absent from every training source), the engine's API contract, and the "
         "Streamlit app driven headlessly end to end. `tests/smoke_mps.py` separately "
         "checks every MPS-dependent operation.\n"
     )

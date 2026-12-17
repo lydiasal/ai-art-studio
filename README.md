@@ -91,8 +91,8 @@ python -m src.tune_enhance render --style-weight 1e6      # all 9 candidates on 
 python -m src.validate_screening                          # can screening be cheap? (no)
 python -m src.tune_enhance select                         # uses human_candidate_picks.json
 python -m src.freeze_evidence                             # digests, before the 20 photos
-python -m src.run_eval20                                  # the 20 photos, once
-python -m src.freeze_evidence --verify                    # nothing changed meanwhile
+python -m src.run_eval20                                  # paints and scores the 20 photos
+python -m src.freeze_evidence --verify                    # compares today's files with FREEZE.json
 python -m src.preference_study build                      # then rate, then: score
 
 # --- Part 3 -------------------------------------------------------------
@@ -108,18 +108,29 @@ The assignment requires that the 20 final content photos were "never used for
 classifier training, tuning, or method development", and that Part 3's
 improvement is compared "on held-out queries". Concretely:
 
-* **The 20 photos** live in `eval/content20/` and are read by exactly one
-  script, `src/run_eval20.py`. All visual tuning of the style-transfer baseline
-  and the choice of lambda happen on `data/dev_content/` (Places365
-  photographs, provenance in `data/dev_content/PROVENANCE.json`). A test in
-  `tests/run_tests.py` asserts that no evaluation photo appears among the style
-  classifier's training negatives, and that the development and evaluation sets
-  share no files.
-* **Part 1's test split** (3669 images) is used once, for the final
-  baseline-versus-fine-tuned comparison. Optuna optimises validation accuracy
-  only. The open-set threshold is calibrated on the validation split against one
-  Places365 subset and reported on the test split against a disjoint subset plus
-  Flowers102.
+* **The 20 photos** live in `eval/content20/` (not in the zip).
+  `src/run_eval20.py` paints and scores them. Other code also opens the folder:
+  `src/calibrate_ood.py` runs the Part 1 analyzer on them after its score and
+  threshold are fixed, and saves the scores in `reports/ood_calibration.json`
+  (key `personal_photos`); `src/style_classifier.py` lists them only to check
+  that none is a training photo; `src/preference_study.py` builds the rating
+  sheets from them after the evaluation; `tests/run_tests.py` checks them
+  against the development photos and against a 40-photo sample of the style
+  classifier's photo sources. The evaluation ran more than once:
+  `reports/FREEZE_before_eval_attempt1.json` records a first attempt, and the
+  saved results come from a later run that reused its cached paintings. The
+  style-transfer baseline and the enhancement weight μ (`mu_ssim`) were set on
+  the development photos (see report §2.3 and §2.5). With the real weights in
+  place, `python -m src.freeze_evidence --verify` currently reports three files
+  changed since `FREEZE.json` (`src/metrics_style.py`,
+  `src/run_eval20.py`, `student/checkpoints/ood.json`); all three match the
+  later record `FREEZE_after_review_fixes.json`.
+* **Part 1's test split** (3669 images) is never used for training or tuning.
+  It is scored only after a model and its settings are fixed: once for each
+  saved model, and by the open-set calibration script for §1.5. Optuna
+  optimises validation accuracy only. The open-set threshold is calibrated on
+  the validation split against one Places365 subset and reported on the test
+  split against a disjoint subset plus Flowers102.
 * **Part 3's queries** are split 20 development / 20 test / 20 final. Everything
   with trainable parameters is selected by 5-fold cross-validation *inside* the
   development split. `reports/feature_b_results.json` records a protocol error
