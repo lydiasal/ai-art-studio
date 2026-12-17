@@ -608,8 +608,8 @@ def part2(doc: Doc) -> None:
         "* **What is optimised.** Only the pixels of the generated image. Every VGG-19 "
         "parameter has `requires_grad=False` and the network stays in `eval` mode; a unit "
         "test asserts both, and another asserts that gradient reaches the input pixels.\n"
-        "* **Pooling.** Max-pooling is replaced by average pooling, as Gatys suggests, "
-        "which gives slightly smoother results.\n"
+        "* **Pooling.** Max-pooling is replaced by average pooling, which Gatys et al. "
+        "report gives slightly more pleasing results.\n"
     )
 
     doc.h(3, "2.2 Choosing the optimiser — a problem worth reporting")
@@ -741,7 +741,8 @@ def part2(doc: Doc) -> None:
             totals = {n: sum(w.values()) for n, w in profiles.items()}
             if max(totals.values()) != min(totals.values()):
                 doc.add(
-                    f"A known confound, found by a unit test after the policy was frozen: "
+                    f"A known confound, noticed after the policy was frozen and recorded "
+                    f"in `tests/run_tests.py`: "
                     f"the profiles were meant to redistribute style weight across layers "
                     f"without changing its total, and they nearly do — "
                     f"{', '.join(f'{n} = {t:g}' for n, t in totals.items())}. Switching from "
@@ -780,15 +781,16 @@ def part2(doc: Doc) -> None:
         doc.add(
             "The rank correlation looks reassuring, but the only thing the search actually "
             "uses is the winner, and the short run picked a different winner about half the "
-            "time. The reason is mechanical: a larger style weight converges more slowly, so "
-            "a snapshot taken a third of the way through systematically flatters the weaker "
-            "candidates.\n"
+            "time. A likely reason is that a larger style weight converges more slowly, so "
+            "a snapshot taken a third of the way through flatters the weaker candidates "
+            "(no per-step loss curves were saved to confirm this).\n"
         )
         screenval = load("screening_validation.json")
         if screenval:
             doc.add(
                 "The obvious repair is to let every candidate converge but at a smaller "
-                "resolution, which costs about the same. Gram matrices are normalised per "
+                "resolution, which costs a similar number of pixel-steps (we did not time "
+                "it). Gram matrices are normalised per "
                 "spatial position, so in principle the style term should transfer across "
                 "resolution. It does not transfer well enough:\n"
             )
@@ -836,9 +838,9 @@ def part2(doc: Doc) -> None:
             "before the painting's pointillist dotting appears at all. Agreement between the "
             "automatic choice and that human choice was at chance level.\n\n"
             "Replacing the relative term with **absolute SSIM** against the content "
-            "photograph fixes this, because SSIM is comparable across images: a photograph "
-            "full of fine detail loses structural similarity faster, so it is penalised "
-            "earlier. With `J = log p(target) + μ·SSIM` the search produces a genuine spread "
+            "photograph fixes this. We expected SSIM to be comparable across images: a "
+            "photograph full of fine detail should lose structural similarity faster, and so "
+            "be penalised earlier. With `J = log p(target) + μ·SSIM` the search produces a genuine spread "
             "of per-image choices and agrees with the human pick of the style-weight "
             "multiplier on 4 of 6 development pairs against a 1-in-3 chance rate. μ was set "
             "to 16, the middle of the range 8–24 over which the selection is non-degenerate; "
