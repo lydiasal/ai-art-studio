@@ -12,3 +12,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-43 | baseline and fallback paint via ArtEngine._baseline, without the style classifier; Part 4 fallback sentence | "the screen always gets a picture" was false when the classifier is missing | – | May |
 | R-58 | engine passes the saved fusion weights to Curator | a fusion-ranker configuration would have crashed the app (latent; not the chosen one) | – | May |
 | R-45 | test guards reject LFS pointers; the stats test SKIPs without data/pets_splits.json instead of writing one; README Tests note | tests FAILed or wrote a split file where they promise SKIP | no-weights run: 1 FAIL → 0 from this entry (generate_falls_back is R-43) | May |
+| R-56 | the VGG frozen-backbone test also asserts eval mode | the report's "a unit test asserts both" was half true | – | May |
