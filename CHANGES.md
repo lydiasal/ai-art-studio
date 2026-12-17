@@ -28,3 +28,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-59 | Part 4 Subject row: "per-class scores" → "the five most likely breeds with their probabilities" | the engine returns the top 5 only | – | May |
 | R-11 | §1.2/§1.5: no "second rejection signal"; validation 2 of 738; gap 21 test images; 99% → validation; (19 images); species scores beat softmax not max-logit | false claim was the reason given for shipping the hierarchical model | "about 99% of test" → 99.7% of validation | May |
 | R-39 | §2.2 'stalls' explanation replaced by the softened, logged-loss wording; JSON 'conclusion' no longer printed | contradicted by the report's own losses | – | May |
+| R-06 | §2.3 part A: development set = 6 fixed pairs; real photo sizes; 'both optimisers' removed | the set and the photo sizes were described wrongly | 14 photos → 6 pairs; 'several thousand px' → 632–1536 px short side | May |
