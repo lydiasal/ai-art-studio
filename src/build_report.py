@@ -150,18 +150,52 @@ def part1(doc: Doc) -> None:
              for s, d in stats["splits"].items()],
         )
         dd = meta["dedup"]
+        dup = load("duplicates_check.json")  # written by src/check_duplicates.py
+        tvd = dup["trainval"] if dup else {}
         doc.add(
             f"**Keeping related images together.** The assignment requires duplicates and "
             f"related versions of the same image to stay in one split. Rather than assume "
             f"the dataset has none, every training/validation image was fingerprinted with "
-            f"an 8×8 difference hash, and images within a Hamming distance of 4 were merged "
-            f"into groups with a union-find pass. That found "
+            f"an 8×8 difference hash. Pairs within a Hamming distance of 4 that share at "
+            f"least one 16-bit block of the hash (blocks shared by more than 400 images are "
+            f"skipped{', but none was that large' if tvd.get('buckets_over_400_skipped') == 0 else ''}) "
+            f"were merged into groups with union-find. That found "
             f"**{dd['groups_with_more_than_one_image']} groups "
-            f"covering {dd['images_in_multi_image_groups']} images**. Splitting is then done "
+            f"covering {dd['images_in_multi_image_groups']} images**. "
+            + (f"The block shortcut compares every pair up to distance 3 but can miss pairs at "
+               f"exactly distance 4. An all-pairs check over all {dup['images']['total']:,} "
+               f"images (`src/check_duplicates.py`) found that it missed "
+               f"{tvd['pairs_missed_by_block_shortcut'] or 'none'} of the "
+               f"{tvd['all_pairs']['pairs']} near-duplicate pairs inside trainval. "
+               if dup else "") +
+            f"Splitting is then done "
             f"over groups, never over individual images, so no near-duplicate pair straddles "
             f"the train/validation boundary. The official `test` split is left exactly as "
             f"published and is used once.\n"
         )
+        if dup:
+            tt, acc = dup["trainval_test"], dup["test_accuracy_without_duplicates"]
+            dist = [f"{n} with identical hashes" if d == "0" else f"{n} at distance {d}"
+                    for d, n in tt["test_images_by_smallest_distance"].items() if n]
+            models = (("analyzer_baseline", "baseline"), ("analyzer_finetune", "fine-tuned"),
+                      ("analyzer_final", "hierarchical"))
+            moves = [f"{pct(acc[m]['all'], 2)} to {pct(acc[m]['without_duplicates'], 2)} ({label})"
+                     for m, label in models]
+            order = [sorted((m for m, _ in models), key=lambda m: acc[m][k])
+                     for k in ("all", "without_duplicates")]
+            n_ok = {acc[m]["correct_on_duplicates"] for m, _ in models}
+            right = (f"(each model gets {n_ok.pop()} of the {acc['n_removed']} right) "
+                     if len(n_ok) == 1 else "")
+            doc.add(
+                f"The split code never compared the test split with trainval. The same "
+                f"all-pairs check finds **{tt['test_images_with_copy_in_trainval']} test images "
+                f"with a near-identical copy in trainval** ({', '.join(dist)}). Removing them "
+                f"{right}changes test accuracy from {moves[0]}, {moves[1]} and {moves[2]}"
+                + (", so the order of the models does not change" if order[0] == order[1] else "")
+                + ". We did not re-split, because that would mean retraining.\n"
+            )
+        else:
+            doc.add("The official test split was not part of this duplicate check.\n")
         doc.add(
             "**Transforms.** Training: random resized crop to 224 px (scale 0.65–1.0), "
             "horizontal flip, colour jitter, ±12° rotation, random erasing (p = 0.25), then "
