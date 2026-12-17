@@ -47,7 +47,7 @@ for name in sys.argv[2:]:
     print(json.dumps([name, status, note]), flush=True)
 """
 
-DATA_TESTS = ["splits_are_disjoint_and_cover_every_class", "duplicate_groups_never_straddle_a_split",
+DATA_TESTS = ["splits_are_disjoint_and_cover_every_class", "duplicate_groups_merges_identical_hashes",  # renamed by R-48
               "recorded_stats_match_the_actual_splits", "breed_to_species_table_is_complete",
               "evaluation_photos_are_never_training_data",
               "development_content_is_disjoint_from_the_evaluation_photos"]
