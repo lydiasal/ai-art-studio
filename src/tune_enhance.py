@@ -58,6 +58,13 @@ SHEETS = ROOT / "reports" / "figures" / "candidate_sheets"
 HUMAN_PICKS = ROOT / "reports" / "human_candidate_picks.json"
 
 
+def _refuse_to_overwrite(force: bool) -> None:
+    """reports/enhance_tuning.json is in every FREEZE record: never overwrite it by accident."""
+    if OUT.is_file() and not force:
+        raise SystemExit(f"{OUT.relative_to(ROOT)} exists and is frozen evidence; "
+                         "pass --force to overwrite it")
+
+
 def _dev_path(stem: str) -> Path:
     for ext in (".jpg", ".jpeg", ".png"):
         p = DEV_CONTENT / f"{stem}{ext}"
@@ -187,7 +194,8 @@ def select_lambda(data: dict) -> dict:
 
 
 def main(steps: int, size: int, screen_steps: int, style_weight: float,
-         content_weight: float, optimizer: str) -> None:
+         content_weight: float, optimizer: str, force: bool = False) -> None:
+    _refuse_to_overwrite(force)
     seed_everything(1337)
     device = pick_device()
     transfer = StyleTransfer(device)
@@ -196,7 +204,7 @@ def main(steps: int, size: int, screen_steps: int, style_weight: float,
 
     baseline_cfg = StyleConfig(steps=steps, size=size, content_weight=content_weight,
                                style_weight=style_weight, optimizer=optimizer)
-    policy = EnhancementPolicy(screen_steps=screen_steps)
+    policy = EnhancementPolicy()
     candidates = policy.candidates(baseline_cfg)
     print(f"{len(candidates)} candidates x {len(DEV_PAIRS)} dev pairs, "
           f"screen={screen_steps} full={steps} at {size}px")
@@ -314,8 +322,11 @@ if __name__ == "__main__":
     ap.add_argument("--style-weight", type=float)
     ap.add_argument("--content-weight", type=float, default=1.0)
     ap.add_argument("--optimizer", default="adam")
+    ap.add_argument("--force", action="store_true",
+                    help="overwrite reports/enhance_tuning.json (a frozen file) if it exists")
     args = ap.parse_args()
     if args.mode == "select":
+        _refuse_to_overwrite(args.force)
         blob = json.loads(OUT.read_text())
         blob.update(select_lambda(blob))
         OUT.write_text(json.dumps(blob, indent=2))
@@ -325,4 +336,4 @@ if __name__ == "__main__":
             ap.error("--style-weight is required for 'render'")
         main(steps=args.steps, size=args.size, screen_steps=args.screen_steps,
              style_weight=args.style_weight, content_weight=args.content_weight,
-             optimizer=args.optimizer)
+             optimizer=args.optimizer, force=args.force)
