@@ -62,7 +62,7 @@ eval/
   feature_b_queries.json   60 hand-written queries with graded relevance
 reports/                   every result as JSON, plus figures/
 tests/run_tests.py         unit, contract and headless end-to-end tests
-data/                      datasets (git-ignored)
+data/                      datasets (not in the repo; git-ignored)
 ```
 
 ## Reproducing everything
