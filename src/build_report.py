@@ -541,22 +541,37 @@ def part2(doc: Doc) -> None:
                    "largest style weight instead of gaining it.")
 
     doc.h(3, "2.3 Tuning the baseline by visual inspection")
+    import ast  # the number of photos build_dev_content.py builds is read from its WANTED list
+    from collections import Counter
+    pairs = grid["dev_pairs"] if grid else []
+    built = next(len(n.value.elts) for n in ast.parse(
+        (ROOT / "src" / "build_dev_content.py").read_text()).body
+        if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "WANTED")
+    n_gallery = len(json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text()))
+    sizes = [(m["width"], m["height"]) for m in
+             json.loads((ROOT / "eval" / "content20_manifest.json").read_text())]
+    (common_w, common_h), n_common = Counter(sizes).most_common(1)[0]
+    short = sorted(min(wh) for wh in sizes)
     doc.add(
-        "The development set is **14 Places365 validation photographs** covering the same "
-        "subject families as the final evaluation photos (landscape, coast, forest, river, "
-        "waterfall, vineyard, field, mountain, street, alley, plaza, church, skyscraper, "
-        "florist), crossed with six paintings. Its provenance is recorded in "
+        f"The development set is **{len(pairs)} fixed (photo, painting) pairs**. The photos "
+        f"are Places365 validation scenes "
+        f"({', '.join(p[0].removeprefix('dev_') for p in pairs)}), one per category, chosen "
+        f"with a fixed seed by `src/build_dev_content.py` (which builds {built} such photos; "
+        f"the other {built - len(pairs)} were never used). They cover "
+        f"{len({p[1] for p in pairs})} of the {n_gallery} paintings. Its provenance "
+        "is recorded in "
         "`data/dev_content/PROVENANCE.json`. It exists so that the 20 personal photos "
         "stay untouched: no parameter in this project was chosen by looking at them.\n"
     )
     doc.add(
         "One limitation of that choice, recorded here: the Places365 "
         "validation images are distributed at 256 px, so rendering them at 384 px "
-        "upsamples them slightly, while the personal photographs are several thousand "
-        "pixels wide and are downsampled instead. The development images therefore carry "
-        "a little less high-frequency detail than the evaluation ones. The style weight "
-        "was nevertheless stable across six very different pairs and across both "
-        "optimisers, so the choice does not appear to hinge on it.\n"
+        f"upsamples them slightly, while the personal photographs are {short[0]} to "
+        f"{short[-1]} px on the short side, which is the side resized to "
+        f"{policy['baseline']['size'] if policy else 'the working size'} "
+        f"({'most' if n_common > len(sizes) / 2 else 'many'} are {common_w}×{common_h} phone "
+        f"images), and are downsampled instead. The development images therefore carry "
+        f"a little less high-frequency detail than the evaluation ones.\n"
     )
     if grid:
         doc.add(f"The style weight was swept over {grid['style_weights']} on "
