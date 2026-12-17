@@ -186,7 +186,7 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 545, 666, 738–739). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 545, 666, 738–739). The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
 **`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays.
 
@@ -1177,7 +1177,7 @@ Course link:
 **1. Setup and splits — lines 44–71.**
 `TAG_GRID` (44) holds the six tag weights to try (0 to 0.5). `DECAY_GRID` (45) holds the five weight-decay values for the fusion ranker. Lines 54–56 split the queries by their `split` field. Line 59 embeds the gallery once. The `setup` block (60–71) records the model, the split sizes and the selection rule into the results JSON.
 
-Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. Exception: the "0.729" number in §3.3 is typed by hand in `src/build_report.py:1179`.
+Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. Exception: the "0.729" number in §3.3 is typed by hand in `src/build_report.py:1209`.
 
 **2. Candidates with no training, and the tag-weight grid — lines 73–96.**
 `no_op` (73–74) is a `build` function that does nothing. Lines 77–83 score the baseline and the prompt ensemble. Lines 86–96 score each tag weight and pick the best (`best_tw`, line 92). The winner was 0.1.
