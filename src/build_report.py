@@ -1458,8 +1458,9 @@ def part4(doc: Doc) -> None:
     )
     doc.table(["screen", "engine method", "what happens"],
               [["Subject", "`analyze_subject`",
-                "runs the final analyzer, returns the species/breed hierarchy and per-class "
-                "scores, or a rejection with a reason when the open-set score is below the "
+                "runs the final analyzer, returns the species/breed hierarchy and the five most "
+                "likely breeds with their probabilities, or a rejection with a reason when the "
+                "open-set score is below the "
                 "calibrated threshold"],
                ["Generate (manual)", "`stylize`",
                 "one style transfer with the weights set in the sidebar; no search, which is "
