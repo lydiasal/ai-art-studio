@@ -599,10 +599,16 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 - **Writes:** `data/pets_splits.json` (whenever it is missing) and, when run as a script, `reports/pets_dataset_stats.json`.
 - **Safe to rerun?** **No** as a script. `python -m src.data_pets` forces a rebuild of the split file every model depends on. Importing it is safe once the split file exists.
 - **Known gaps:**
-  - The bucket shortcut (lines 73–85) can miss pairs at distance 4, and it skips buckets bigger than 400.
-  - Test photos are never hashed against trainval.
+  - The bucket shortcut (lines 73–85) can miss pairs at distance 4, and it skips buckets bigger than 400. `src/check_duplicates.py` shows it missed none here (below).
+  - Test photos are never hashed against trainval. `src/check_duplicates.py` does that check separately (below).
   - The eval resize is 255 px, not 256 (the report says 255 since R-20).
   - The "light" augmentation used by the final models is crop + flip only (the report says so since R-20).
+
+**`src/check_duplicates.py`** is a read-only check, added in the review (R-23). It hashes all 7,349 images with `data_pets.dhash`, reruns `data_pets.duplicate_groups` on trainval to confirm today's hashes give the recorded 11 groups / 23 images, and then compares **every** pair with no shortcut. Result: the shortcut missed no trainval pair, and 23 test images have a near-identical copy in trainval. From the saved test logits it recomputes each model's test accuracy without those 23 images. Report §1.1 reads its numbers.
+
+- **Reads:** `annotations/{trainval,test}.txt` and `images/` of the official Oxford-IIIT Pet download (`--data`), `reports/pets_dataset_stats.json`, and the three real `*_test_logits.pt` (`--weights`).
+- **Writes:** only `reports/duplicates_check.json`.
+- **Safe to rerun?** Yes. It trains nothing and changes no split. Run: `python -m src.check_duplicates --data <oxford-iiit-pet folder> --weights <folder with the real logits>`.
 
 **`src/analysis_part1.py`** computes the report's statistics: the McNemar test, per-class changes, the most-confused breed pairs, and the split into breeds that do or do not have an ImageNet class. **McNemar's test is not from the course.** It looks only at the photos where exactly one of the two models is right, and asks whether that split is too lopsided to be chance.
 
