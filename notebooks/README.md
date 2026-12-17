@@ -21,5 +21,6 @@ The mapping from the suggested notebook order to the modules that do the work:
 | `08_feature_b` | `src/run_feature_b.py`, `src/analysis_part3.py` |
 
 `../run_all.sh` runs them in order. Every script writes its results as JSON into
-`../reports/`, which is what `src/build_report.py` reads to assemble the report,
-so no number in the report is typed in by hand.
+`../reports/`, which is what `src/build_report.py` reads to assemble the report.
+Most numbers are read from the JSON results; a few are written into the text of
+`src/build_report.py`.
