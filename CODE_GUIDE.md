@@ -95,7 +95,7 @@ Words used above:
 - `analyzer` (lines 135–151) rebuilds the network from the settings saved inside the checkpoint (backbone, hierarchical, unfreeze, dropout), loads the weights, moves the model to the device and calls `.eval()`. `.eval()` switches off dropout and freezes the BatchNorm statistics, as taught in the course.
 - `transfer` (163–169) builds the VGG-19 style-transfer engine. `scorer` (171–177) loads the style classifier. `enhancer` (179–185) combines the two with the frozen policy. `curator` (187–200) loads CLIP and the chosen Part 3 settings.
 - **Why:** loading VGG-19, CLIP and two ResNets at once is slow, so each tab should pay only for what it uses.
-- **Not fully true in practice:** `model_card` (part 6) reads three checkpoint files on the first page load. Also, `generate(mode="baseline")` goes through `self.enhancer`, which loads the style classifier even though the baseline does not need it.
+- **Not fully true in practice:** `model_card` (part 6) reads three checkpoint files on the first page load. The baseline and the fallback paint through `_baseline` (part 5), so they never load the style classifier.
 
 **3. `analyze_subject` and `_ood_score`, lines 269–359: classify a photo, or refuse it.**
 
@@ -137,20 +137,19 @@ $$
   The first weight is the content weight and the second is the style weight, both from the sidebar.
 - **Why:** the assignment requires a manual mode for tuning by eye, with no search. That is how the baseline was chosen.
 
-**5. `generate` and `_style_file_for`, lines 394–459: the Generate button.**
+**5. `generate`, `_style_file_for` and `_baseline`, lines 388–459: the Generate button.**
 
-- Lines 406–410 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
-- Line 411 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (452–459) maps the title back.
-- `mode="baseline"` (434–436) paints once with the frozen settings.
-- `mode="enhanced"` (438–446) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
+- Lines 400–404 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
+- Line 405 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (444–451) maps the title back.
+- `mode="baseline"` (427–429) paints once with the frozen settings, through `_baseline` (453–459). `_baseline` calls `self.transfer.paint` directly: the same image as `Enhancer.baseline_paint`, but it does not build the enhancer, so it needs no style classifier.
+- `mode="enhanced"` (431–439) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
 
 $$
 J = \log p(\text{target painting} \mid \text{output}) + 16 \cdot \text{SSIM}(\text{output}, \text{photo})
 $$
 
   The first term is the style classifier's probability that the output comes from the chosen painting. **SSIM** (structural similarity) measures how much of the photo's structure survives, from 0 to 1. The number 16 is `mu_ssim` in `style_policy.json`.
-- Lines 447–450 are the **fallback**: if the search raises any error, the engine paints the plain baseline and sets `mode="baseline_fallback"` and `fallback_reason`.
-- **Gap:** the fallback calls `self.enhancer` again. If the error came from loading the style classifier (file missing, or an LFS pointer), the fallback fails the same way and no image comes back.
+- Lines 447–450 are the **fallback**: if the search raises any error (including a style classifier that is missing or an LFS pointer), the engine paints the plain baseline through `_baseline` and sets `mode="baseline_fallback"` and `fallback_reason`. Only if that paint also fails does the app show the error.
 - `packed` (413–432) gives both modes the same dictionary shape, which is the shape the app expects. Its `seconds` is the whole time the user waited: for enhanced mode the whole 9-paint search (`search_seconds`), not the winning candidate's single paint; `paint_seconds` keeps the single paint.
 - **Why:** the assignment says that only automatic, pre-fixed choices may vary per image. The candidate set, the 16 and the tie-break are all fixed in `style_policy.json`.
 
@@ -174,7 +173,7 @@ Not display bugs, but worth knowing:
 
 #### Likely defense questions
 
-1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 394–450 and `src/enhance.py` lines 202–294. Know the 9 candidates, the score, and the fallback gap.
+1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 394–466 and `src/enhance.py` lines 202–294. Know the 9 candidates, the score, and that the fallback needs no style classifier.
 2. *"How does the app decide a photo is not a pet, and why is the threshold 2.98 and not a probability?"* See `engine.py` lines 301–359, `student/checkpoints/ood.json` and `src/calibrate_ood.py` line 268. The score is the max logit, not a probability.
 3. *"Which files does the app need, and how do you know they are the frozen ones?"* See `engine.py` lines 56, 93, 140, 157, 176, 192 and `reports/FREEZE_after_review_fixes.json`. `python -m src.freeze_evidence --verify` compares the files with `FREEZE.json`, and three files differ from it today.
 
