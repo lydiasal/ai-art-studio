@@ -196,7 +196,7 @@ Not display bugs, but worth knowing:
 
 **`tests/smoke_mps.py`.** It runs 9 quick checks that the Apple GPU (MPS) can do what the project needs: ResNet and VGG-19 forward and backward, hooks, the Gram gradient reaching the pixels, L-BFGS and Adam on pixels, float64 behaviour, CLIP, and one timing. It writes nothing to the repo, but it may download pretrained weights. Safe.
 
-**`run_all.sh`.** It runs the whole pipeline in the order given at the top, using `./.venv/bin/python`. A section name (`setup`, `part1`, `part2`, `part3`, `report`, `tests`) runs one part. Only `setup`, `report` and `tests` are safe. The others retrain and overwrite the frozen files. It does not run `tune_style freeze` or `tune_enhance select`, which were done by hand.
+**`run_all.sh`.** It runs the whole pipeline in the order given at the top, using `./.venv/bin/python`. A section name (`setup`, `part1`, `part2`, `part3`, `report`, `tests`) runs one part. Only `setup`, `report` and `tests` are safe. The others retrain and overwrite the frozen files, so since R-25 they refuse to run (lines 27–32) once `student/checkpoints/style_policy.json` exists, unless `ALLOW_RETRAIN=1` is set. It does not run `tune_style freeze` or `tune_enhance select`, which were done by hand.
 
 **`requirements.txt`.** It is identical to the starter's: 14 unpinned packages. It omits `scipy`, which three scripts import, and which only arrives as a scikit-learn dependency. It does not list the torch version. README says PyTorch 2.15, but nothing in the repo records it, and the course environment pins 2.14.1.
 
@@ -239,7 +239,7 @@ Some words used everywhere below:
 - **Checkpoint**: a saved model file (`.pt`). It holds the weights (the `state_dict`) and the settings used to build the model.
 - **Validation set**: photos used to make choices (settings, thresholds). **Test set**: photos used only to report the final score.
 
-The order the scripts run in (from `run_all.sh` lines 26–45):
+The order the scripts run in (from `run_all.sh` lines 41–60):
 
 ```
 data_pets.py        → builds the splits and the dataset statistics
@@ -340,7 +340,7 @@ It is the one training loop for every Part 1 model: the baseline, each Optuna tr
 
 - **Reads:** the Oxford-IIIT Pet images and `data/pets_splits.json`, through `data_pets.py`.
 - **Writes, only with `--save-as NAME`:** `student/checkpoints/NAME.pt`, `student/checkpoints/NAME_test_logits.pt` and `reports/NAME_result.json` (lines 255–269). It also creates W&B runs in the project `ai-art-studio-analyzer`.
-- **Run by:** `run_all.sh` line 31 for the baseline:
+- **Run by:** `run_all.sh` line 46 for the baseline:
 
   ```
   python -m src.train_analyzer --preset baseline --save-as analyzer_baseline
@@ -438,7 +438,7 @@ It runs the Optuna search over the fine-tuning settings that the assignment asks
 - **Writes:**
   - the search mode writes `reports/optuna_analyzer.json` (lines 119–138) and adds its trials to the database;
   - `--retrain-best` writes everything `train()` writes. That is `student/checkpoints/analyzer_finetune.pt` (flat), or with `--hierarchical` `student/checkpoints/analyzer_final.pt`, the app's model. The `_test_logits.pt` and `reports/*_result.json` files come with them.
-- **Run by:** `run_all.sh` lines 34, 37 and 40:
+- **Run by:** `run_all.sh` lines 49, 52 and 55:
 
   ```
   --trials 30 --epochs 12
@@ -512,7 +512,7 @@ The app accepts any photo, but the classifier only knows 37 breeds. This script 
   - `data/dev_content_reserved.json`, to skip Places365 photos used in Part 2;
   - the 20 personal photos in `eval/content20/` (line 256).
 - **Writes:** `student/checkpoints/ood.json` (the rule the app reads, lines 267–277) and `reports/ood_calibration.json` (lines 278–293).
-- **Run by:** `run_all.sh` line 43, `python -m src.calibrate_ood`.
+- **Run by:** `run_all.sh` line 58, `python -m src.calibrate_ood`.
 
 #### Safe to rerun?
 
@@ -658,12 +658,12 @@ Part 2 turns a photo into a painting, using two methods.
 1. **The baseline.** Gatys style transfer with one fixed setting. Gatys style transfer is the method from the Style Transfer lecture (course notes Ch5 §9). We start from the photo and change its pixels, step by step, until a frozen image network "sees" the photo's content and the painting's style in it.
 2. **The enhancement.** The baseline is painted with 9 different settings. A small trained classifier, plus a structure score, picks the best of the 9. This is the "use a classifier to improve the pipeline" step that the assignment asks for (assignment Part 2.4).
 
-The scripts run in this order (`run_all.sh`, section `part2`, lines 50–92):
+The scripts run in this order (`run_all.sh`, section `part2`, lines 65–107):
 
 1. `build_dev_content`: builds a separate set of development photos.
 2. `compare_optimizers`: decides between the Adam and L-BFGS optimisers.
 3. `tune_style grid`: renders a sweep of style weights for a person to judge.
-4. `tune_style freeze`: writes the chosen settings to `student/checkpoints/style_policy.json`. This step is run **by hand**: `run_all.sh` only prints it as a note (lines 59–68) and stops if the file is missing (lines 69–71).
+4. `tune_style freeze`: writes the chosen settings to `student/checkpoints/style_policy.json`. This step is run **by hand**: `run_all.sh` only prints it as a note (lines 74–83) and stops if the file is missing (lines 69–71).
 5. `style_classifier`: trains the classifier.
 6. `tune_enhance`: tests the enhancement on the development set.
 7. `freeze_evidence`: records file fingerprints before the final run.
@@ -783,7 +783,7 @@ $$
 **Where it sits.**
 
 - **Reads:** `student/checkpoints/style_policy.json` (`StylePolicy.load`, lines 144–157). It uses `StyleTransfer` from `nst.py`, `StyleScorer` from `style_classifier.py` and the `ssim` function from `metrics_style.py`.
-- **Writes:** `style_policy.json`, but only when `StylePolicy.save` is called (lines 135–142). That happens in `tune_style freeze`, which a person runs by hand (the note at `run_all.sh` lines 59–68).
+- **Writes:** `style_policy.json`, but only when `StylePolicy.save` is called (lines 135–142). That happens in `tune_style freeze`, which a person runs by hand (the note at `run_all.sh` lines 74–83).
 - **Who runs it:** `run_eval20.py` (the "final evaluation" step), `tune_enhance.py`, `validate_screening.py`, and the app's Generate button (`student/engine.py:437`).
 
 **Safe to rerun?** **Yes** for importing it and calling `Enhancer.enhance()`, which only paints and returns. **No** for anything that calls `StylePolicy.save()`, because that overwrites the frozen `style_policy.json`. Note also that `enhance()` gets its SSIM from `metrics_style.py`, which was edited after the freeze. A rerun today is therefore not byte-for-byte the frozen procedure (see `review/claims/part2.md`, E28).
@@ -846,7 +846,7 @@ $$
 
 - **Reads:** `materials/styles/*.jpg` and `materials/styles/manifest.json` (the 20 paintings). It also reads Oxford-IIIT Pet *training* images (through `src/data_pets.py`) and Places365 validation scenes from `data/places365`, skipping the indices in `data/dev_content_reserved.json`. It lists `eval/content20/` and `data/dev_content/` only to make sure none of their files is used.
 - **Writes:** `student/checkpoints/style_classifier.pt` (weights, class list, crop plan, history) and `reports/style_classifier.json`. With `--wandb`, it also logs to the W&B project `ai-art-studio-analyzer`.
-- **Who runs it:** `run_all.sh` line 74, `python -m src.style_classifier --epochs 6 --wandb`. `StyleScorer` is then imported by `enhance.py`, `run_eval20.py`, `tune_enhance.py`, `validate_screening.py` and `student/engine.py`.
+- **Who runs it:** `run_all.sh` line 89, `python -m src.style_classifier --epochs 6 --wandb`. `StyleScorer` is then imported by `enhance.py`, `run_eval20.py`, `tune_enhance.py`, `validate_screening.py` and `student/engine.py`.
 
 **Safe to rerun?** **No** for `python -m src.style_classifier`. It retrains and overwrites the frozen `style_classifier.pt`, whose fingerprint is in every FREEZE record, and the JSON the report cites. **Yes** for importing `StyleScorer`, which only reads the checkpoint. In this clone the `.pt` is an LFS pointer, so it cannot be loaded until the real file is pulled.
 
@@ -992,7 +992,7 @@ The data:
 **Where it sits in the process.**
 - Reads: `materials/styles/manifest.json` and the image files next to it (`load_gallery`, lines 94–98); `eval/feature_b_queries.json` (`load_queries`, lines 101–102).
 - Writes: nothing itself. Line 39 sets the path `student/checkpoints/curator.pt`, but the save happens in `run_feature_b.py`.
-- Run by: nobody runs it directly. It is a library (it has no `main`). `run_feature_b.py` imports it (step "Part 3" in `run_all.sh`, line 97), and so does `student/engine.py` (line 190).
+- Run by: nobody runs it directly. It is a library (it has no `main`). `run_feature_b.py` imports it (step "Part 3" in `run_all.sh`, line 112), and so does `student/engine.py` (line 190).
 
 **Safe to rerun?** Yes. Importing it trains nothing and writes nothing. Its training functions (`train_fusion`, `train_head`) only run when `run_feature_b.py` calls them. It needs `torch` and `open_clip`.
 
@@ -1162,7 +1162,7 @@ Course link:
 **Where it sits in the process.**
 - Reads: the gallery and the 60 queries (through `curator.py`). It also needs the CLIP weights, which `open_clip` fetches the first time.
 - Writes: `reports/feature_b_results.json` (line 219) and `student/checkpoints/curator.pt` (lines 203–217).
-- Run by: `run_all.sh part3`, line 97 (`python -m src.run_feature_b`). After it, line 100 runs `src.analysis_part3`.
+- Run by: `run_all.sh part3`, line 112 (`python -m src.run_feature_b`). After it, line 115 runs `src.analysis_part3`.
 - `curator.pt` is read by `student/engine.py:192` (the app's `match_style`) and by `ArtEngine`'s model card (`engine.py:250-259`).
 
 **Safe to rerun? No.**
