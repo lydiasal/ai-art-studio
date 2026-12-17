@@ -1315,9 +1315,10 @@ def part4(doc: Doc) -> None:
                ["Generate (baseline)", "`generate(mode='baseline')`",
                 "one paint with the frozen baseline"],
                ["Generate (enhanced)", "`generate(mode='enhanced')`",
-                "the classifier-guided candidate search; on any failure it returns the "
-                "baseline image and sets `fallback_reason`, so the screen always gets a "
-                "picture"],
+                "the classifier-guided candidate search; if the search fails (for example, "
+                "the painting is not one the classifier knows, or the classifier cannot be "
+                "loaded) it paints the frozen baseline instead and sets `fallback_reason`; "
+                "only if that also fails does the app show the error"],
                ["Feature panel B", "`match_style`",
                 "ranks the gallery for a text description; the user picks one and the normal "
                 "Generate path paints it"],
