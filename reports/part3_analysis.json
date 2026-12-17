@@ -265,7 +265,18 @@
       "test_baseline_ndcg_at_5": 0.7909577216159659,
       "final_baseline_ndcg_at_5": 0.7232303213232724
     },
-    "reading": "the two splits differ in baseline difficulty and each has only twenty queries, so the per-split differences are compared only with their own baseline; overlapping bootstrap intervals mean the apparent disagreement is consistent with sampling noise rather than with the improvement working on one split and not the other"
+    "reading": "the two splits differ in baseline difficulty and each has only twenty queries, so the per-split differences are compared only with their own baseline; overlapping bootstrap intervals mean the apparent disagreement is consistent with sampling noise rather than with the improvement working on one split and not the other",
+    "gain_difference": {
+      "mean": 0.07278690394368871,
+      "lo": -0.030820904677411873,
+      "hi": 0.17683025908577768,
+      "excludes_zero": false,
+      "iterations": 20000,
+      "confidence": 0.95,
+      "seed": 1337,
+      "metric": "ndcg_at_5",
+      "difference": "final gain minus test gain"
+    }
   },
   "components_on_final_split": {
     "prompt_ensemble": {

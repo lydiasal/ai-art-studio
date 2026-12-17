@@ -63,6 +63,24 @@ def bootstrap_ci(diffs: list[float], iterations: int = 20000, seed: int = 1337,
             "iterations": iterations, "confidence": 1 - alpha}
 
 
+def bootstrap_gain_difference(test: list[float], final: list[float], iterations: int = 20000,
+                              seed: int = 1337, alpha: float = 0.05) -> dict:
+    """Unpaired percentile bootstrap of (mean gain on final) - (mean gain on test).
+
+    Overlapping per-split intervals are a weak test of whether the splits disagree, so this
+    resamples each split's per-query gains on its own and reports the difference directly.
+    """
+    a, b = np.asarray(test, dtype=float), np.asarray(final, dtype=float)
+    rng = np.random.default_rng(seed)
+    ia = rng.integers(0, a.size, size=(iterations, a.size))
+    ib = rng.integers(0, b.size, size=(iterations, b.size))
+    lo, hi = np.quantile(b[ib].mean(axis=1) - a[ia].mean(axis=1), [alpha / 2, 1 - alpha / 2])
+    return {"mean": float(b.mean() - a.mean()), "lo": float(lo), "hi": float(hi),
+            "excludes_zero": bool(lo > 0 or hi < 0), "iterations": iterations,
+            "confidence": 1 - alpha, "seed": seed, "metric": "ndcg_at_5",
+            "difference": "final gain minus test gain"}
+
+
 def main() -> None:
     data = json.loads(RESULTS.read_text())
     queries = {q["id"]: q for q in json.loads(QUERIES.read_text())["queries"]}
@@ -70,6 +88,7 @@ def main() -> None:
                json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text())}
 
     out: dict = {"splits": {}, "tag_overlap": {}, "cross_split": {}}
+    ndcg_gains: dict[str, list[float]] = {}
 
     for split, block in data.get("heldout", {}).items():
         if not isinstance(block, dict) or "per_query" not in block:
@@ -86,6 +105,7 @@ def main() -> None:
                 "bootstrap": bootstrap_ci(diffs),
             }
         out["splits"][split] = {"n_queries": len(ids), "metrics": per_metric}
+        ndcg_gains[split] = [imp[i]["ndcg_at_5"] - base[i]["ndcg_at_5"] for i in ids]
         nd = per_metric["ndcg_at_5"]["bootstrap"]
         print(f"[{split}] nDCG@5 difference {nd['mean']:+.4f} "
               f"95% CI [{nd['lo']:+.4f}, {nd['hi']:+.4f}] "
@@ -188,7 +208,10 @@ def main() -> None:
                 "working on one split and not the other"
             ),
         }
-        print(f"intervals overlap: {out['cross_split']['intervals_overlap']}")
+        out["cross_split"]["gain_difference"] = gd = bootstrap_gain_difference(
+            ndcg_gains["test"], ndcg_gains["final"])
+        print(f"intervals overlap: {out['cross_split']['intervals_overlap']}; final - test gain "
+              f"{gd['mean']:+.4f} 95% CI [{gd['lo']:+.4f}, {gd['hi']:+.4f}]")
 
     OUT.write_text(json.dumps(out, indent=2))
     print(f"wrote {OUT}")
