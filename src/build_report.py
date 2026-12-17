@@ -695,8 +695,9 @@ def part2(doc: Doc) -> None:
                         pct(max(r["top1_agreement"] for r in v["per_lambda"].values()), 0)]
                        for name, v in screenval["schemes"].items()])
             doc.add(
-                "None of the three cheap schemes picks the full run's winner reliably, so "
-                "the screening stage was removed rather than kept as a shortcut that does "
+                "None of the three cheap schemes picks the full run's winner reliably "
+                "(measured with the first objective; we did not repeat it for the final SSIM "
+                "objective), so the screening stage was removed rather than kept as a shortcut that does "
                 "not stand in for what it replaces. Every candidate is now painted at the "
                 "full settings, which costs about nine times the baseline and is reported as "
                 "such in §2.6.\n"
