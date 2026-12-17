@@ -153,10 +153,12 @@ def part1(doc: Doc) -> None:
     else:
         meta = stats["meta"]
         doc.add(f"**Source.** {meta['source']}  \n**Licence.** {meta['licence']}\n")
+        tr = stats["splits"]["train"]
         doc.add(
             "The dataset was chosen because it is fine-grained enough to leave real "
-            "room for fine-tuning — 37 visually similar cat and dog breeds with about "
-            "80 training images each — and because torchvision exposes both a breed "
+            f"room for fine-tuning — {tr['n_classes']} visually similar cat and dog breeds "
+            f"with about {tr['n_images'] / tr['n_classes']:.0f} training images each — and "
+            "because torchvision exposes both a breed "
             "label and a species label for every image, so the two levels of the "
             "hierarchy come from **one** source. That matters: if each level came from "
             "a different dataset, a classifier could score well by recognising which "
@@ -314,7 +316,8 @@ def part1(doc: Doc) -> None:
         doc.add(
             f"Because both models were evaluated on the *same* images, the right test is "
             f"McNemar's on the paired predictions, not a two-proportion test. Of the "
-            f"{mc['discordant_pairs']} images the two models disagree on, the fine-tuned "
+            f"{mc['discordant_pairs']} images where exactly one of the two models is right, "
+            f"the fine-tuned "
             f"model is right on **{mc['only_finetuned_correct']}** and the baseline on "
             f"**{mc['only_baseline_correct']}** (exact two-sided p = "
             f"{mc['p_value_exact']:.3g}).\n"

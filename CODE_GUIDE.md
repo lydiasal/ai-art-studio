@@ -203,7 +203,7 @@ Not display bugs, but worth knowing:
 
 1. **Line 85, "Nothing in `src/` is imported by the running app."** False. `engine.py` imports `src.device` at load, and later `src.enhance`, `src.models`, `src.nst`, `src.style_classifier`, `src.curator` and `src.data_pets`. Line 87's "the entire interface" is therefore false too. The diagram on line 109 even says "imports".
 2. **Line 129, `data_pets.py` and `style_classifier.py` are "Library … no side effects".** Importing them has no side effects. But running them writes the splits (`data_pets`) or retrains and overwrites `style_classifier.pt` (`style_classifier`).
-3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 139–140, 566, 687 and 759–760. Two passages also depend on folders that are not in the repo.
+3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 548, 669 and 741–742. Two passages also depend on folders that are not in the repo.
 4. **Lines 280–281, "only the classifier loads".** `model_card` reads three checkpoints on the first page load.
 5. **Lines 291–293, "The user always gets a picture."** Not if the style classifier cannot load.
 6. **Line 297, "no pytest (not in the course environment)".** pytest is in the course environment file.
@@ -634,7 +634,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
-| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: "about 80", "about 99%", and the descriptions of the 20 photos (`build_report.py` lines 140, 365, 460–470). |
+| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: "about 99%", and the descriptions of the 20 photos (`build_report.py` lines 365, 460–470). |
 | Quick reference: threshold via `threshold_at_tpr()` (line 544) | Correct for the threshold. But the *score* is chosen in `main()` at line 220, by the highest AUROC. |
 
 ### Final takeaway
