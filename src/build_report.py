@@ -6,8 +6,8 @@ Produces
                        base64), which a browser can print straight to the PDF
                        the assignment asks for.
 
-Nothing is invented here: every number comes from a file written by one of the
-experiment scripts, and a section that has no results yet says so.
+Most numbers are read from the JSON results; a few are written into the text of
+src/build_report.py.
 """
 from __future__ import annotations
 
