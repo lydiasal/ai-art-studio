@@ -210,6 +210,41 @@ def part1(doc: Doc) -> None:
         "between) is unfrozen and trained together with the head, with a lower learning "
         "rate for the backbone than for the head.\n"
     )
+    if base and fine and final:
+        # How each model was trained, read from the config saved with its result.
+        cb, cf, ch = base["config"], fine["config"], final["config"]
+        doc.add(
+            f"**How the models were trained.** All three use cross-entropy, AdamW, "
+            f"{cf['warmup_epochs']} warm-up epoch then a {cf['scheduler']} learning-rate "
+            f"schedule, and keep the epoch with the best validation accuracy (early stopping). "
+            f"The two retrained fine-tuned models ran up to {cf['epochs']} epochs with "
+            f"patience {cf['patience']}"
+            + (f", longer than the {optuna['epochs_per_trial']}-epoch search trials"
+               if optuna else "")
+            + f". The hierarchical model reuses the flat model's best settings and adds a "
+            f"species cross-entropy term with weight {ch['species_loss_weight']:g}; it was "
+            f"not tuned separately.\n"
+        )
+        stages = {0: "head only", 1: "layer4 + head", 2: "layer3–4 + head"}
+        sig = lambda x: f"{x:.3g}"  # noqa: E731
+        settings = [
+            ("trained part", lambda c: stages.get(c["unfreeze"], f"{c['unfreeze']} stages + head")
+             .replace("head", "both heads" if c["hierarchical"] else "head")),
+            ("head", lambda c: "dropout + linear" if not c["head_hidden"]
+             else f"dropout + {c['head_hidden']}-unit hidden layer + linear"),
+            ("epochs (max) / patience", lambda c: f"{c['epochs']} / {c['patience']}"),
+            ("head lr / backbone lr", lambda c: f"{sig(c['head_lr'])} / "
+             + (sig(c["backbone_lr"]) if c["unfreeze"] else "— (frozen)")),
+            ("batch size", lambda c: c["batch_size"]),
+            ("weight decay", lambda c: sig(c["weight_decay"])),
+            ("dropout", lambda c: sig(c["dropout"])),
+            ("label smoothing", lambda c: f"{c['label_smoothing']:g}"),
+            ("augmentation", lambda c: c["aug"]),
+            ("loss", lambda c: "breed CE" + (f" + {c['species_loss_weight']:g} × species CE"
+                                             if c["hierarchical"] else "")),
+        ]
+        doc.table(["setting", "frozen baseline", "fine-tuned, flat", "fine-tuned + hierarchy"],
+                  [[name] + [fn(c) for c in (cb, cf, ch)] for name, fn in settings])
     rows = []
     for label, data in (("frozen backbone (baseline)", base),
                         ("fine-tuned, flat 37-way", fine),
@@ -405,6 +440,12 @@ def part1(doc: Doc) -> None:
         "the hierarchy:\n\n"
         "> **not a pet** → **which species** → **which breed**\n"
     )
+    if final:
+        doc.add(
+            f"**How the hierarchical model is built.** It shares the backbone and adds a "
+            f"second linear head for cat/dog, trained jointly with loss = breed CE + "
+            f"{final['config']['species_loss_weight']:g} × species CE.\n"
+        )
     hier = load("part1_analysis_hierarchical.json")
     if hier:
         er = hier["error_reduction"]

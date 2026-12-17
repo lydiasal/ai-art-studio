@@ -17,3 +17,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-19 | §1.4 budget from trial states, floats to 3 significant digits; Optuna figure draws each trial once | n_completed counts pruned trials; pruned plotted twice | 30 completed → 13 completed, 17 pruned | May |
 | R-20 | §1.1 transforms: both strengths, each model's strength from config.aug, eval resize 255 px | described the baseline's augmentation for all models | 256 px → 255 px | May |
 | R-21 | per-class and confusion figures load the flat fine-tuned model's logits; constrained layout | figures showed the hierarchical model under the flat model's table | – | May |
+| R-34 | §1.2 training paragraph + settings table from each model's config; §1.5 second-head sentence | the report never said how the models were trained | – | May |
