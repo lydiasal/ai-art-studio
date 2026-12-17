@@ -284,6 +284,20 @@ def part1(doc: Doc) -> None:
             has_in = groups.get("has_imagenet_class", {})
             no_in = groups.get("no_imagenet_class", {})
             if has_in and no_in:
+                # Net extra correct test images = only-fine-tuned-right minus only-baseline-right.
+                def net(g):
+                    return g["mcnemar"]["only_finetuned_correct"] - g["mcnemar"]["only_baseline_correct"]
+                n_no, n_all = net(no_in), net(has_in) + net(no_in)
+                top5 = analysis.get("largest_gains", [])[:5]
+                top5_in = sum(1 for r in top5 if r["has_imagenet_class"])
+                # The two judgement calls in the hand-made mapping, and what moving them does.
+                mapping = overlap.get("mapping", {})
+                calls = [b for b, c in mapping.items()
+                         if c in ("American Staffordshire terrier", "Egyptian cat")]
+                n_moved = round(sum(r["delta"] * r["n"] for r in analysis["per_class"]
+                                    if r["breed"].replace(" ", "_") in calls))
+                n_no_alt = n_no + n_moved
+                calls_txt = ", ".join(f"{b.replace('_', ' ')} → '{mapping[b]}'" for b in calls)
                 doc.add(
                     f"That is the explanation. Where ImageNet-1k already has the breed as a "
                     f"class, fine-tuning changes nothing that survives a significance test "
@@ -291,11 +305,18 @@ def part1(doc: Doc) -> None:
                     f"{has_in['mcnemar']['p_value_exact']:.3g}) — the frozen features were "
                     f"already built for that job. Where it does not, fine-tuning gains "
                     f"{no_in['delta'] * 100:+.1f} pt (p = "
-                    f"{no_in['mcnemar']['p_value_exact']:.3g}). Essentially all of the "
-                    f"benefit comes from the breeds the pretrained network had never been "
-                    f"asked to separate, which is both the explanation of the modest "
-                    f"average and the reason the average is modest: two thirds of the test "
-                    f"set is made of breeds ImageNet already knows.\n"
+                    f"{no_in['mcnemar']['p_value_exact']:.3g}). Most of the benefit comes "
+                    f"from the breeds the pretrained network had never been asked to "
+                    f"separate: {n_no} of the {n_all} net extra correct test images "
+                    f"({pct(n_no / n_all, 0)}), although {top5_in} of the {len(top5)} largest "
+                    f"per-class gains are ImageNet breeds. This split rests on a hand-made "
+                    f"breed-to-class mapping with {len(calls)} judgement calls ({calls_txt}). "
+                    f"Counting those as 'no class' would put "
+                    + (f"all {n_all}" if n_no_alt == n_all else f"{n_no_alt} of the {n_all}")
+                    + f" in the no-class group. {pct(has_in['n_images'] / analysis['test_set_size'], 0)} "
+                    f"of the test set ({has_in['n_images']} of {analysis['test_set_size']} "
+                    f"images) is made of breeds ImageNet already has, which is why the "
+                    f"average gain is modest.\n"
                 )
         gains = analysis.get("largest_gains", [])[:5]
         losses = analysis.get("largest_losses", [])[:5]
