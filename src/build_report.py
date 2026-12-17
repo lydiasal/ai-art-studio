@@ -1139,9 +1139,9 @@ def part3(doc: Doc) -> None:
         "That matters for one component of the improvement and is measured in §3.5.\n"
     )
     doc.table(["split", "queries", "role"],
-              [["dev", setup["splits"]["dev"], "develop and cross-validate; every decision is made here"],
+              [["dev", setup["splits"]["dev"], "develop and select (see §3.3 for how)"],
                ["test", setup["splits"]["test"], "first held-out split (see 3.3)"],
-               ["final", setup["splits"]["final"], "clean held-out split, scored once"]])
+               ["final", setup["splits"]["final"], "main held-out split"]])
     doc.add("**Metrics.** Precision@1, Precision@5, nDCG@5, mean reciprocal rank and mean "
             "average precision, averaged over queries.\n")
 
@@ -1160,53 +1160,71 @@ def part3(doc: Doc) -> None:
         "embedding space, both fitted with a pairwise ranking loss.\n"
     )
     cv = fb["dev_cv"]
-    doc.table(["configuration", "parameters fitted", "cross-validated dev nDCG@5", "± s.d."],
-              [[k, {"baseline": "0", "prompt_ensemble": "0", "ensemble_tag_blend": "1",
+    grids = fb.get("grids", {})
+    n_tw = len(grids.get("tag_weight", {}))
+    folds = next(iter(cv.values())).get("cv_folds")
+    doc.table(["configuration", "parameters fitted",
+               f"dev nDCG@5 ({folds}-fold CV if trained, else dev mean)",
+               f"s.d. across {folds} folds"],
+              [[k, {"baseline": "0", "prompt_ensemble": "0",
+                    "ensemble_tag_blend": f"1 (picked from {n_tw} values)",
                     "fusion_ranker": "4", "diagonal_head_512": "512"}.get(k, "?"),
                 num(v["ndcg_at_5"]), num(v.get("ndcg_at_5_std"), 3)]
                for k, v in cv.items()])
 
     doc.h(3, "3.3 A protocol error, caught and corrected")
     gap = fb.get("grids", {}).get("diagonal_head_in_sample_vs_cv", {})
-    if gap:
+    fin_all = fb.get("heldout", {}).get("final_all_candidates", {})
+    if gap and fin_all:
         doc.add(
             f"The first version of this experiment selected the improvement by its score "
-            f"**on the development queries**. That picked the 512-parameter diagonal head, "
-            f"which reached nDCG@5 {num(gap['in_sample_dev_ndcg_at_5'])} on those queries. "
-            f"But those are the queries it was trained on: {gap['n_parameters']} parameters "
-            f"fitted to {gap['n_training_queries']} queries is a training score, not a "
-            f"validation score. On held-out queries that configuration scored "
-            f"**0.729 against the baseline's 0.791** — it made retrieval worse.\n\n"
+            f"**on the development queries**. That picked the {gap['n_parameters']}-parameter "
+            f"diagonal head. The first version's results were not saved. In the saved run, "
+            f"a head of the same design refitted on all "
+            f"{gap['n_training_queries']} development queries scores nDCG@5 "
+            f"{num(gap['in_sample_dev_ndcg_at_5'])} on those queries, but "
+            f"{num(gap['cross_validated_dev_ndcg_at_5'])} under {folds}-fold cross-validation. "
+            f"Under cross-validation it also scores below raw CLIP "
+            f"({num(gap['cross_validated_dev_ndcg_at_5'])} against "
+            f"{num(cv['baseline']['ndcg_at_5'])}), and on the `final` split, where it was "
+            f"scored for the ablation only, it scores "
+            f"{num(fin_all['diagonal_head_512']['ndcg_at_5'])} against "
+            f"{num(fin_all['baseline']['ndcg_at_5'])} (§3.4).\n\n"
             f"The fix was to the protocol, not to the numbers. Selection now uses **5-fold "
-            f"cross-validation inside the development split**, which scores every "
-            f"configuration only on development queries it was not fitted on. That rejects "
-            f"the same head automatically: {num(gap['in_sample_dev_ndcg_at_5'])} in-sample "
-            f"versus {num(gap['cross_validated_dev_ndcg_at_5'])} cross-validated. Because "
-            f"the first held-out split had already been used once to *detect* this problem, "
-            f"a third split of 20 freshly written queries was added to give a test set that "
-            f"had never been scored under any protocol.\n\n"
-            f"Both held-out splits are reported below. The first is a negative control — it "
-            f"is the evidence that the cross-validation fix was necessary — and the second "
-            f"is the confirmatory result. The configuration was finalised from "
-            f"cross-validation on development queries **before** either split was scored "
-            f"under it, which is what makes both numbers usable rather than a choice between "
-            f"them.\n"
+            f"cross-validation inside the development split**, which scores every *trained* "
+            f"configuration (the fusion ranker and the head) only on development queries it "
+            f"was not fitted on. Configurations with nothing to train (raw CLIP, prompt "
+            f"ensembling and each tag weight) are simply averaged over all "
+            f"{setup['splits']['dev']} development queries. Two settings were then picked as "
+            f"the best of these same scores: the tag weight (best of {n_tw}) and the fusion "
+            f"ranker's weight decay (best of {len(grids.get('fusion_weight_decay', {}))}), so "
+            f"those two scores are optimistic. A third split of {setup['splits']['final']} new "
+            f"queries was added as a further test set.\n\n"
+            f"Both held-out splits are reported below. The `test` split is reported for "
+            f"transparency; `eval/feature_b_queries.json` records that it was first scored "
+            f"under the earlier protocol, so it is not a clean estimate. The `final` split is "
+            f"the main result. In the run that produced these "
+            f"numbers, the configuration was chosen before either held-out split was scored. "
+            f"In the same run, the other {len(fin_all) - 1} candidates were also scored on "
+            f"`final`, for the "
+            f"ablation table only.\n"
         )
     doc.figure("part3_feature_b.png",
-               "Cross-validated development scores against held-out scores. The star is the "
-               "in-sample fit of the 512-parameter head — what the flawed protocol saw.")
+               f"Development scores ({folds}-fold CV if trained, else dev mean) against held-out "
+               "`final` scores. The star is the in-sample fit of the 512-parameter head in the "
+               "saved run.")
 
     doc.h(3, "3.4 Held-out results")
     chosen = fb.get("chosen", {})
     doc.add(f"**Frozen configuration:** `{chosen.get('name')}` — prompt ensembling with a "
-            f"tag blend weight of {chosen.get('tag_weight')}, selected by cross-validated "
-            f"nDCG@5 on development queries.\n")
+            f"tag blend weight of {chosen.get('tag_weight')}, selected by the highest "
+            f"development nDCG@5 (see §3.3).\n")
     for split in ("test", "final"):
         block = fb.get("heldout", {}).get(split)
         if not block:
             continue
-        role = ("negative control — already used once to detect the selection problem"
-                if split == "test" else "clean confirmatory split, scored once")
+        role = ("reported for transparency; first scored under the earlier protocol"
+                if split == "test" else "main held-out result")
         doc.add(f"\n**`{split}` split** ({role})\n")
         rows = []
         for metric in ("p_at_1", "p_at_5", "ndcg_at_5", "mrr", "ap"):
@@ -1296,6 +1314,18 @@ def part3(doc: Doc) -> None:
         "*comparison* remains internally valid even though the absolute level is not a "
         "generalisation estimate.\n"
     )
+    tw_grid = grids.get("tag_weight", {})
+    if tw_grid.get("0.00", {}).get("ndcg_at_5") == cv.get("prompt_ensemble", {}).get("ndcg_at_5"):
+        doc.add(
+            f"**How the tag weight was chosen.** The tag weight {chosen.get('tag_weight')} is the "
+            f"best of {n_tw} values on the same {setup['splits']['dev']} development queries it "
+            f"is scored on, and weight 0 is plain prompt ensembling, so the tag blend could not "
+            f"score below ensembling in this comparison. Its development advantage over "
+            f"ensembling is small ({num(cv['ensemble_tag_blend']['ndcg_at_5'])} against "
+            f"{num(cv['prompt_ensemble']['ndcg_at_5'])}) and comes from a best-of-{n_tw} pick, "
+            f"so it is not evidence that the tag blend helps. The configuration stays frozen; "
+            f"this is a limitation of the selection, not a result.\n"
+        )
 
 
 def part4(doc: Doc) -> None:
