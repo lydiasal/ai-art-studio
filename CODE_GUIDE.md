@@ -767,7 +767,7 @@ $$
 
 #### Likely defense questions
 
-1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`).
+1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`). The test `backbone_is_frozen_but_pixels_receive_gradient` (`tests/run_tests.py:316–327`) checks all three: frozen weights, eval mode, and a gradient on the pixels.
 2. *"What is a forward hook and why use it?"* → nst.py:110–121 and 123–130. Hooks copy each layer's output in one pass; the assignment requires them.
 3. *"Why does a Gram matrix capture style but not layout, and why divide by C·H·W?"* → nst.py:73–81; lecture Ch5 §9 shuffle example. Also know the extra division by C² at line 249.
 

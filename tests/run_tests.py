@@ -329,6 +329,7 @@ def backbone_is_frozen_but_pixels_receive_gradient():
     vgg = VGGFeatures(["conv2_1"], device=torch.device("cpu"))
     assert all(not p.requires_grad for p in vgg.features.parameters()), \
         "VGG weights must stay frozen"
+    assert not vgg.features.training, "VGG must be in eval mode"
     img = torch.rand(1, 3, 64, 64, requires_grad=True)
     vgg(img)["conv2_1"].pow(2).mean().backward()
     assert img.grad is not None and float(img.grad.abs().sum()) > 0
