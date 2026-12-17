@@ -121,7 +121,7 @@ s < 2.982 \;\Rightarrow\; \text{"not a cat or dog"}
 $$
 
   The threshold was picked on validation photos so that about 95% of real pets pass (`ood.json` key `target_tpr`). **TPR** (true-positive rate) is the share of real pets accepted. **FPR** (false-positive rate) is the share of non-pets wrongly accepted.
-- `_ood_score` (338–359) can compute five scores. It must match `src/calibrate_ood.py` exactly, or the threshold would mean nothing, and a test checks this (`run_tests.py` line 260).
+- `_ood_score` (338–359) can compute five scores. It must match `src/calibrate_ood.py` exactly, or the threshold would mean nothing, and a test checks this (`run_tests.py` line 270).
 - Lines 326–336 return the label, the confidence, a two-level `hierarchy` (species, then breed) and the top-5 breeds.
 - **Why:** an app that accepts any upload should not call a waterfall a Sphynx cat. This is the Part 1 extension, as the user sees it.
 
@@ -137,23 +137,23 @@ $$
   The first weight is the content weight and the second is the style weight, both from the sidebar.
 - **Why:** the assignment requires a manual mode for tuning by eye, with no search. That is how the baseline was chosen.
 
-**5. `generate`, `_style_file_for` and `_baseline`, lines 388–459: the Generate button.**
+**5. `generate`, `_style_file_for` and `_baseline`, lines 394–466: the Generate button.**
 
-- Lines 400–404 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
-- Line 405 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (444–451) maps the title back.
-- `mode="baseline"` (427–429) paints once with the frozen settings, through `_baseline` (453–459). `_baseline` calls `self.transfer.paint` directly: the same image as `Enhancer.baseline_paint`, but it does not build the enhancer, so it needs no style classifier.
-- `mode="enhanced"` (431–439) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
+- Lines 406–410 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
+- Line 411 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (451–458) maps the title back.
+- `mode="baseline"` (434–436) paints once with the frozen settings, through `_baseline` (460–466). `_baseline` calls `self.transfer.paint` directly: the same image as `Enhancer.baseline_paint`, but it does not build the enhancer, so it needs no style classifier.
+- `mode="enhanced"` (438–446) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
 
 $$
 J = \log p(\text{target painting} \mid \text{output}) + 16 \cdot \text{SSIM}(\text{output}, \text{photo})
 $$
 
   The first term is the style classifier's probability that the output comes from the chosen painting. **SSIM** (structural similarity) measures how much of the photo's structure survives, from 0 to 1. The number 16 is `mu_ssim` in `style_policy.json`.
-- Lines 447–450 are the **fallback**: if the search raises any error (including a style classifier that is missing or an LFS pointer), the engine paints the plain baseline through `_baseline` and sets `mode="baseline_fallback"` and `fallback_reason`. Only if that paint also fails does the app show the error.
+- Lines 447–449 are the **fallback**: if the search raises any error (including a style classifier that is missing or an LFS pointer), the engine paints the plain baseline through `_baseline` and sets `mode="baseline_fallback"` and `fallback_reason`. Only if that paint also fails does the app show the error.
 - `packed` (413–432) gives both modes the same dictionary shape, which is the shape the app expects. Its `seconds` is the whole time the user waited: for enhanced mode the whole 9-paint search (`search_seconds`), not the winning candidate's single paint; `paint_seconds` keeps the single paint.
 - **Why:** the assignment says that only automatic, pre-fixed choices may vary per image. The candidate set, the 16 and the tie-break are all fixed in `style_policy.json`.
 
-**6. `model_card`, lines 209–265, and `match_style`, lines 465–485: what the app says is running, and Part 3.**
+**6. `model_card`, lines 209–265, and `match_style`, lines 472–492: what the app says is running, and Part 3.**
 
 - `model_card` builds three sentences (subject, style, features) from what is saved *inside* the checkpoints and `ood.json`: test top-1 and macro-F1, the open-set rule (the max breed logit and its threshold), the classifier's validation accuracy, the frozen procedure (steps, size, trials; other sidebar values run a variant we did not evaluate), and **nDCG@5** on the held-out `final` split (`curator.pt` stores it under `test_metrics`). nDCG@5 is a ranking score from 0 to 1 that rewards putting the relevant paintings in the top 5. It is cached (`self._card`), because Streamlit reruns the whole page after every click.
 - `match_style` gives the curator the user's text and returns the top 5 paintings with their scores. The app then lets the user pick one and paint it through the normal Generate path.
@@ -173,7 +173,7 @@ Not display bugs, but worth knowing:
 
 #### Likely defense questions
 
-1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 394–466 and `src/enhance.py` lines 202–294. Know the 9 candidates, the score, and that the fallback needs no style classifier.
+1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 394–466 and `src/enhance.py` lines 202–288. Know the 9 candidates, the score, and that the fallback needs no style classifier.
 2. *"How does the app decide a photo is not a pet, and why is the threshold 2.98 and not a probability?"* See `engine.py` lines 301–359, `student/checkpoints/ood.json` and `src/calibrate_ood.py` line 268. The score is the max logit, not a probability.
 3. *"Which files does the app need, and how do you know they are the frozen ones?"* See `engine.py` lines 56, 93, 140, 157, 176, 192 and `reports/FREEZE_after_review_fixes.json`. `python -m src.freeze_evidence --verify` compares the files with `FREEZE.json`, and three files differ from it today.
 
@@ -183,13 +183,13 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 567, 688, 760–761). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 936 and 1010–1011). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
 **`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays. The per-class and confusion figures (`per_class_delta`) compare the frozen baseline with the flat fine-tuned model (`analyzer_finetune_test_logits.pt`), the model in the §1.3 table; before R-21 they read the hierarchical model's logits, and the PNGs in the repo still show that until the rebuild.
 
 **`src/split_sheet.py`.** It reads one wide candidate-sheet JPEG and cuts it into overlapping pieces, so you can judge brushwork at full size. It writes only to `/tmp/sheet_pieces`. Safe.
 
-**`tests/run_tests.py`.** It holds 49 tests in six groups (math, nst, data, model, engine, app) and needs no pytest. It reads the code, the checkpoints, `data/` and `eval/content20/`, skips tests whose files are missing (`_have`, lines 47–53, also treats a Git LFS pointer as missing), and writes nothing to the repo. Without `data/pets_splits.json`, `recorded_stats_match_the_actual_splits` now skips instead of recomputing the split and writing a new split file. Safe, but without the real weights and data most tests SKIP. The "evaluation photos are never training data" test checks a different 40-photo sample, not the real training negatives.
+**`tests/run_tests.py`.** It holds 49 tests in six groups (math, nst, data, model, engine, app) and needs no pytest. It reads the code, the checkpoints, `data/` and `eval/content20/`, skips tests whose files are missing (`_have`, lines 48–54, also treats a Git LFS pointer as missing), and writes nothing to the repo. Without `data/pets_splits.json`, `recorded_stats_match_the_actual_splits` now skips instead of recomputing the split and writing a new split file. Safe, but without the real weights and data most tests SKIP. The "evaluation photos are never training data" test checks a different 40-photo sample, not the real training negatives.
 
 **`tests/smoke_mps.py`.** It runs 9 quick checks that the Apple GPU (MPS) can do what the project needs: ResNet and VGG-19 forward and backward, hooks, the Gram gradient reaching the pixels, L-BFGS and Adam on pixels, float64 behaviour, CLIP, and one timing. It writes nothing to the repo, but it may download pretrained weights. Safe.
 
@@ -203,7 +203,7 @@ Not display bugs, but worth knowing:
 
 1. **Line 85, "Nothing in `src/` is imported by the running app."** False. `engine.py` imports `src.device` at load, and later `src.enhance`, `src.models`, `src.nst`, `src.style_classifier`, `src.curator` and `src.data_pets`. Line 87's "the entire interface" is therefore false too. The diagram on line 109 even says "imports".
 2. **Line 129, `data_pets.py` and `style_classifier.py` are "Library … no side effects".** Importing them has no side effects. But running them writes the splits (`data_pets`) or retrains and overwrites `style_classifier.pt` (`style_classifier`).
-3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 548, 669 and 741–742. Two passages also depend on folders that are not in the repo.
+3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 936 and 1010–1011. Two passages also depend on folders that are not in the repo.
 4. **Lines 280–281, "only the classifier loads".** `model_card` reads three checkpoints on the first page load.
 5. **Lines 291–293, "The user always gets a picture."** Not if the style classifier cannot load.
 6. **Line 297, "no pytest (not in the course environment)".** pytest is in the course environment file.
@@ -303,7 +303,7 @@ That is 512 weights for each of the 37 breeds, plus one bias per breed.
 
 Calling `model.train()` normally switches *every* layer to training mode. So a "frozen" backbone would still change its BatchNorm statistics to fit the pet photos. This override puts the BatchNorm layers of all frozen stages (plus the stem, `conv1`/`bn1`) back into eval mode. For the baseline (`unfreeze == 0`), it puts the whole backbone in eval mode (line 94).
 
-*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:613-619` checks it.
+*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:613-620` checks it.
 
 *Course:* Lecture 4 (CNNs) §6 "Normalization layers" (running averages at test time), and the Tutorial 6 practical rule "Frozen backbone ⇒ `eval()` mode", in the notes at ch05 §8b.
 
@@ -321,7 +321,7 @@ This makes two groups for the optimiser: the heads with `head_lr`, and the unfro
 
 #### Likely defense questions
 
-1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:613-619`.
+1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:613-620`.
 2. *"How many parameters does each model train?"* → The head is 18,981; `layer4` adds about 8.4 million. `n_trainable()` (line 122) computes it, and W&B logs it as `n_trainable_params` (`train_analyzer.py:179`).
 3. *"Why does the backbone get a smaller learning rate?"* → `param_groups` (lines 110–120); Tutorial 6.
 
@@ -417,7 +417,7 @@ The raw test logits are saved too, so `analysis_part1.py` can run statistics lat
 
 #### Likely defense questions
 
-1. *"How did you make sure the test set did not influence training?"* → The test is scored only at line 250 (`if save_as`), and Optuna calls with `save_as=None` (`tune_analyzer.py:73`).
+1. *"How did you make sure the test set did not influence training?"* → The test is scored only at line 250 (`if save_as`), and Optuna calls with `save_as=None` (`tune_analyzer.py:72`).
 2. *"Which epoch's weights did you keep, and why?"* → The best validation epoch, lines 225–228 and 245. For example, the baseline's best was epoch 13 (`analyzer_baseline_result.json` best.epoch).
 3. *"Why is the learning rate not constant?"* → `_make_scheduler`, lines 135–147: warm-up, then cosine.
 
@@ -431,7 +431,7 @@ It runs the Optuna search over the fine-tuning settings that the assignment asks
 
 #### Where it sits in the process
 
-- **Reads:** the Optuna study database `data/optuna_analyzer.db` (study name `part1-finetune`, line 26). It is not in the repo.
+- **Reads:** the Optuna study database `data/optuna_analyzer.db` (study name `part1-finetune`, lines 26–27). It is not in the repo.
 - **Writes:**
   - the search mode writes `reports/optuna_analyzer.json` (lines 119–138) and adds its trials to the database;
   - `--retrain-best` writes everything `train()` writes. That is `student/checkpoints/analyzer_finetune.pt` (flat), or with `--hierarchical` `student/checkpoints/analyzer_final.pt`, the app's model. The `_test_logits.pt` and `reports/*_result.json` files come with them.
@@ -546,7 +546,7 @@ $$
 
 **Not from the course.** The course covers softmax (Lecture 1 §3) but not OOD detection. OOD detection asks whether an input looks like the training data at all. These scores answer it using only the trained classifier's outputs, with no extra training.
 
-Small note: the docstring at line 15 says "-logsumexp", but the code at line 79 computes +logsumexp. The comment at lines 77–78 explains the code is right.
+Small note: the docstring at line 15 used to say "-logsumexp"; R-48 corrected it to match the code at line 79, which computes +logsumexp. The comment at lines 77–78 explains the code is right.
 
 **2. Measuring a score: `auroc`, lines 88–101.**
 
@@ -630,7 +630,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 
 These are open problems from the review (`review/problems/RANKED.md`). Delete a line once its fix is merged.
 
-- **R-21, per-class and confusion figures.** `build_figures.py:130` plots `analyzer_final_test_logits.pt`, the hierarchical model, while the table next to them is about the flat fine-tuned model (`analyzer_finetune`).
+- **R-21, per-class and confusion figures.** Fixed in the code: `build_figures.py:136` now plots `analyzer_finetune_test_logits.pt`, the flat fine-tuned model the table next to them is about. The PNGs in the repo still show the hierarchical model until the rebuild.
 - **R-31, the open-set threshold.** It keeps 92.4% of the test pets, not the 95% it was set for on validation (`reports/ood_calibration.json`). `ood.json` was regenerated after the Part 2 evaluation, and no animal non-pets were tested.
 - **R-44, run order.** README, `run_all.sh` and `notebooks/README.md` give different run orders. The README has no command for `part1_analysis_hierarchical.json`, `calibrate_ood` draws different Places365 subsets if `data/dev_content_reserved.json` is missing, and `tune_enhance render` crashes.
 
@@ -648,7 +648,7 @@ These are open problems from the review (`review/problems/RANKED.md`). Delete a 
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
-| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: the descriptions of the 20 photos (`build_report.py` lines 460–470). |
+| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: the descriptions of the 20 photos (`build_report.py` lines 669–680). |
 | Quick reference: threshold via `threshold_at_tpr()` (line 544) | Correct for the threshold. But the *score* is chosen in `main()` at line 220, by the highest AUROC. |
 
 ### Final takeaway
@@ -781,7 +781,7 @@ $$
 
 #### Likely defense questions
 
-1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`). The test `backbone_is_frozen_but_pixels_receive_gradient` (`tests/run_tests.py:316–327`) checks all three: frozen weights, eval mode, and a gradient on the pixels.
+1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`). The test `backbone_is_frozen_but_pixels_receive_gradient` (`tests/run_tests.py:325–336`) checks all three: frozen weights, eval mode, and a gradient on the pixels.
 2. *"What is a forward hook and why use it?"* → nst.py:110–121 and 123–130. Hooks copy each layer's output in one pass; the assignment requires them.
 3. *"Why does a Gram matrix capture style but not layout, and why divide by C·H·W?"* → nst.py:73–81; lecture Ch5 §9 shuffle example. Also know the extra division by C² at line 249.
 
@@ -795,7 +795,7 @@ $$
 
 - **Reads:** `student/checkpoints/style_policy.json` (`StylePolicy.load`, lines 144–157). It uses `StyleTransfer` from `nst.py`, `StyleScorer` from `style_classifier.py` and the `ssim` function from `metrics_style.py`.
 - **Writes:** `style_policy.json`, but only when `StylePolicy.save` is called (lines 135–142). That happens in `tune_style freeze`, which a person runs by hand (the note at `run_all.sh` lines 77–88).
-- **Who runs it:** `run_eval20.py` (the "final evaluation" step), `tune_enhance.py`, `validate_screening.py`, and the app's Generate button (`student/engine.py:437`).
+- **Who runs it:** `run_eval20.py` (the "final evaluation" step), `tune_enhance.py`, `validate_screening.py`, and the app's Generate button (`student/engine.py:444`).
 
 **Safe to rerun?** **Yes** for importing it and calling `Enhancer.enhance()`, which only paints and returns. **No** for anything that calls `StylePolicy.save()`, because that overwrites the frozen `style_policy.json`. Note also that `enhance()` gets its SSIM from `metrics_style.py`, which was edited after the freeze. A rerun today is therefore not byte-for-byte the frozen procedure (see `review/claims/part2.md`, E28).
 
@@ -807,7 +807,7 @@ $$
 
 - `STYLE_WEIGHT_MULTIPLIERS = (0.25, 1.0, 4.0)` scale the baseline style weight (1e6).
 - `LAYER_PROFILES` re-weight the five style layers. `fine` gives more weight to conv1_1 and conv2_1 (small strokes). `coarse` gives more weight to conv4_1 and conv5_1 (bigger shapes). `uniform` is the baseline.
-- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:648–656).
+- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:649–657).
 - **Course:** Ch5 §9. The per-layer weights are the lecture's w_l, and "matching higher layers reproduces larger structures" is the reason the profiles exist.
 
 **3. `EnhancementPolicy.candidates` (lines 91–117): the 9 settings, in a fixed order.** It builds every (profile, multiplier) pair by copying the baseline config with a new style weight and new layer weights. Then it orders them round-robin: all ×1 first (so the baseline `uniformx1` is first), then ×0.25, then ×4. That way, if the app's slider asks for fewer trials, any prefix still covers all three profiles.
@@ -984,13 +984,13 @@ These files are in the FREEZE records (or are frozen data), so even a comment ed
 | Lines 371–372: after the review "every artefact Part 2 depends on is byte-identical" | `metrics_style.py` changed, and its `ssim()` is inside the enhancement objective (enhance.py:218, 245–247). `FREEZE_after_analysis.json` holds yet another `metrics_style.py` version. |
 | Line 355: `style_classifier.json` holds "training data, splits" | It has no split information, and its `negatives` text is wrong (it says development photos). |
 | Lines 383–385: all figures come from `build_figures.py` | `style_grid/`, `candidate_sheets/`, `eval20/` and `optimizer_comparison.jpg` are written by `tune_style.py`, `tune_enhance.py`, `run_eval20.py` and `compare_optimizers.py`. |
-| Line 391 (and README 133): the 20 photos are "read by exactly one script" | `preference_study.py:76–78` and `calibrate_ood.py:47` read them too. |
+| Line 391 (and, before R-16, README line 111): the 20 photos are "read by exactly one script" | `preference_study.py:80–82` and `calibrate_ood.py:47` read them too. |
 
 Three code comments are also wrong in the same way:
 
 - `enhance.py:1–24` describes the old design.
 - `nst.py:154–156` says L-BFGS "stalls" at large weights. The saved losses show it moved far from the starting photo (`optimizer_comparison.json` → `runs`).
-- `compare_optimizers.py:7–10` (docstring) gives the same "stalls" explanation. Its `conclusion` string (134–138), saved into `optimizer_comparison.json`, is typed text written whatever the data; the report no longer prints it, and builds its §2.2 conclusion from `verdict` instead.
+- `compare_optimizers.py:7–10` (docstring) used to give the same "stalls" explanation; R-48 rewrote it. Its `conclusion` string (134–138), saved into `optimizer_comparison.json`, is typed text written whatever the data; the report no longer prints it, and builds its §2.2 conclusion from `verdict` instead.
 
 ---
 
@@ -1116,7 +1116,7 @@ $$
 
 In words: 1 if the first result is relevant, 0.5 if the first relevant one is second, and so on.
 
-Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:465`). `tests/run_tests.py` lines 120–146 check these formulas against values worked out by hand.
+Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:472`). `tests/run_tests.py` lines 129–154 check these formulas against values worked out by hand.
 
 Course link: **not from the course**. nDCG, MRR and AP are standard ways to score a ranked list, used in search engines. They reward putting the right items near the top, which plain accuracy cannot measure.
 
@@ -1184,7 +1184,7 @@ Course link:
 #### Likely defense questions (`curator.py`)
 
 1. *Why do you normalise the embeddings, and what does `a @ b.t()` then compute?* → lines 76, 82, 87 and 197: unit vectors, so the dot product is the cosine similarity.
-2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the hand-worked test in `tests/run_tests.py:129-144`.
+2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the hand-worked test in `tests/run_tests.py:129-143`.
 3. *How is your ranking loss related to what we learned in class, and why a pairwise loss?* → line 298 / line 390; ch01 §3 hinge and triplet loss; only the order matters.
 
 ---
@@ -1197,7 +1197,7 @@ Course link:
 - Reads: the gallery and the 60 queries (through `curator.py`). It also needs the CLIP weights, which `open_clip` fetches the first time.
 - Writes: `reports/feature_b_results.json` (line 219) and `student/checkpoints/curator.pt` (lines 203–217).
 - Run by: `run_all.sh part3`, line 124 (`python -m src.run_feature_b`, marked "never rerun" there). After it, line 127 runs `src.analysis_part3`.
-- `curator.pt` is read by `student/engine.py:192` (the app's `match_style`) and by `ArtEngine`'s model card (`engine.py:250-259`).
+- `curator.pt` is read by `student/engine.py:192` (the app's `match_style`) and by `ArtEngine`'s model card (`engine.py:253-264`).
 
 **Safe to rerun? No.**
 - It refits the fusion weights and the head.
@@ -1260,7 +1260,7 @@ Fixed latent bug (R-58): `student/engine.py:195-196` used to pass `head` to `Cur
 
 ### Other file
 
-**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 94–120), scores each candidate against the baseline on `final` (122–140), splits the tag-word groups and a raw-CLIP median split into the ensembling step and the tag blend's own step (`components_by_query_group_on_final`, 142–167; report §3.5), and checks whether the two splits' intervals overlap (169–191). It also bootstraps the difference between the two splits' gains directly (`bootstrap_gain_difference`, lines 66–81; unpaired, seed 1337), saved as `cross_split.gain_difference`, because overlapping intervals are a weak test.
+**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 114–140), scores each candidate against the baseline on `final` (142–160), splits the tag-word groups and a raw-CLIP median split into the ensembling step and the tag blend's own step (`components_by_query_group_on_final`, 162–187; report §3.5), and checks whether the two splits' intervals overlap (189–210). It also bootstraps the difference between the two splits' gains directly (`bootstrap_gain_difference`, lines 66–81; unpaired, seed 1337), saved as `cross_split.gain_difference`, because overlapping intervals are a weak test.
 
 A bootstrap resamples the 20 queries with replacement 20,000 times, and the spread of the resampled means gives the interval. This is not from the course; the nearest course idea is the "±0.011 uncertainty with 1,000 validation points" remark in ch03 §5b.
 
