@@ -191,9 +191,9 @@ class ArtEngine:
 
             blob = torch.load(self._ckpt("curator.pt"), map_location="cpu", weights_only=False)
             clip = Clip(self.device)
-            head = blob.get("head")
-            cfg = blob["config"]
-            curator = Curator(clip, self.styles, head=head.to(self.device) if head is not None else None)
+            head, fusion, cfg = blob.get("head"), blob.get("fusion"), blob["config"]
+            curator = Curator(clip, self.styles, head=head.to(self.device) if head is not None else None,
+                              fusion=fusion.to(self.device) if fusion is not None else None)
             self._curator = (curator, CuratorConfig(**{k: v for k, v in cfg.items()
                                                        if k in CuratorConfig.__dataclass_fields__}))
             self._curator_blob = blob
