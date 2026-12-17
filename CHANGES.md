@@ -24,3 +24,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-55 | §2.5: '(measured with the first objective; we did not repeat it for the final SSIM objective)' | the screening tests never used the final objective | – | May |
 | R-54 | five §2.1–2.5 sentences reworded (pooling, confound, convergence, pixel-steps, SSIM) | stated as facts with no saved evidence | – | May |
 | R-41 | §2.6 protocol text: six significance tests; last-four-rows wording; SSIM win-count note; 'nominated in advance' dropped | the description did not match the results file | seven → six significance tests | May |
+| R-50 | build_report.py docstring and notebooks/README.md: "every number comes from a file" → "most numbers are read from the JSON results; a few are written into build_report.py" | the claim was false | – | May |
