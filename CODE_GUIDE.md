@@ -587,7 +587,7 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 
 1. *"Why max-logit and not softmax probability?"* → It has the highest AUROC on the selection data (`ood_calibration.json` selection; line 220), and the "size of the evidence" argument above.
 2. *"How did you avoid tuning the threshold on the data you report?"* → Choosing uses validation + Places A (lines 205–223). Reporting uses test + Places B + Flowers102 (lines 225–248). The held-out row `baseline_msp_breed_places_subset_b` is the softmax score of the same model, not the frozen baseline; the report and the figure show it as "MSP, same model (Places B)".
-3. *"Does the species head help rejection?"* → **Honest answer: not in the shipped rule.** `maxlogit_breed` uses only the breed head, and the two species-based scores had lower AUROC (0.9845 and 0.9885 against 0.9901). The report says otherwise; see the claims file, #33 and #58.
+3. *"Does the species head help rejection?"* → **Honest answer: not in the shipped rule.** `maxlogit_breed` uses only the breed head, and the two species-based scores had lower AUROC (0.9845 and 0.9885 against 0.9901). Since R-11 the report says so too (the two species-based scores beat softmax but not max-logit); see the claims file, #33 and #58.
 
 ---
 
@@ -634,7 +634,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
-| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: "about 99%", and the descriptions of the 20 photos (`build_report.py` lines 365, 460–470). |
+| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: the descriptions of the 20 photos (`build_report.py` lines 460–470). |
 | Quick reference: threshold via `threshold_at_tpr()` (line 544) | Correct for the threshold. But the *score* is chosen in `main()` at line 220, by the highest AUROC. |
 
 ### Final takeaway

@@ -137,6 +137,17 @@ def part0(doc: Doc) -> None:
     )
 
 
+def species_scores_between(ood: dict) -> bool:
+    """True if both species-based rejection scores beat softmax (msp_breed) on the selection
+    AUROC but lose to max-logit, and the shipped score uses the breed head only."""
+    sel = ood.get("selection", {})
+    sp = [sel[k]["auroc_val_vs_calib"] for k in ("msp_species", "hierarchy_prod") if k in sel]
+    return (len(sp) == 2 and "msp_breed" in sel and "maxlogit_breed" in sel
+            and all(sel["msp_breed"]["auroc_val_vs_calib"] < a
+                    < sel["maxlogit_breed"]["auroc_val_vs_calib"] for a in sp)
+            and ood.get("selected", {}).get("score", "").endswith("_breed"))
+
+
 def part1(doc: Doc) -> None:
     doc.h(2, "Part 1 — Smart Subject Analyzer")
     stats = load("pets_dataset_stats.json")
@@ -288,17 +299,19 @@ def part1(doc: Doc) -> None:
                "The graded comparison: all models on the same held-out test set of 3669 images.")
 
     if base and fine and final:
+        n_val = ((stats or {}).get("splits", {}).get("val") or {}).get("n_images")
+        gap_val = fine["best"]["val_breed_acc"] - final["best"]["val_breed_acc"]
         doc.add(
             f"**Which model is \"the\" fine-tuned model.** The assignment says to select the "
             f"final configuration on validation and then compare it with the baseline on the "
             f"test set. Validation prefers the flat 37-way fine-tuned model "
-            f"({pct(fine['best']['val_breed_acc'])}) over the hierarchical one "
-            f"({pct(final['best']['val_breed_acc'])}), so the flat model is the one in the "
-            f"graded comparison. The hierarchical model is the extension and is reported in "
-            f"§1.5; the app loads it, because the species level and the second rejection "
-            f"signal are worth the "
-            f"{(fine['test']['breed_acc'] - final['test']['breed_acc']) * 100:.2f} point of "
-            f"breed accuracy they cost.\n"
+            + (f"by {round(gap_val * n_val)} of {n_val} images " if n_val else "")
+            + f"({pct(fine['best']['val_breed_acc'])} vs {pct(final['best']['val_breed_acc'])}); "
+            f"we followed the rule and use the flat model in the graded comparison. The "
+            f"hierarchical model is the extension and is reported in §1.5. The app loads it; "
+            f"it adds the species level to the app's answer. It costs "
+            f"{(fine['test']['breed_acc'] - final['test']['breed_acc']) * 100:.2f} points of "
+            f"test breed accuracy against the flat model.\n"
         )
 
     if analysis:
@@ -439,7 +452,8 @@ def part1(doc: Doc) -> None:
         "The menu offers hierarchical classification, and the dataset supplies the "
         "hierarchy for free, but measuring it alone would have been uninformative: the "
         "species level is already solved. The species implied by the predicted breed is "
-        "correct on about 99% of test images, so a species head has almost nothing left "
+        f"already correct on {pct((fine or {}).get('best', {}).get('val_species_acc_from_breed'))} "
+        "of validation images, so a species head has almost nothing left "
         "to win. Rather than present a table of non-results, the extension was combined "
         "with the problem the app actually has.\n\n"
         "The app accepts any photograph. A closed-set classifier must answer "
@@ -458,14 +472,18 @@ def part1(doc: Doc) -> None:
     if hier:
         er = hier["error_reduction"]
         mc = hier["mcnemar"]
+        gap_test = fine["test"]["breed_acc"] - final["test"]["breed_acc"] if fine and final else None
         doc.add(
             f"**The hierarchical model itself.** On the same test set it reaches "
             f"{pct(hier['accuracy'].get('analyzer_final'))} breed top-1 against the "
             f"baseline's {pct(hier['accuracy'].get('analyzer_baseline'))} "
             f"({er['relative_error_reduction'] * 100:.0f}% of the errors removed, McNemar "
-            f"p = {mc['p_value_exact']:.3g}), a little below the flat fine-tuned model. "
-            f"The auxiliary species loss costs some breed accuracy; what it buys is the "
-            f"species level in the UI and a second confidence signal for rejection.\n"
+            f"p = {mc['p_value_exact']:.3g}), a little below the flat fine-tuned model"
+            + (f" ({gap_test * 100:.2f} points, about {round(gap_test * hier['test_set_size'])} "
+               f"test images; one run of each, so we cannot say whether the species loss "
+               f"causes the gap)" if gap_test is not None else "")
+            + ". What it adds is the species level in the app's answer. The rejection rule "
+            "does not use it (see below).\n"
         )
     if hier and "hierarchy" in hier:
         h = hier["hierarchy"]
@@ -476,13 +494,16 @@ def part1(doc: Doc) -> None:
                    ["agreement between the two", pct(h["consistency_head_vs_breed"])],
                    ["breed accuracy when the species head is right",
                     pct(h["breed_acc_when_species_head_correct"])],
-                   ["breed accuracy when the species head is wrong",
+                   ["breed accuracy when the species head is wrong ("
+                    f"{round((1 - h['species_acc_explicit_head']) * hier['test_set_size'])} images)",
                     pct(h["breed_acc_when_species_head_wrong"])]])
         doc.add(
             "The explicit species head barely differs from simply mapping the predicted "
             "breed to its parent, which is the finding: on this dataset the second "
-            "head does not earn its place as a *classifier*. It earns it as a second "
-            "opinion for rejection, which is what the table below shows.\n"
+            "head does not earn its place as a *classifier*."
+            + (" We also tested it as a second opinion for rejection. The two scores that use "
+               "it beat the softmax score but not max-logit, so the shipped rule uses the breed "
+               "head only.\n" if ood and species_scores_between(ood) else "\n")
         )
     if not ood:
         doc.missing("the open-set calibration", "python -m src.calibrate_ood")
