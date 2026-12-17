@@ -807,17 +807,22 @@ def part2(doc: Doc) -> None:
         f"({ev['pairs'][0]['size']} px) and the same final step count "
         f"({ev['pairs'][0]['steps']}).\n"
     )
+    not_metrics = {"seconds", "content_loss", "style_loss", "search_objective_target_prob"}
+    n_metrics = sum(k not in not_metrics for k in ev["summary"])
+    n_tests = sum(bool(v.get("sign_test")) for v in ev["summary"].values())
+    words = "zero one two three four five six seven eight nine ten eleven twelve".split()
     doc.add(
         "**Metrics.** The two quantities the search optimises — the classifier probability "
         "and SSIM — are **not** used as evidence of quality. They are reported once, "
         "labelled as the objective. Quality is measured with quantities the search never "
-        "sees. Two were nominated in advance as primary:\n\n"
+        "sees. Two are treated as primary:\n\n"
         "* **content preservation — CLIP image-to-image similarity** to the content "
         "photograph, computed with a network unrelated to both VGG-19 and the style "
         "classifier;\n"
         "* **style match — colour earth-mover distance** to the painting.\n\n"
-        "The rest are secondary, and are reported with that status because seven metrics "
-        "and seven significance tests on twenty images would otherwise invite a "
+        f"The rest are secondary, and are reported with that status because "
+        f"{words[n_metrics]} metrics and {words[n_tests]} significance tests on twenty "
+        "images would otherwise invite a "
         "multiple-comparisons objection. One caveat stated plainly: the Gram distance is "
         "computed at VGG layers the objective never uses, which makes it *held-out layers*, "
         "not an independent network.\n"
@@ -851,8 +856,11 @@ def part2(doc: Doc) -> None:
     doc.add(
         "\"Better on\" counts the photographs where the enhancement moved the metric in "
         "the direction that metric calls better, so a lower-is-better metric cannot be "
-        "scored backwards. The last four rows are the search's own objective terms and the "
-        "cost, which are not quality measures and are shown without a win count.\n"
+        "scored backwards. The last four rows are the artefact ratio, the style-transfer "
+        "loop's own two losses, and the classifier probability the search maximises. None "
+        "is a quality measure, so they are shown without a win count. SSIM, the search's "
+        "other term, has a sign test like the quality metrics and so gets a win count, but "
+        "it is labelled as the objective and is not used as evidence.\n"
     )
     doc.figure("part2_eval20_metrics.png",
                "Paired comparison on all 20 photographs. Each grey line is one photograph.")
