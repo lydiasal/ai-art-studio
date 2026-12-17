@@ -213,7 +213,7 @@ Not display bugs, but worth knowing:
 7. **Line 326, `curator.pt` holds "CLIP gallery embeddings".** It does not. They are recomputed from the images every time the curator loads.
 8. **Line 372, after the review fixes "every artefact Part 2 depends on is byte-identical".** `src/metrics_style.py` changed, and it contains the SSIM used inside the enhancement score.
 9. **Line 385, all figures come from `build_figures.py`.** Four groups of figures come from experiment scripts.
-10. **Lines 391 and 543.** The 20 photos are read by more than `run_eval20.py`: `calibrate_ood.py` scores them. They are not "git-ignored", only uncommitted. And `METRIC_BETTER` is not a list of metrics "outside the objective", because SSIM is in both.
+10. **Lines 391 and 543.** The 20 photos are read by more than `run_eval20.py`: `calibrate_ood.py` scores them. They were not "git-ignored" in the draft, only uncommitted; R-26 added `eval/content20/` to `.gitignore`. And `METRIC_BETTER` is not a list of metrics "outside the objective", because SSIM is in both.
 
 ---
 

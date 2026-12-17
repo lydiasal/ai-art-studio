@@ -5,3 +5,27 @@ __pycache__/
 .env
 wandb/
 *.zip
+
+# Datasets and the 20 personal photos never go in git (R-26)
+data/
+eval/content20/
+
+# Sample photos: only the three committed development photos and the README
+materials/content/*
+!materials/content/README.md
+!materials/content/dev_*.jpg
+
+# App outputs and the rendered report (the report is rebuilt, never committed by a fix)
+outputs/
+student/outputs/
+reports/REPORT.html
+
+# The preference study: the key stays unopened and off git; the sheets show the
+# personal photos. The ballots are committed after the rating.
+reports/preference_study/_key_do_not_open_before_rating.json
+reports/preference_study/sheets/
+reports/preference_study_attempt1/
+
+# Raw weights from other tools
+*.pth
+*.ckpt
