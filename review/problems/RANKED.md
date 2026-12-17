@@ -53,8 +53,8 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Area:** `review/blind-rating.md`, the Stage 3 schedule
 - **The fix:**
   1. `review/blind-rating.md` already lists `style_grid/`, `candidate_sheets/` and the §2.3–2.5 figures. Add: `reports/figures/optimizer_comparison.jpg` and the other §2.2 figures; `review/problems/RANKED-SEALED.md`; and "the app's Generate tab in either mode, and any saved Generate output image".
-  2. Fix its "rater count" paragraph: `RATERS` only decides which blank ballots `build` writes; `score` reads every `ballots/*.csv`. With the draft's prepared folder, copy a blank ballot to `rater3.csv`.
-  3. Everything marked "after blind rating" below waits until all three ballots are in: R-02 (§2.7 text), R-03 (re-pick), R-04, R-15 (Generate check), R-28 (enhanced-caption check), R-29, R-42.
+  2. Fix its "rater count" paragraph: `RATERS` only decides which blank ballots `build` writes; `score` reads every `ballots/*.csv`. With the draft's prepared folder, copy a blank ballot to `rater3.csv`. **Settled 17 December:** the raters are May and Adi (Lydia has seen the results), so the two existing ballots are enough (`review/blind-rating.md`).
+  3. Everything marked "after blind rating" below waits until both ballots are in: R-02 (§2.7 text), R-03 (re-pick), R-04, R-15 (Generate check), R-28 (enhanced-caption check), R-29, R-42.
 - **Blocked by:** nothing (do today)
 - **Evidence:** the baseline is one fixed setting (uniform, 1e6, `style_policy.json`), and the strips, optimiser figure and candidate sheets all show it (part2-skeptic.md P2-X2). The app check in the plan includes "Generate in both modes", which labels each output on screen. The engine-run script already strips images (`checks/stage2_engine_run.py`).
 
