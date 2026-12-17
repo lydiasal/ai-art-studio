@@ -631,8 +631,6 @@ It reads and writes no files. **Safe to rerun: yes.**
 These are open problems from the review (`review/problems/RANKED.md`). Delete a line once its fix is merged.
 
 - **R-21, per-class and confusion figures.** Fixed in the code: `build_figures.py:136` now plots `analyzer_finetune_test_logits.pt`, the flat fine-tuned model the table next to them is about. The PNGs in the repo still show the hierarchical model until the rebuild.
-- **R-31, the open-set threshold.** It keeps 92.4% of the test pets, not the 95% it was set for on validation (`reports/ood_calibration.json`). `ood.json` was regenerated after the Part 2 evaluation, and no animal non-pets were tested.
-- **R-44, run order.** README, `run_all.sh` and `notebooks/README.md` give different run orders. The README has no command for `part1_analysis_hierarchical.json`, `calibrate_ood` draws different Places365 subsets if `data/dev_content_reserved.json` is missing, and `tune_enhance render` crashes.
 
 ---
 
@@ -1272,7 +1270,7 @@ A bootstrap resamples the 20 queries with replacement 20,000 times, and the spre
 
 - **EXPLAINER.md:326** says `curator.pt` holds "CLIP gallery embeddings plus the chosen retrieval configuration". Wrong: no embeddings are saved (`run_feature_b.py:204-217`). The engine recomputes them at load time. The file is only 5,285 bytes (`FREEZE.json`), far too small for 20 vectors of 512 numbers.
 - **EXPLAINER.md:252–253** says `run_feature_b.py` "scores the held-out splits once". Wrong: each run scores `final` for all 5 candidates (lines 189–199), and the report says `test` was also scored under the earlier, flawed protocol.
-- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, and both 95% intervals include zero. Report §3.5 blames most of it on tag-word overlap, but the saved data cannot separate that from query difficulty (R-12). Too strong: the gain is −0.012 on `test` and +0.061 on `final`, both 95% intervals include zero, and report §3.5 says the data cannot tell tag-word overlap from query difficulty.
+- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, and both 95% intervals include zero. Report §3.5 blames most of it on tag-word overlap, but the saved data cannot separate that from query difficulty (R-12).
 - **EXPLAINER.md:257–260**: the diagram draws `ArtEngine.match_style()` below `analysis_part3.py`, as if the app used the analysis. It does not; the app reads only `curator.pt`.
 
 Code comments the examiners may read that also disagree with the results:
@@ -1287,4 +1285,4 @@ The method is simple and in line with the assignment: frozen CLIP, plus prompt e
 - how the pairwise hinge loss links to the course's triplet loss;
 - where cross-validation is real (fusion, head) and where it is not (the tag weight).
 
-The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound argument. The tag-word split does not isolate the tag blend: prompt ensembling, which never sees the tags, shows the same pattern, and the tag-word queries are also the harder ones for raw CLIP. With 20 queries per split, the data cannot tell a lexical-overlap effect from a difficulty effect (R-12). The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound: prompt ensembling shows the same tag-word pattern as the tag blend, so the data cannot tell tag-word overlap from query difficulty.
+The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound argument. The tag-word split does not isolate the tag blend: prompt ensembling, which never sees the tags, shows the same pattern, and the tag-word queries are also the harder ones for raw CLIP. With 20 queries per split, the data cannot tell a lexical-overlap effect from a difficulty effect (R-12).

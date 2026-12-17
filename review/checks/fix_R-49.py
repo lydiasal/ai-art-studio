@@ -6,7 +6,7 @@ Stdlib only, read-only. PASS when CODE_GUIDE.md
      code line range in that table really holds the stale text it describes;
   2. fixes the P1-24 pointers it owns (analysis_part1 reads `<finetuned>.pt`, and the `--out` caveat).
      The run_all.sh line pointers (P1-24's :441 and :515) are fixed in R-44, which moves those lines;
-  3. lists R-21, R-31 and R-44 under "Known gaps in Part 1";
+  3. lists R-21 under "Known gaps in Part 1" (R-31 and R-44 removed once merged);
   4. no longer repeats the old §3.5 reading (P3-02).
 """
 import re
@@ -69,8 +69,11 @@ check("analysis_part1 has the --out caveat", "Rerun only with `--out` to a new f
 # 3. Known gaps
 g = re.search(r"### Known gaps in Part 1.*?\n---\n", guide, re.S)
 check("CODE_GUIDE.md has 'Known gaps in Part 1'", g is not None)
-for rid in ("R-21", "R-31", "R-44"):
-    check(f"  Known gaps lists {rid}", bool(g) and f"**{rid}," in g.group(0))
+# R-31 and R-44 are merged (17 Dec), so their lines are deleted, as the guide says to do;
+# R-21's code is merged but its figures wait for data/pets_splits.json, so it stays.
+check("  Known gaps lists R-21", bool(g) and "**R-21," in g.group(0))
+for rid in ("R-31", "R-44"):
+    check(f"  Known gaps no longer lists merged {rid}", bool(g) and f"**{rid}," not in g.group(0))
 
 # 4. the old §3.5 reading is gone
 check("old §3.5 reading gone ('report §3.5 says most of it is tag-word overlap')",
