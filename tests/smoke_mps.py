@@ -5,10 +5,14 @@ Prints a PASS/FAIL line per capability. No training, no downloads beyond weights
 """
 from __future__ import annotations
 
+import sys
 import time
 import traceback
+from pathlib import Path
 
 import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # for `src.curator`
 
 RESULTS: list[tuple[str, bool, str]] = []
 
@@ -132,14 +136,16 @@ def _():
         return f"float64 NOT supported on mps ({type(exc).__name__}) - keep everything float32"
 
 
-@check("open_clip ViT-B-32 encodes image+text on mps")
+@check("open_clip with the curator's CLIP model encodes image+text on mps")
 def _():
     import open_clip
     from PIL import Image
 
-    model, _, preprocess = open_clip.create_model_and_transforms("ViT-B-32", pretrained="openai")
+    from src.curator import CLIP_MODEL, CLIP_PRETRAINED
+
+    model, _, preprocess = open_clip.create_model_and_transforms(CLIP_MODEL, pretrained=CLIP_PRETRAINED)
     model = model.to(DEV).eval()
-    tok = open_clip.get_tokenizer("ViT-B-32")
+    tok = open_clip.get_tokenizer(CLIP_MODEL)
     img = preprocess(Image.open("materials/styles/vangogh-bedroom.jpg").convert("RGB")).unsqueeze(0).to(DEV)
     txt = tok(["a painting with warm yellow flat colour", "a dark gloomy seascape"]).to(DEV)
     with torch.no_grad():
