@@ -162,12 +162,24 @@ def part1(doc: Doc) -> None:
             f"the train/validation boundary. The official `test` split is left exactly as "
             f"published and is used once.\n"
         )
+        # The transforms are train_transform / eval_transform in src/data_pets.py;
+        # which strength each model used is read from its saved config.
+        aug = {k: (d or {}).get("config", {}).get("aug", "?")
+               for k, d in (("base", base), ("fine", fine), ("final", final))}
+        size = (fine or {}).get("config", {}).get("image_size", 224)
+        chosen = (optuna or {}).get("best_params", {}).get("aug", aug["fine"])
         doc.add(
-            "**Transforms.** Training: random resized crop to 224 px (scale 0.65–1.0), "
-            "horizontal flip, colour jitter, ±12° rotation, random erasing (p = 0.25), then "
-            "ImageNet normalisation. Evaluation: resize the short side to 256 px, centre crop "
-            "224 px, normalise. The augmentation strength was one of the hyperparameters "
-            "Optuna searched.\n"
+            f"**Transforms.** Training, both strengths: random resized crop to {size} px "
+            f"(scale 0.65–1.0) and horizontal flip, then ImageNet normalisation. The "
+            f"'standard' strength adds colour jitter (0.25, 0.25, 0.25, 0.04), ±12° rotation "
+            f"and random erasing (p = 0.25). The frozen baseline used '{aug['base']}'. "
+            f"Optuna searched the strength and chose '{chosen}'"
+            + (" (crop and flip only)" if chosen == "light" else "")
+            + (", and both fine-tuned models use it" if aug["fine"] == aug["final"] == chosen
+               else f"; the flat fine-tuned model used '{aug['fine']}' and the hierarchical "
+                    f"one '{aug['final']}'")
+            + f". Evaluation: resize the short side to {int(size * 1.14)} px ({size} × 1.14), "
+            f"centre crop {size} px, ImageNet normalisation.\n"
         )
         doc.figure("part1_class_distribution.png",
                    "Class distribution of Oxford-IIIT Pet across the three splits.")
