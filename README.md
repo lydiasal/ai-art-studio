@@ -65,6 +65,12 @@ tests/run_tests.py         unit, contract and headless end-to-end tests
 data/                      datasets (not in the repo; git-ignored)
 ```
 
+## Tests
+
+`python tests/run_tests.py` runs without pytest. A full test run needs the
+weights, `data/` and `eval/content20/`; without them those tests SKIP (a Git
+LFS pointer file counts as a missing weight).
+
 ## Reproducing everything
 
 Each step writes its results to `reports/` and its artefacts to

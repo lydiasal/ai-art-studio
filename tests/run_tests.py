@@ -1,7 +1,6 @@
 """Test suite for the AI Art Studio project.
 
-Deliberately dependency-free (pytest is not part of the course environment):
-run it with
+Deliberately dependency-free: it runs without pytest. Run it with
 
     ./.venv/bin/python tests/run_tests.py            # everything
     ./.venv/bin/python tests/run_tests.py nst data   # only matching groups
@@ -13,7 +12,8 @@ Groups
   model     freezing / unfreezing behaviour of the analyzer
   engine    the ArtEngine API contract the fixed UI depends on
   app       the Streamlit app, driven headlessly end to end
-Tests whose checkpoints do not exist yet report SKIP rather than failing.
+Tests whose checkpoints or data do not exist yet (a Git LFS pointer file counts as
+missing) report SKIP rather than failing.
 """
 from __future__ import annotations
 
@@ -43,6 +43,15 @@ def test(group: str):
 
 class Skip(Exception):
     pass
+
+
+def _have(name: str) -> bool:
+    """True if student/checkpoints/<name> exists and is not a Git LFS pointer stub."""
+    p = CKPT / name
+    if not p.is_file():
+        return False
+    with open(p, "rb") as f:
+        return not f.read(40).startswith(b"version https://git-lfs")
 
 
 def approx(a: float, b: float, tol: float = 1e-5) -> bool:
@@ -480,6 +489,9 @@ def recorded_stats_match_the_actual_splits():
     stats_file = ROOT / "reports" / "pets_dataset_stats.json"
     if not stats_file.is_file():
         raise Skip("run `python -m src.data_pets` first")
+    if not (ROOT / "data" / "pets_splits.json").is_file():
+        # build_splits() would recompute the split and write a new data/pets_splits.json
+        raise Skip("no data/pets_splits.json; recomputing it here would write a new split file")
     import json
 
     stats = json.loads(stats_file.read_text())
@@ -653,8 +665,8 @@ def enhancement_returns_the_candidate_with_the_best_objective():
     from src.nst import StyleTransfer
     from src.style_classifier import StyleScorer
 
-    if not (CKPT / "style_classifier.pt").is_file() or \
-            not (CKPT / "style_policy.json").is_file():
+    if not _have("style_classifier.pt") or \
+            not _have("style_policy.json"):
         raise Skip("style classifier or frozen policy missing")
     policy = StylePolicy.load()
     device = pick_device()
@@ -688,7 +700,7 @@ def style_scorer_prefers_the_real_painting_over_a_photograph():
     from src.device import pick_device
     from src.style_classifier import StyleScorer
 
-    if not (CKPT / "style_classifier.pt").is_file():
+    if not _have("style_classifier.pt"):
         raise Skip("style classifier not trained yet")
     scorer = StyleScorer(pick_device())
     painting_file = "vangogh-bedroom.jpg"
@@ -747,7 +759,7 @@ def model_card_names_a_part_three_feature():
     card = eng.model_card()
     assert set(card) >= {"subject", "style", "features"}
     assert isinstance(card["features"], dict)
-    if (CKPT / "curator.pt").is_file():
+    if _have("curator.pt"):
         assert card["features"], "Part 3 needs at least one feature listed in the model card"
         assert "B" in card["features"]
 
@@ -755,7 +767,7 @@ def model_card_names_a_part_three_feature():
 @test("engine")
 def analyze_subject_returns_the_documented_shape():
     eng = _engine()
-    if not (CKPT / "analyzer_final.pt").is_file():
+    if not _have("analyzer_final.pt"):
         raise Skip("analyzer not trained yet")
     pets = sorted((ROOT / "data" / "oxford_pet" / "oxford-iiit-pet" / "images").glob("*.jpg"))
     if not pets:
@@ -774,7 +786,7 @@ def analyze_subject_returns_the_documented_shape():
 @test("engine")
 def analyze_subject_rejects_a_photo_that_is_not_a_pet():
     eng = _engine()
-    if not (CKPT / "analyzer_final.pt").is_file() or not (CKPT / "ood.json").is_file():
+    if not _have("analyzer_final.pt") or not _have("ood.json"):
         raise Skip("analyzer or open-set threshold missing")
     if not eng.ood.get("enabled"):
         raise Skip("open-set rejection disabled")
@@ -809,7 +821,7 @@ def stylize_returns_an_image_and_the_weights_it_was_given():
 @test("engine")
 def generate_baseline_and_enhanced_both_return_a_mode():
     eng = _engine()
-    if eng.style_policy["status"] != "frozen" or not (CKPT / "style_classifier.pt").is_file():
+    if eng.style_policy["status"] != "frozen" or not _have("style_classifier.pt"):
         raise Skip("frozen policy or style classifier missing")
     content = _demo_image(7, 128)
     item = eng.style_by_file["vangogh-bedroom.jpg"]
@@ -844,7 +856,7 @@ def generate_falls_back_instead_of_crashing_on_an_unknown_painting():
 @test("engine")
 def match_style_ranks_gallery_files_and_rejects_an_empty_prompt():
     eng = _engine()
-    if not (CKPT / "curator.pt").is_file():
+    if not _have("curator.pt"):
         raise Skip("curator not trained yet")
     try:
         eng.match_style("   ")
@@ -902,7 +914,7 @@ def streamlit_app_runs_the_subject_tab_end_to_end():
         from streamlit.testing.v1 import AppTest
     except Exception as exc:  # noqa: BLE001
         raise Skip(f"streamlit AppTest unavailable: {exc}")
-    if not (CKPT / "analyzer_final.pt").is_file():
+    if not _have("analyzer_final.pt"):
         raise Skip("analyzer not trained yet")
     # materials/content supplies the "Use a sample photo" button the test clicks.
     samples = sorted((ROOT / "materials" / "content").glob("*"))
@@ -930,7 +942,7 @@ def streamlit_app_runs_the_curator_feature_end_to_end():
         from streamlit.testing.v1 import AppTest
     except Exception as exc:  # noqa: BLE001
         raise Skip(f"streamlit AppTest unavailable: {exc}")
-    if not (CKPT / "curator.pt").is_file():
+    if not _have("curator.pt"):
         raise Skip("curator not trained yet")
     at = AppTest.from_file(str(ROOT / "student" / "app.py"), default_timeout=600)
     at.run()
