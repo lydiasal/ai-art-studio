@@ -1213,22 +1213,46 @@ def part3(doc: Doc) -> None:
             ci = (an or {}).get("splits", {}).get(split, {}).get("metrics", {}) \
                 .get(metric, {}).get("bootstrap", {})
             rows.append([metric, num(block["baseline"][metric]), num(block["improved"][metric]),
-                         f"{block['delta'][metric]:+.4f}",
+                         f"{round(block['delta'][metric], 4) + 0.0:+.4f}",
                          f"[{ci['lo']:+.4f}, {ci['hi']:+.4f}]" if ci else "—"])
         doc.table(["metric", "raw CLIP", "improved", "Δ", "95% bootstrap CI of Δ"], rows)
+    held = [q for q in json.loads((ROOT / "eval" / "feature_b_queries.json").read_text())["queries"]
+            if q["split"] in ("test", "final")]
+    n_rel = {q["id"]: sum(g > 0 for g in q["rel"].values()) for q in held}
+    ceiling = {s: sum(min(n_rel[q["id"]], 5) / 5 for q in held if q["split"] == s)
+               / sum(q["split"] == s for q in held) for s in ("test", "final")}
+    doc.add(f"P@5 cannot reach 1, because no held-out query has more than "
+            f"{max(n_rel.values())} relevant paintings; the best "
+            f"possible P@5 is {num(ceiling['test'], 3)} on `test` and "
+            f"{num(ceiling['final'], 3)} on `final`.\n")
     doc.figure("part3_heldout.png", "Held-out comparison on both splits.")
 
     if an:
         cross = an.get("cross_split", {})
         if cross:
+            nd_excl = [s for s in ("test", "final")
+                       if an["splits"][s]["metrics"]["ndcg_at_5"]["bootstrap"]["excludes_zero"]]
+            zero_text = ("Both nDCG@5 intervals include zero" if not nd_excl else
+                         "The nDCG@5 interval excludes zero on " + " and ".join(nd_excl))
+            gd = cross.get("gain_difference")
+            if gd:
+                zero_text += (f", and the difference between the two splits' gains "
+                              f"({gd['mean']:+.3f}, 95% CI [{gd['lo']:+.3f}, {gd['hi']:+.3f}]) "
+                              f"is itself {'resolved' if gd['excludes_zero'] else 'not resolved'}")
+            names = {"p_at_1": "P@1", "p_at_5": "P@5", "ndcg_at_5": "nDCG@5", "mrr": "MRR", "ap": "AP"}
+            cis = [(names[m], s, v["bootstrap"]["excludes_zero"])
+                   for s in ("test", "final") for m, v in an["splits"][s]["metrics"].items()]
+            excl = [f"{m} on the `{s}` split" for m, s, e in cis if e]
+            excl_text = (f"only {excl[0]} excludes zero; nDCG@5 was the metric fixed for "
+                         f"selection in advance, and with {len(cis)} intervals one such result "
+                         f"is not unexpected" if len(excl) == 1 else
+                         f"{len(excl)} exclude zero" + (f" ({', '.join(excl)})" if excl else ""))
             doc.add(
                 f"**Do the two splits disagree?** On the first split the difference is "
                 f"{num(an['splits']['test']['metrics']['ndcg_at_5']['bootstrap']['mean'])} "
                 f"and on the clean split "
                 f"{num(an['splits']['final']['metrics']['ndcg_at_5']['bootstrap']['mean'])}. "
-                f"Both bootstrap intervals include zero and "
-                f"{'overlap each other' if cross['intervals_overlap'] else 'do not overlap'}, "
-                f"and the two splits differ in baseline difficulty "
+                f"{zero_text}. The two splits also differ in baseline difficulty "
                 f"({num(cross['baseline_difficulty']['test_baseline_ndcg_at_5'])} versus "
                 f"{num(cross['baseline_difficulty']['final_baseline_ndcg_at_5'])}). "
                 f"Each difference is therefore compared only against its own split's "
@@ -1236,13 +1260,16 @@ def part3(doc: Doc) -> None:
                 f"consistent with sampling noise at twenty queries each. The reading the "
                 f"data supports is **not** \"the improvement works on one split and not "
                 f"the other\" but \"the effect is positive on average and too small to "
-                f"resolve at this sample size\".\n"
+                f"resolve at this sample size\". Of the {len(cis)} intervals in the two "
+                f"tables, {excl_text}.\n"
             )
         comps = an.get("components_on_final_split", {})
         if comps:
+            doc.add("On the `final` split, each candidate against raw CLIP. For discussion "
+                    "only; nothing was selected from this table:\n")
             doc.table(["component", "nDCG@5", "Δ vs raw CLIP", "95% bootstrap CI"],
                       [[k, num(v["candidate_ndcg_at_5"]),
-                        f"{v['bootstrap_difference']['mean']:+.4f}",
+                        f"{round(v['bootstrap_difference']['mean'], 4) + 0.0:+.4f}",
                         f"[{v['bootstrap_difference']['lo']:+.4f}, "
                         f"{v['bootstrap_difference']['hi']:+.4f}]"]
                        for k, v in comps.items()])

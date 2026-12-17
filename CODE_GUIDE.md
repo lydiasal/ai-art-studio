@@ -1226,7 +1226,7 @@ Small latent bug to know: `student/engine.py:196` passes `head` to `Curator` but
 
 ### Other file
 
-**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 94–120), scores each candidate against the baseline on `final` (122–140), and checks whether the two splits' intervals overlap (142–164).
+**`src/analysis_part3.py`** — It reads `reports/feature_b_results.json`, `eval/feature_b_queries.json` and `materials/styles/manifest.json`, and writes `reports/part3_analysis.json`. It computes **bootstrap** 95% confidence intervals for the per-query difference "improved minus baseline" on each held-out split (lines 51–63). It also splits the queries by whether they share a word with their relevant paintings' tags (lines 114–140), scores each candidate against the baseline on `final` (142–160), and checks whether the two splits' intervals overlap (162–187). It also bootstraps the difference between the two splits' gains directly (`bootstrap_gain_difference`, lines 66–81; unpaired, seed 1337), saved as `cross_split.gain_difference`, because overlapping intervals are a weak test.
 
 A bootstrap resamples the 20 queries with replacement 20,000 times, and the spread of the resampled means gives the interval. This is not from the course; the nearest course idea is the "±0.011 uncertainty with 1,000 validation points" remark in ch03 §5b.
 
