@@ -188,7 +188,7 @@ Not display bugs, but worth knowing:
 
 **`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 545, 666, 738–739). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
-**`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays.
+**`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays. The per-class and confusion figures (`per_class_delta`) compare the frozen baseline with the flat fine-tuned model (`analyzer_finetune_test_logits.pt`), the model in the §1.3 table; before R-21 they read the hierarchical model's logits, and the PNGs in the repo still show that until the rebuild.
 
 **`src/split_sheet.py`.** It reads one wide candidate-sheet JPEG and cuts it into overlapping pieces, so you can judge brushwork at full size. It writes only to `/tmp/sheet_pieces`. Safe.
 
