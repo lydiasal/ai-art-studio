@@ -3,20 +3,20 @@
 Two questions a sceptical reader asks, answered with data rather than prose.
 
 1. **The two held-out splits disagree** — the chosen configuration is roughly
-   neutral on the first held-out split (`test`) and clearly better on the clean
-   one (`final`). With twenty queries per split that could easily be sampling
-   noise, so this reports bootstrap confidence intervals over queries for the
-   baseline-to-improved difference on each split. If the intervals overlap each
-   other and straddle zero on one split, the honest reading is "the improvement
-   is positive but not resolvable at n=20", not "it works on one split only".
+   neutral on the first held-out split (`test`) and better on the clean one
+   (`final`), though its 95% interval includes zero. With twenty queries per split
+   that could easily be sampling noise, so this reports bootstrap confidence
+   intervals over queries for the baseline-to-improved difference on each split.
+   If the intervals overlap each other and straddle zero on one split, the honest
+   reading is "not resolvable at n=20", not "it works on one split only".
 
 2. **Did the tag blend win only because the queries share words with the tags?**
    The relevance judgments were written while the gallery tags were visible, so
    the tag-blend component could be rewarded for lexical overlap rather than for
    genuine retrieval. Each held-out query is therefore partitioned by whether it
    shares a content word with any tag of its own relevant paintings, and the
-   improvement is reported separately on each part. If the gain survives on the
-   non-overlapping queries, the caveat is closed quantitatively.
+   improvement is reported separately on each part. The partition does not isolate
+   the tag blend by itself; see the per-component split (report §3.5).
 
 Writes reports/part3_analysis.json.
 """

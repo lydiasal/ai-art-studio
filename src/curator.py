@@ -5,22 +5,22 @@ Baseline
 A pretrained CLIP dual-encoder. The query is embedded as-is and scored by cosine
 similarity against the paintings' image embeddings. Nothing is trained.
 
-Improvement (three components, ablated separately in the report)
----------------------------------------------------------------
+Improvement candidates (compared in run_feature_b.py)
+-----------------------------------------------------
 1. `prompt ensembling` — the query is placed into several natural-language
    templates and the resulting text embeddings are averaged, which removes some
    of the sensitivity to how the user phrases the request.
-2. `tag fusion` — each painting also carries curator tags in the gallery
-   manifest. Those tags are embedded as text, and text-text similarity is mixed
-   into the score. (Disclosed caveat: the relevance judgments were written while
-   the tags were visible, so this component is reported as an ablation, not as
-   the headline result.)
-3. `trained ranking head` — a diagonal re-weighting of the CLIP embedding space
-   (512 parameters) trained with a pairwise ranking loss on the DEV queries
-   only, with weight decay and dev-based early stopping.
+2. `tag blend` — the painting's tag text is mixed into the score with one
+   weight; this is the frozen configuration (weight 0.1). Caveat: the queries
+   were written with the tags visible (report §3.5).
+3. two trained rankers — a 4-weight fusion and a 512-weight diagonal head,
+   both with a pairwise hinge loss; both were rejected by cross-validation and
+   are kept as ablations.
 
-Fitted parameters are saved to student/checkpoints/curator.pt and loaded by the
-engine; the held-out test queries are used exactly once, for the final table.
+run_feature_b.py saves the chosen configuration to
+student/checkpoints/curator.pt and the engine loads it. The test split was
+scored once under an earlier, flawed protocol; the final split is the clean
+held-out split (report §3.3).
 """
 from __future__ import annotations
 
@@ -348,10 +348,10 @@ def train_head(clip: Clip, curator: Curator, dev_queries: list[dict],
                weight_decay: float = 0.02, margin: float = 0.05,
                seed: int = 1337) -> tuple[torch.Tensor, dict]:
     """Pairwise hinge ranking loss on a diagonal re-weighting of CLIP space.
-
-    Only the 20 dev queries are used. Early stopping is on dev nDCG@5, so the
-    held-out test queries never influence the parameters.
-    """
+    Fits on the queries it is given (16 per CV fold, or all 20 dev queries for the
+    in-sample refit). Every 10 epochs it scores those same training queries and keeps
+    the best snapshot. That is a training-score snapshot, not early stopping on
+    validation data. Held-out queries are never used."""
     torch.manual_seed(seed)
     device = clip.device
     dim = curator.image_emb.shape[1]
