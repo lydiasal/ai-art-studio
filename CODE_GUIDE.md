@@ -189,7 +189,7 @@ Not display bugs, but worth knowing:
 
 **`src/split_sheet.py`.** It reads one wide candidate-sheet JPEG and cuts it into overlapping pieces, so you can judge brushwork at full size. It writes only to `/tmp/sheet_pieces`. Safe.
 
-**`tests/run_tests.py`.** It holds 49 tests in six groups (math, nst, data, model, engine, app) and needs no pytest. It reads the code, the checkpoints, `data/` and `eval/content20/`, skips tests whose files are missing, and writes nothing to the repo. Safe, but without the real weights and data most tests SKIP. The "evaluation photos are never training data" test checks a different 40-photo sample, not the real training negatives.
+**`tests/run_tests.py`.** It holds 49 tests in six groups (math, nst, data, model, engine, app) and needs no pytest. It reads the code, the checkpoints, `data/` and `eval/content20/`, skips tests whose files are missing (`_have`, lines 47–53, also treats a Git LFS pointer as missing), and writes nothing to the repo. Without `data/pets_splits.json`, `recorded_stats_match_the_actual_splits` now skips instead of recomputing the split and writing a new split file. Safe, but without the real weights and data most tests SKIP. The "evaluation photos are never training data" test checks a different 40-photo sample, not the real training negatives.
 
 **`tests/smoke_mps.py`.** It runs 9 quick checks that the Apple GPU (MPS) can do what the project needs: ResNet and VGG-19 forward and backward, hooks, the Gram gradient reaching the pixels, L-BFGS and Adam on pixels, float64 behaviour, CLIP, and one timing. It writes nothing to the repo, but it may download pretrained weights. Safe.
 
@@ -303,7 +303,7 @@ That is 512 weights for each of the 37 breeds, plus one bias per breed.
 
 Calling `model.train()` normally switches *every* layer to training mode. So a "frozen" backbone would still change its BatchNorm statistics to fit the pet photos. This override puts the BatchNorm layers of all frozen stages (plus the stem, `conv1`/`bn1`) back into eval mode. For the baseline (`unfreeze == 0`), it puts the whole backbone in eval mode (line 94).
 
-*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:601-607` checks it.
+*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:613-619` checks it.
 
 *Course:* Lecture 4 (CNNs) §6 "Normalization layers" (running averages at test time), and the Tutorial 6 practical rule "Frozen backbone ⇒ `eval()` mode", in the notes at ch05 §8b.
 
@@ -321,7 +321,7 @@ This makes two groups for the optimiser: the heads with `head_lr`, and the unfro
 
 #### Likely defense questions
 
-1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:601-607`.
+1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:613-619`.
 2. *"How many parameters does each model train?"* → The head is 18,981; `layer4` adds about 8.4 million. `n_trainable()` (line 122) computes it, and W&B logs it as `n_trainable_params` (`train_analyzer.py:179`).
 3. *"Why does the backbone get a smaller learning rate?"* → `param_groups` (lines 110–120); Tutorial 6.
 
@@ -630,7 +630,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 | `data_pets.py` is a library with "no side effects" (line 129) | `build_splits()` writes `data/pets_splits.json` when it is missing (lines 172–176). `run_all.sh` runs the file as a script. |
 | `analysis_part1.py` "reads the JSON the experiments wrote" (line 131) | It reads the saved test logits (`.pt`) and `data/pets_splits.json` (lines 144–151). |
 | `data_pets.py` "perceptual-hashes every image" (line 148) | Only the trainval images (line 127). Test images are never compared. |
-| Data tests protect "duplicate groups intact" (line 303) | `tests/run_tests.py:467-474` only checks two made-up hashes, not the real split. |
+| Data tests protect "duplicate groups intact" (line 303) | `tests/run_tests.py:476-483` only checks two made-up hashes, not the real split. |
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
@@ -793,7 +793,7 @@ $$
 
 - `STYLE_WEIGHT_MULTIPLIERS = (0.25, 1.0, 4.0)` scale the baseline style weight (1e6).
 - `LAYER_PROFILES` re-weight the five style layers. `fine` gives more weight to conv1_1 and conv2_1 (small strokes). `coarse` gives more weight to conv4_1 and conv5_1 (bigger shapes). `uniform` is the baseline.
-- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:636–644).
+- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:648–656).
 - **Course:** Ch5 §9. The per-layer weights are the lecture's w_l, and "matching higher layers reproduces larger structures" is the reason the profiles exist.
 
 **3. `EnhancementPolicy.candidates` (lines 91–117): the 9 settings, in a fixed order.** It builds every (profile, multiplier) pair by copying the baseline config with a new style weight and new layer weights. Then it orders them round-robin: all ×1 first (so the baseline `uniformx1` is first), then ×0.25, then ×4. That way, if the app's slider asks for fewer trials, any prefix still covers all three profiles.
@@ -1147,7 +1147,7 @@ Course link:
 #### Likely defense questions (`curator.py`)
 
 1. *Why do you normalise the embeddings, and what does `a @ b.t()` then compute?* → lines 76, 82, 87 and 197: unit vectors, so the dot product is the cosine similarity.
-2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the hand-worked test in `tests/run_tests.py:120-135`.
+2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the hand-worked test in `tests/run_tests.py:129-144`.
 3. *How is your ranking loss related to what we learned in class, and why a pairwise loss?* → line 298 / line 390; ch01 §3 hinge and triplet loss; only the order matters.
 
 ---
