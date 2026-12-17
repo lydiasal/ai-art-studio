@@ -579,7 +579,7 @@ A photo is accepted if its score is at least the threshold. The **false positive
 
 **5. The 20 personal photos and the output files, lines 255–293.**
 
-The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change it. Note that this file reads `eval/content20/`. That makes README's "read by exactly one script, `run_eval20.py`" false. The print at line 265 ("expected ~15 of 20 …") is garbled and does not match the result (19 of 20 rejected).
+The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change it. Note that this file reads `eval/content20/`. README's "How the held-out data is protected" lists it among the scripts that open that folder. The print at line 265 ("expected ~15 of 20 …") is garbled and does not match the result (19 of 20 rejected).
 
 `ood.json` stores the score name, the threshold (2.982) and the rates. **The app reads this file** (`engine.py:154-161`).
 
