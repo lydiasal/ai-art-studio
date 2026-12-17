@@ -172,7 +172,7 @@ All of these are in `engine.py`. `app.py` must stay unmodified.
 
 Not display bugs, but worth knowing:
 - **An LFS pointer crashes the whole app at startup.** `app.py` line 685 calls `model_card()` outside the app's error guard, and `model_card` uses `torch.load` on any `.pt` file that exists. A pointer is a small text file, so `torch.load` fails and the page does not draw.
-- **The curator ignores the saved `fusion` weights** (lines 192–198). Today this does no harm, because the chosen setting does not use fusion (`feature_b_results.json`, `chosen.use_fusion` = false).
+- **The curator gets both saved learned rankers** (lines 194–196): `head` and `fusion` go to `Curator`, so the app could run either one. The chosen setting uses neither (`feature_b_results.json`, `chosen.use_head` and `chosen.use_fusion` = false). Before R-58 only `head` was passed.
 
 #### Likely defense questions
 
@@ -1214,7 +1214,7 @@ Why: the choice is made **before** any held-out query is scored (held-out scorin
 
 Why: the app needs only the config (and weights, if a learned ranker were chosen) to rank exactly as the experiment did.
 
-Small latent bug to know: `student/engine.py:196` passes `head` to `Curator` but never `fusion`. If `fusion_ranker` had been chosen, the app would crash with "fusion weights were never fitted" (`curator.py:226`). It does not matter today, because the chosen setting uses neither.
+Fixed latent bug (R-58): `student/engine.py:195-196` used to pass `head` to `Curator` but never `fusion`, so if `fusion_ranker` had been chosen, the app would have crashed with "fusion weights were never fitted" (`curator.py:226`). It now passes both. It never mattered for the submitted app, because the chosen setting uses neither.
 
 #### Likely defense questions (`run_feature_b.py`)
 
