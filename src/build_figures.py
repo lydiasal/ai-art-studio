@@ -127,7 +127,7 @@ def optuna_figures() -> None:
 
 def per_class_delta() -> None:
     base = CKPT / "analyzer_baseline_test_logits.pt"
-    fine = CKPT / "analyzer_final_test_logits.pt"
+    fine = CKPT / "analyzer_finetune_test_logits.pt"  # the flat model in the §1.3 table
     if not (base.is_file() and fine.is_file()):
         return
     b = torch.load(base, map_location="cpu", weights_only=False)
@@ -163,7 +163,7 @@ def per_class_delta() -> None:
     np.fill_diagonal(off, 0)
     worst = np.dstack(np.unravel_index(np.argsort(off.ravel())[::-1][:12], off.shape))[0]
     keep = sorted({int(i) for pair in worst for i in pair})
-    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), layout="constrained")
     for ax, pred, title in ((axes[0], pb, "frozen baseline"), (axes[1], pf, "fine-tuned")):
         m = np.zeros((len(keep), len(keep)), dtype=float)
         for t, p in zip(y.tolist(), pred.tolist()):
