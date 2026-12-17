@@ -186,7 +186,7 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 545, 666, 738–739). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 586, 707, 779–780). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
 **`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays.
 
@@ -206,7 +206,7 @@ Not display bugs, but worth knowing:
 
 1. **Line 85, "Nothing in `src/` is imported by the running app."** False. `engine.py` imports `src.device` at load, and later `src.enhance`, `src.models`, `src.nst`, `src.style_classifier`, `src.curator` and `src.data_pets`. Line 87's "the entire interface" is therefore false too. The diagram on line 109 even says "imports".
 2. **Line 129, `data_pets.py` and `style_classifier.py` are "Library … no side effects".** Importing them has no side effects. But running them writes the splits (`data_pets`) or retrains and overwrites `style_classifier.pt` (`style_classifier`).
-3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 139–140, 545, 666 and 738–739. Two passages also depend on folders that are not in the repo.
+3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 139–140, 586, 707 and 779–780. Two passages also depend on folders that are not in the repo.
 4. **Lines 280–281, "only the classifier loads".** `model_card` reads three checkpoints on the first page load.
 5. **Lines 291–293, "The user always gets a picture."** Not if the style classifier cannot load.
 6. **Line 297, "no pytest (not in the course environment)".** pytest is in the course environment file.
@@ -637,7 +637,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
-| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: "about 80", "about 99%", "two thirds", and the descriptions of the 20 photos (`build_report.py` lines 140, 297, 344, 439–449). |
+| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: "about 80", "about 99%", "two thirds", and the descriptions of the 20 photos (`build_report.py` lines 140, 332, 379, 480–490). |
 | Quick reference: threshold via `threshold_at_tpr()` (line 544) | Correct for the threshold. But the *score* is chosen in `main()` at line 220, by the highest AUROC. |
 
 ### Final takeaway
@@ -1177,7 +1177,7 @@ Course link:
 **1. Setup and splits — lines 44–71.**
 `TAG_GRID` (44) holds the six tag weights to try (0 to 0.5). `DECAY_GRID` (45) holds the five weight-decay values for the fusion ranker. Lines 54–56 split the queries by their `split` field. Line 59 embeds the gallery once. The `setup` block (60–71) records the model, the split sizes and the selection rule into the results JSON.
 
-Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. Exception: the "0.729" number in §3.3 is typed by hand in `src/build_report.py:1179`.
+Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. Exception: the "0.729" number in §3.3 is typed by hand in `src/build_report.py:1220`.
 
 **2. Candidates with no training, and the tag-weight grid — lines 73–96.**
 `no_op` (73–74) is a `build` function that does nothing. Lines 77–83 score the baseline and the prompt ensemble. Lines 86–96 score each tag weight and pick the best (`best_tw`, line 92). The winner was 0.1.
