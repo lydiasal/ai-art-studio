@@ -421,6 +421,43 @@ def part1(doc: Doc) -> None:
             doc.table(["true breed", "predicted as", "baseline errors", "fine-tuned errors"],
                       [[c["true"].replace("_", " "), c["predicted"].replace("_", " "),
                         c["baseline_count"], c["finetuned_count"]] for c in conf])
+        if optuna and base and fine:
+            bc, fc = base["config"], fine["config"]
+            by_aug: dict = {}
+            for t in optuna["trials"]:
+                if t["state"] == "COMPLETE":
+                    by_aug.setdefault(t["params"]["aug"], []).append(t)
+            fa, ba = fc["aug"], bc["aug"]
+            if fa != ba and fa in by_aug and ba in by_aug:
+                mf, mb = (sum(t["value"] for t in by_aug[a]) / len(by_aug[a]) for a in (fa, ba))
+                # are the two groups matched? (which trials, and their label smoothing)
+                startup = optuna["pruner"].partition("n_startup_trials=")[2].split(",")[0]
+                first = (sorted(t["number"] for t in by_aug[ba]) == list(range(len(by_aug[ba])))
+                         and startup.isdigit() and len(by_aug[ba]) <= int(startup))  # never pruned
+                ls_b = {t["params"]["label_smoothing"] for t in by_aug[ba]}
+                unmatched = (
+                    f" The two groups are not matched: the {len(by_aug[ba])} {ba} trials are the "
+                    f"search's first {len(by_aug[ba])} (random, never pruned), and all used label "
+                    f"smoothing {ls_b.pop()}, so this is a hint, not a controlled comparison."
+                    if first and len(ls_b) == 1 else "")
+
+                def smooth(c):
+                    return (f"label smoothing {c['label_smoothing']}" if c["label_smoothing"]
+                            else "no label smoothing")
+                stages = {1: "layer4", 2: "layer3 and layer4"}.get(fc["unfreeze"], "the backbone")
+                doc.add(
+                    f"**Limitation.** The baseline used fixed settings ({ba} augmentation, "
+                    f"{smooth(bc)}), while the fine-tuned model's settings were chosen by "
+                    f"{optuna['n_trials']} Optuna trials and use {fa} augmentation and "
+                    f"{smooth(fc)}. In the search, the completed trials with {fa} augmentation "
+                    f"averaged {(mf - mb) * 100:.1f} points higher validation accuracy than the "
+                    f"completed ones with {ba} augmentation ({pct(mf, 2)} against {pct(mb, 2)}; "
+                    f"{len(by_aug[fa])} and {len(by_aug[ba])} trials).{unmatched} So part of the "
+                    f"measured gain may come from these settings rather than from unfreezing "
+                    f"{stages}. A baseline trained with the same augmentation and label smoothing "
+                    f"would separate the two. "
+                    f"We did not run it.\n"
+                )
 
     doc.h(3, "1.4 Optuna search")
     if not optuna:

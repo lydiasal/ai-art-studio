@@ -31,3 +31,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-06 | §2.3 part A: development set = 6 fixed pairs; real photo sizes; 'both optimisers' removed | the set and the photo sizes were described wrongly | 14 photos → 6 pairs; 'several thousand px' → 632–1536 px short side | May |
 | R-22 | §3.6 successes/failures rewritten from saved held-out rows; nightclub/melancholy and 'consistently' removed | failure example was a success, two examples were dev queries | ensembling CI lower bound – → -0.018 | May |
 | R-16 | README held-out section, §1.1 test-split sentence, Part 4 "Tests" | "read by exactly one script", "used once" and "absent from every training source" were false | – | May |
+| R-32 | §1.3 limitation: baseline vs fine-tuned also differ in augmentation and smoothing | the comparison was presented as unfreezing alone | – → light 92.83% vs standard 92.11% (completed trials, 9 vs 4; unmatched groups, a hint only) | May |
