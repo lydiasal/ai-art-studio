@@ -122,8 +122,10 @@ improvement is compared "on held-out queries". Concretely:
   Flowers102.
 * **Part 3's queries** are split 20 development / 20 test / 20 final. Everything
   with trainable parameters is selected by 5-fold cross-validation *inside* the
-  development split. `reports/feature_b_results.json` records a protocol error
-  that was caught and corrected, and why the third split exists.
+  development split. The single tag weight has nothing to train and is picked on
+  all 20 dev queries. `reports/feature_b_results.json` records the head's
+  in-sample versus cross-validated gap; report §3.3 describes the three splits
+  and why `test` is not a clean estimate.
 
 ## Environment
 
