@@ -68,11 +68,11 @@ def duplicate_groups(hashes: list[str], max_distance: int = 4) -> list[int]:
         if ra != rb:
             parent[max(ra, rb)] = min(ra, rb)
 
-    # Bucket by hash prefix to avoid an O(n^2) scan over the full set.
+    # Bucket by hash prefix to avoid an O(n^2) scan. Buckets over 400 are skipped (below).
     packed = np.array([[int(c) for c in h] for h in hashes], dtype=np.uint8)
     buckets: dict[str, list[int]] = defaultdict(list)
     for i, h in enumerate(hashes):
-        for start in (0, 16, 32, 48):  # 4 prefixes: any pair within 4 bits shares one
+        for start in (0, 16, 32, 48):  # any pair within 3 bits shares one; ~10% of 4-bit pairs share none
             buckets[f"{start}:{h[start:start + 16]}"].append(i)
     for members in buckets.values():
         if len(members) < 2 or len(members) > 400:

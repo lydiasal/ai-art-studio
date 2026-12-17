@@ -464,7 +464,7 @@ def splits_are_disjoint_and_cover_every_class():
 
 
 @test("data")
-def duplicate_groups_never_straddle_a_split():
+def duplicate_groups_merges_identical_hashes():
     from src import data_pets
 
     hashes = ["0" * 64, "0" * 64, "1" * 64]

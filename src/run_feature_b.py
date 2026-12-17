@@ -5,16 +5,16 @@ Protocol (corrected — see the note at the bottom of this docstring)
 Three query splits, all judged by hand from the paintings before any model was
 run on them:
 
-  dev   (20)  develop the improvement; every selection decision is made here,
-              and anything with trainable parameters is scored by 5-fold
-              cross-validation *inside* this split, never by its own fit
-  test  (20)  the first held-out split
-  final (20)  a clean held-out split, scored once, after the protocol was fixed
+  dev   (20)  develop and select; trained candidates are scored by 5-fold CV inside
+              this split, parameter-free ones (including each tag weight) by their dev mean
+  test  (20)  first held-out split, already scored once under the flawed protocol
+  final (20)  clean held-out split; each run scores it for the chosen config and,
+              for the ablation, every candidate
 
 Candidates compared by cross-validated nDCG@5 on dev:
   baseline            raw CLIP cosine on the bare query (no parameters)
   prompt ensemble     average of 6 templated query embeddings (no parameters)
-  + tag blend         fixed-weight blend with the paintings' tag text (1 parameter)
+  + tag blend         blend with the tag text (1 weight, picked from a grid on all dev queries)
   fusion ranker       4 learned weights over 4 similarity features
   diagonal head       512 learned weights over CLIP dimensions (kept as an ablation)
 

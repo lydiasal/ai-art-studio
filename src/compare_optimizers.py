@@ -4,10 +4,10 @@ Gatys' original work and most tutorials optimise the image with L-BFGS, so that
 is what this project tried first. On the development set it misbehaved: as the
 style weight grew, the *style* loss stopped falling and started rising again,
 which cannot be a property of the objective and must be a property of the
-optimiser. The cause is that the gradient magnitude scales with the style
-weight, so a per-step strong-Wolfe line search starting from a fixed unit step
-either overshoots or refuses to move, and the run stalls near its
-initialisation.
+optimiser. The line search was not logged, so the exact cause is not known. The
+logged losses do not show a stall: at the largest weight L-BFGS's logged content
+loss is on average larger than Adam's (0.337 against 0.301; larger on 2 of the 3
+pairs). One iteration per step and the per-step pixel clamp (nst.py) may contribute.
 
 This script measures the effect directly: the same content/style pairs, the same
 step count and resolution, three style weights spanning four orders of

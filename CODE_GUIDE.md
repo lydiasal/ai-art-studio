@@ -582,7 +582,7 @@ A photo is accepted if its score is at least the threshold. The **false positive
 
 **5. The 20 personal photos and the output files, lines 255–293.**
 
-The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change it. Note that this file reads `eval/content20/`. That makes README's "read by exactly one script, `run_eval20.py`" false. The print at line 265 ("expected ~15 of 20 …") is garbled and does not match the result (19 of 20 rejected).
+The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change it. Note that this file reads `eval/content20/`. That makes README's "read by exactly one script, `run_eval20.py`" false. The print at lines 264–265 used to add a garbled expectation ("expected ~15 of 20 …"); R-48 removed it.
 
 `ood.json` stores the score name, the threshold (2.982) and the rates. **The app reads this file** (`engine.py:154-161`).
 
@@ -1144,7 +1144,7 @@ In words: turn some of CLIP's "meaning directions" up and others down, so that t
 Why it is done this way: it is the smallest change to CLIP's space that can still learn something. In the end it was **rejected**. 512 weights learned from 16–20 queries memorise those queries: nDCG@5 is 0.975 on its own training queries but 0.773 under cross-validation (`reports/feature_b_results.json`, key `grids.diagonal_head_in_sample_vs_cv`). That is textbook **overfitting** (ch01 §2: low training error, high test error).
 
 Course link:
-- **Early stopping** is in ch02 §4: keep the snapshot with the best *validation* score. Lines 394–402 keep the best snapshot, but they score the *training* queries. So this is not real early stopping, and the docstring at 352–353 overstates it.
+- **Early stopping** is in ch02 §4: keep the snapshot with the best *validation* score. Lines 394–402 keep the best snapshot, but they score the *training* queries. So this is not real early stopping, as the docstring (350–354) now says.
 - Hinge/triplet loss: ch01 §3. Adam and L2: ch03 §3 and §5b.
 
 #### Likely defense questions (`curator.py`)
@@ -1242,8 +1242,8 @@ A bootstrap resamples the 20 queries with replacement 20,000 times, and the spre
 - **EXPLAINER.md:257–260**: the diagram draws `ArtEngine.match_style()` below `analysis_part3.py`, as if the app used the analysis. It does not; the app reads only `curator.pt`.
 
 Code comments the examiners may read that also disagree with the results:
-- `curator.py` lines 13–20 call the tag blend "an ablation, not the headline result", and call the 512-weight head the main improvement. In the final results, the tag blend *is* the headline and the head was rejected.
-- `curator.py` line 23 and the `about` text in `eval/feature_b_queries.json` say the test queries are used "exactly once" / "only for the final reported comparison". The report says otherwise.
+- `curator.py` lines 8–23 used to call the tag blend "an ablation, not the headline result", the 512-weight head the main improvement, and the test queries "used exactly once". R-48 rewrote that docstring to match the results (the tag blend is the frozen configuration, both trained rankers were rejected, `test` was scored under the earlier protocol), with the same number of lines.
+- The `about` text in `eval/feature_b_queries.json` still says the test queries are used "only for the final reported comparison". The report says otherwise. The file is frozen, so the text stays.
 
 ### Takeaway
 
