@@ -1257,18 +1257,48 @@ def part3(doc: Doc) -> None:
             "average precision, averaged over queries.\n")
 
     doc.h(3, "3.2 Baseline and the improvement")
+    import ast  # the rankers' training settings are read from their defaults in curator.py
+
+    def code_defaults(func: str) -> dict:
+        tree = ast.parse((ROOT / "src" / "curator.py").read_text())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == func)
+        args = fn.args.args[len(fn.args.args) - len(fn.args.defaults):]
+        return {a.arg: ast.literal_eval(d) for a, d in zip(args, fn.args.defaults)}
+
+    fus, head = code_defaults("train_fusion"), code_defaults("train_head")
+    decays = fb.get("grids", {}).get("fusion_weight_decay", {})
+    picked = fb.get("grids", {}).get("selected_fusion_weight_decay")
+    spread = (max(v["ndcg_at_5"] for v in decays.values())
+              - min(v["ndcg_at_5"] for v in decays.values())) if decays else None
+    folds = next(iter(fb["dev_cv"].values())).get("cv_folds")
     doc.add(
         "**Baseline.** The query is embedded as written and scored by cosine similarity "
         "against the paintings' image embeddings. Nothing is trained.\n\n"
         "**Improvement, three components.**\n\n"
         "1. *Prompt ensembling* — the query is placed into six natural-language templates "
-        "and the normalised text embeddings are averaged, which reduces sensitivity to "
-        "how the user happens to phrase the request. No parameters.\n"
-        "2. *Tag blend* — each painting also carries curator tags in the gallery manifest; "
-        "those are embedded as text and blended into the score with one weight.\n"
+        "and the normalised text embeddings are averaged, which is meant to make the score "
+        "less sensitive to the exact wording (we did not test rephrasings directly). No "
+        "parameters.\n"
+        "2. *Tag blend* — for each painting, its title, artist and curator tags from the "
+        "gallery manifest are joined into one sentence (`<title> by <artist>: <tag>, <tag>, "
+        "…`). That sentence is embedded as text and blended into the score with one "
+        "weight.\n"
         "3. *A lightweight ranking component* — two were tried: a 4-parameter fusion of "
         "four similarity features, and a 512-parameter diagonal re-weighting of CLIP's "
-        "embedding space, both fitted with a pairwise ranking loss.\n"
+        "embedding space, both fitted with Adam on a pairwise hinge loss over every "
+        "(relevant, non-relevant) painting pair of each training query; any grade above 0 "
+        "counts as relevant. Fusion ranker: weights "
+        f"starting from an equal blend, {fus['epochs']} steps, learning rate {fus['lr']:g}, "
+        f"margin {fus['margin']:g}, and a penalty of the weight decay times the sum of "
+        f"squared weights; decay chosen from "
+        f"{{{', '.join(decays)}}} by {folds}-fold CV ({picked}"
+        f"{', the largest value tried' if picked == max(float(k) for k in decays) else ''}; "
+        f"the CV scores span only {num(spread, 3)}). Diagonal head: log-weights "
+        f"starting from plain CLIP, {head['epochs']} steps, learning rate {head['lr']:g}, "
+        f"margin {head['margin']:g}, and a penalty of {head['weight_decay']:g} times the "
+        f"mean squared log-weight (Adam's own weight decay is off). The snapshot kept is "
+        f"the one with the best nDCG@5 on its own training queries, so this is not early "
+        f"stopping on validation data.\n"
     )
     cv = fb["dev_cv"]
     doc.table(["configuration", "parameters fitted", "cross-validated dev nDCG@5", "± s.d."],
