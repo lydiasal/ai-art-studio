@@ -49,7 +49,7 @@ def _save(fig, name: str) -> str:
 def training_curves() -> None:
     runs = [("analyzer_baseline_result.json", "frozen backbone (baseline)", BASE_C),
             ("analyzer_finetune_result.json", "fine-tuned (flat 37-way)", "#2f6f8c"),
-            ("analyzer_final_result.json", "fine-tuned + hierarchy (final)", ENH_C)]
+            ("analyzer_final_result.json", "fine-tuned + hierarchy (app model, extension)", ENH_C)]
     loaded = [(label, colour, _load(name)) for name, label, colour in runs]
     loaded = [(l, c, d) for l, c, d in loaded if d]
     if not loaded:
@@ -64,7 +64,8 @@ def training_curves() -> None:
                      label=f"{label} — val")
         axes[1].plot(ep, [h["train/breed_acc"] for h in hist], "--", color=colour, alpha=0.7)
         axes[1].plot(ep, [h["val/breed_acc"] for h in hist], "-", color=colour, label=label)
-    axes[0].set(xlabel="epoch", ylabel="cross-entropy loss", title="Loss")
+    axes[0].set(xlabel="epoch", ylabel="cross-entropy loss",
+                title="Loss (baseline includes label smoothing;\nhierarchical includes the species term)")
     axes[1].set(xlabel="epoch", ylabel="top-1 accuracy", title="Breed accuracy")
     axes[0].legend(fontsize=6)
     axes[1].legend(fontsize=6, loc="lower right")
@@ -122,10 +123,11 @@ def optuna_figures() -> None:
     axes[0].legend(fontsize=7, loc="lower right")
 
     lrs = [t["params"]["head_lr"] for t in trials]
-    axes[1].scatter(lrs, values, s=20, c=[t["params"]["unfreeze"] for t in trials],
-                    cmap="coolwarm")
+    sc = axes[1].scatter(lrs, values, s=20, c=[t["params"]["unfreeze"] for t in trials],
+                         cmap="coolwarm")
     axes[1].set(xscale="log", xlabel="head learning rate", ylabel="validation top-1",
                 title="Head LR vs score (colour = unfrozen stages)")
+    axes[1].legend(*sc.legend_elements(), title="unfrozen stages", fontsize=7, title_fontsize=7)
     _save(fig, "part1_optuna.png")
 
 
@@ -209,7 +211,9 @@ def ood_figures() -> None:
     x = np.arange(len(labels))
     axes[1].bar(x - 0.2, tprs, 0.4, label="TPR (pets kept)", color="#2f6f8c")
     axes[1].bar(x + 0.2, fprs, 0.4, label="FPR (non-pets wrongly accepted)", color=ENH_C)
-    axes[1].set(xticks=x, xticklabels=[l.replace("_", "\n") for l in labels],
+    # "baseline_msp_breed" is the softmax score of the same model, not the frozen baseline.
+    shown = {"baseline_msp_breed_places_subset_b": "MSP, same\nmodel\n(Places B)"}
+    axes[1].set(xticks=x, xticklabels=[shown.get(l, l.replace("_", "\n")) for l in labels],
                 ylim=(0, 1.05), title="Held-out open-set operating point")
     axes[1].tick_params(axis="x", labelsize=6)
     axes[1].legend(fontsize=7)

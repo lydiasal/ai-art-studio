@@ -33,6 +33,11 @@ def load(name: str):
         return None
 
 
+# "baseline" in this key means the plain softmax score on the same (hierarchical) model,
+# not the frozen baseline of §1.2 (calibrate_ood.py), so it is shown as:
+OOD_LABELS = {"baseline_msp_breed_places_subset_b": "MSP, same model (Places B)"}
+
+
 def pct(v, digits: int = 1) -> str:
     return "n/a" if v is None else f"{float(v) * 100:.{digits}f}%"
 
@@ -248,7 +253,7 @@ def part1(doc: Doc) -> None:
     rows = []
     for label, data in (("frozen backbone (baseline)", base),
                         ("fine-tuned, flat 37-way", fine),
-                        ("fine-tuned + hierarchy (final)", final)):
+                        ("fine-tuned + hierarchy (app model, extension)", final)):
         if not data:
             continue
         best, test = data.get("best", {}), data.get("test", {})
@@ -512,7 +517,7 @@ def part1(doc: Doc) -> None:
         held = {k: v for k, v in ood["heldout"].items() if k != "always_accept"}
         doc.table(["held-out evaluation", "AUROC", "TPR (pets kept)",
                    "FPR (non-pets accepted)"],
-                  [[k.replace("_", " "), num(v.get("auroc")), pct(v.get("tpr")),
+                  [[OOD_LABELS.get(k, k.replace("_", " ")), num(v.get("auroc")), pct(v.get("tpr")),
                     pct(v.get("fpr"))] for k, v in held.items()])
         doc.add(
             "`always_accept`, the behaviour of an ordinary closed-set classifier, is the "
