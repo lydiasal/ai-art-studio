@@ -115,7 +115,7 @@ def main() -> None:
 
     study.optimize(make_objective(args.epochs, args.hierarchical, not args.no_wandb),
                    n_trials=args.trials, gc_after_trial=True)
-
+    # counts PRUNED trials too (Optuna stores their last value); see `state` for the real count
     done = [t for t in study.trials if t.value is not None]
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps({

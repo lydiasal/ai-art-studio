@@ -1,6 +1,6 @@
 """Part 1 analysis: is the baseline-to-fine-tuned gap real, and where does it come from?
 
-Three questions the report has to answer, because a headline of "88.7% to 93%"
+Three questions the report has to answer, because a headline of "88.7% to 90.5% on test"
 is thin on its own:
 
 1. **Is the difference statistically real?** McNemar's exact test on the paired
