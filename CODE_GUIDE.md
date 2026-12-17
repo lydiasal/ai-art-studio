@@ -70,7 +70,7 @@ All paths are relative to the repo root.
 | `student/checkpoints/analyzer_final.pt` | at startup by `model_card` (line 220), and again on the first Subject click (line 140) | the Part 1 model and its test scores |
 | `student/checkpoints/ood.json` | at startup by `model_card`, and on Subject (line 157) | the "not a pet" rule: score name and threshold |
 | `student/checkpoints/style_classifier.pt` | at startup by `model_card` (line 238), and on the first Generate (line 176) | the Part 2 painting/photo classifier |
-| `student/checkpoints/curator.pt` | at startup by `model_card` (line 251), and on the first curator search (line 192) | the Part 3 settings and held-out scores |
+| `student/checkpoints/curator.pt` | at startup by `model_card` (line 254), and on the first curator search (line 192) | the Part 3 settings and held-out scores |
 | `materials/styles/*.jpg` | on the first curator search, via `src/curator.py` line 178 | CLIP turns each painting into a vector at load time |
 
 The VGG-19 and CLIP **pretrained weights** come from the torchvision and open_clip caches, or are downloaded on first use. They are not in the repo.
@@ -97,18 +97,18 @@ Words used above:
 - **Why:** loading VGG-19, CLIP and two ResNets at once is slow, so each tab should pay only for what it uses.
 - **Not fully true in practice:** `model_card` (part 6) reads three checkpoint files on the first page load. Also, `generate(mode="baseline")` goes through `self.enhancer`, which loads the style classifier even though the baseline does not need it.
 
-**3. `analyze_subject` and `_ood_score`, lines 265–353: classify a photo, or refuse it.**
+**3. `analyze_subject` and `_ood_score`, lines 269–359: classify a photo, or refuse it.**
 
-- Lines 274–278 apply the same evaluation transform as in training (resize, centre-crop 224, normalise) and run the model without gradients.
-- Line 279 turns the 37 breed **logits** (raw scores) into probabilities with softmax, as in lecture 1:
+- Lines 278–282 apply the same evaluation transform as in training (resize, centre-crop 224, normalise) and run the model without gradients.
+- Line 283 turns the 37 breed **logits** (raw scores) into probabilities with softmax, as in lecture 1:
 
 $$
 p_k = \frac{e^{z_k}}{\sum_{j=1}^{37} e^{z_j}}
 $$
 
   Here the z values are the 37 logits and p is the probability of breed k. The predicted breed is the one with the largest p.
-- Lines 283–289 compute the species. The final model has its own species head, so the species comes from that head.
-- Lines 297–318 handle **open-set rejection**: refusing a photo that is not one of the 37 classes. `ood.json` says which score to use and the threshold. The saved choice is the **max-logit** score: the largest raw score before softmax.
+- Lines 287–293 compute the species. The final model has its own species head, so the species comes from that head.
+- Lines 301–324 handle **open-set rejection**: refusing a photo that is not one of the 37 classes. `ood.json` says which score to use and the threshold. The saved choice is the **max-logit** score: the largest raw score before softmax.
 
 $$
 s = \max_{k} z_k
@@ -121,11 +121,11 @@ s < 2.982 \;\Rightarrow\; \text{"not a cat or dog"}
 $$
 
   The threshold was picked on validation photos so that about 95% of real pets pass (`ood.json` key `target_tpr`). **TPR** (true-positive rate) is the share of real pets accepted. **FPR** (false-positive rate) is the share of non-pets wrongly accepted.
-- `_ood_score` (332–353) can compute five scores. It must match `src/calibrate_ood.py` exactly, or the threshold would mean nothing, and a test checks this (`run_tests.py` line 260).
-- Lines 320–330 return the label, the confidence, a two-level `hierarchy` (species, then breed) and the top-5 breeds.
+- `_ood_score` (338–359) can compute five scores. It must match `src/calibrate_ood.py` exactly, or the threshold would mean nothing, and a test checks this (`run_tests.py` line 260).
+- Lines 326–336 return the label, the confidence, a two-level `hierarchy` (species, then breed) and the top-5 breeds.
 - **Why:** an app that accepts any upload should not call a waterfall a Sphynx cat. This is the Part 1 extension, as the user sees it.
 
-**4. `stylize`, lines 357–386: one paint with exactly the weights the user typed.**
+**4. `stylize`, lines 363–392: one paint with exactly the weights the user typed.**
 
 - It copies the frozen baseline (`policy.baseline.replace(...)`) and changes only the steps, size and the two weights from the sidebar. Then `self.transfer.paint` runs Gatys style transfer.
 - **Gatys style transfer** starts from the photo and changes its *pixels* (not any network weights) with Adam. The goal is that VGG-19 sees the photo's content in layer conv4_2 and the painting's textures in five style layers. The texture is compared with **Gram matrices**: correlations between feature channels.
@@ -137,26 +137,26 @@ $$
   The first weight is the content weight and the second is the style weight, both from the sidebar.
 - **Why:** the assignment requires a manual mode for tuning by eye, with no search. That is how the baseline was chosen.
 
-**5. `generate` and `_style_file_for`, lines 388–452: the Generate button.**
+**5. `generate` and `_style_file_for`, lines 394–459: the Generate button.**
 
-- Lines 400–404 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
-- Line 405 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (445–452) maps the title back.
-- `mode="baseline"` (427–429) paints once with the frozen settings.
-- `mode="enhanced"` (431–439) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
+- Lines 406–410 take the frozen baseline. Steps and size come from the sidebar, which defaults to the frozen values.
+- Line 411 looks up the painting's file name. The app passes the painting's *title*, but the style classifier knows paintings by *file name*, so `_style_file_for` (452–459) maps the title back.
+- `mode="baseline"` (434–436) paints once with the frozen settings.
+- `mode="enhanced"` (438–446) runs the **classifier-guided candidate search** in `src/enhance.py`. There are 9 candidates: the style weight times 0.25, 1 or 4, combined with three ways to weight the style layers (uniform, fine, coarse). Each candidate is painted in full and scored, and the best score wins:
 
 $$
 J = \log p(\text{target painting} \mid \text{output}) + 16 \cdot \text{SSIM}(\text{output}, \text{photo})
 $$
 
   The first term is the style classifier's probability that the output comes from the chosen painting. **SSIM** (structural similarity) measures how much of the photo's structure survives, from 0 to 1. The number 16 is `mu_ssim` in `style_policy.json`.
-- Lines 440–443 are the **fallback**: if the search raises any error, the engine paints the plain baseline and sets `mode="baseline_fallback"` and `fallback_reason`.
+- Lines 447–450 are the **fallback**: if the search raises any error, the engine paints the plain baseline and sets `mode="baseline_fallback"` and `fallback_reason`.
 - **Gap:** the fallback calls `self.enhancer` again. If the error came from loading the style classifier (file missing, or an LFS pointer), the fallback fails the same way and no image comes back.
-- `packed` (407–425) gives both modes the same dictionary shape, which is the shape the app expects.
+- `packed` (413–432) gives both modes the same dictionary shape, which is the shape the app expects. Its `seconds` is the whole time the user waited: for enhanced mode the whole 9-paint search (`search_seconds`), not the winning candidate's single paint; `paint_seconds` keeps the single paint.
 - **Why:** the assignment says that only automatic, pre-fixed choices may vary per image. The candidate set, the 16 and the tie-break are all fixed in `style_policy.json`.
 
-**6. `model_card`, lines 209–261, and `match_style`, lines 458–478: what the app says is running, and Part 3.**
+**6. `model_card`, lines 209–265, and `match_style`, lines 465–485: what the app says is running, and Part 3.**
 
-- `model_card` builds three sentences (subject, style, features) from what is saved *inside* the checkpoints: test top-1 and macro-F1, the classifier's validation accuracy, and held-out **nDCG@5**. nDCG@5 is a ranking score from 0 to 1 that rewards putting the relevant paintings in the top 5. It is cached (`self._card`), because Streamlit reruns the whole page after every click.
+- `model_card` builds three sentences (subject, style, features) from what is saved *inside* the checkpoints and `ood.json`: test top-1 and macro-F1, the open-set rule (the max breed logit and its threshold), the classifier's validation accuracy, the frozen procedure (steps, size, trials; other sidebar values run a variant we did not evaluate), and **nDCG@5** on the held-out `final` split (`curator.pt` stores it under `test_metrics`). nDCG@5 is a ranking score from 0 to 1 that rewards putting the relevant paintings in the top 5. It is cached (`self._card`), because Streamlit reruns the whole page after every click.
 - `match_style` gives the curator the user's text and returns the top 5 paintings with their scores. The app then lets the user pick one and paint it through the normal Generate path.
 - **Why:** the Models tab proves which files are really running. Feature B is our Part 3 choice.
 
@@ -164,11 +164,9 @@ $$
 
 All of these are in `engine.py`. `app.py` must stay unmodified.
 
-1. **The rejection rule is called "MSP" when it is max-logit** (line 225). The Models tab says "rejects non-pets at MSP < 2.982". MSP (maximum softmax probability) is always between 0 and 1, so a threshold of 2.98 makes no sense for it. The real score is `maxlogit_breed` (`ood.json`).
-2. **TPR and FPR show as "nan%"** (lines 309–310). A refused photo's detail line reads `ood["tpr_at_threshold"]` and `ood["fpr_at_threshold"]`. `ood.json` names those keys `tpr_at_threshold_on_validation` and `fpr_at_threshold_on_calibration_ood`, so both fall back to `nan`.
-3. **The enhanced caption shows the wrong time.** The app's caption prints `seconds` (`app.py` line 254). For enhanced mode, that is the time of the *winning candidate's single paint* (`enhance.py` line 277), not the whole 9-paint search. The real time is in `search_seconds`, which the app never shows.
-4. **The trials slider goes to 50, but there are only 9 candidates.** Any value above 9 silently runs 9 (`enhance.py` lines 223–224).
-5. **The model name is shortened.** "CLIP ViT-B-32" (lines 256 and 473): the model actually loaded is `ViT-B-32-quickgelu` (`curator.py` line 41). This is minor.
+Fixed in R-28: the rejection rule is now called the max breed logit (it said "MSP"), a refused photo shows the real TPR and FPR from `ood.json` (it showed "nan%"), the enhanced result's `seconds` is the whole search (it was one paint), and the CLIP model is named `ViT-B-32-quickgelu` (OpenAI weights).
+
+1. **The trials slider goes to 50, but there are only 9 candidates.** Any value above 9 silently runs 9 (`enhance.py` lines 223–224). The Models tab's style line now says which values are the frozen procedure.
 
 Not display bugs, but worth knowing:
 - **An LFS pointer crashes the whole app at startup.** `app.py` line 685 calls `model_card()` outside the app's error guard, and `model_card` uses `torch.load` on any `.pt` file that exists. A pointer is a small text file, so `torch.load` fails and the page does not draw.
@@ -176,8 +174,8 @@ Not display bugs, but worth knowing:
 
 #### Likely defense questions
 
-1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 388–443 and `src/enhance.py` lines 202–294. Know the 9 candidates, the score, and the fallback gap.
-2. *"How does the app decide a photo is not a pet, and why is the threshold 2.98 and not a probability?"* See `engine.py` lines 297–353, `student/checkpoints/ood.json` and `src/calibrate_ood.py` line 268. The score is the max logit, and the "MSP" label on the Models tab is wrong.
+1. *"What happens, step by step, when I press Generate, and what if the search fails?"* See `engine.py` lines 394–450 and `src/enhance.py` lines 202–294. Know the 9 candidates, the score, and the fallback gap.
+2. *"How does the app decide a photo is not a pet, and why is the threshold 2.98 and not a probability?"* See `engine.py` lines 301–359, `student/checkpoints/ood.json` and `src/calibrate_ood.py` line 268. The score is the max logit, not a probability.
 3. *"Which files does the app need, and how do you know they are the frozen ones?"* See `engine.py` lines 56, 93, 140, 157, 176, 192 and `reports/FREEZE_after_review_fixes.json`. `python -m src.freeze_evidence --verify` compares the files with `FREEZE.json`, and three files differ from it today.
 
 ---
@@ -1082,7 +1080,7 @@ $$
 
 In words: 1 if the first result is relevant, 0.5 if the first relevant one is second, and so on.
 
-Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:458`). `tests/run_tests.py` lines 120–146 check these formulas against values worked out by hand.
+Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:465`). `tests/run_tests.py` lines 120–146 check these formulas against values worked out by hand.
 
 Course link: **not from the course**. nDCG, MRR and AP are standard ways to score a ranked list, used in search engines. They reward putting the right items near the top, which plain accuracy cannot measure.
 
