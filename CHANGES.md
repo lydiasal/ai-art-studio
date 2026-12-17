@@ -4,3 +4,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 
 | ID | What changed | Why | Old → new number | Approved by |
 |---|---|---|---|---|
+| R-25 | run_all.sh refuses to retrain (all, part1, part2, part3) once the project is frozen, unless ALLOW_RETRAIN=1; header rewritten | the header promised to stop for the human steps, but it would retrain and overwrite the frozen files | – | May |
