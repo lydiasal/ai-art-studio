@@ -891,7 +891,7 @@ def part2(doc: Doc) -> None:
         "quantities the search optimises are disqualified as evidence, which leaves human "
         "judgement as the most direct measure available. A blinded study was therefore "
         "set up: all 20 pairs, the two outputs side by side as **A** and **B** with the "
-        "method hidden, three forced choices per pair (which keeps the photograph better, "
+        "method hidden, three questions per pair, each answered A, B or tie (which keeps the photograph better, "
         "which looks more like the painting, which is preferred overall), and the key "
         "written to a separate file.\n"
     )
@@ -919,6 +919,12 @@ def part2(doc: Doc) -> None:
             "writing them down. The raw ballots and key of that attempt are kept in "
             "`reports/preference_study_attempt1/` so the claim can be checked.\n"
         )
+    else:
+        # The first attempt's folder is not in the repo. Say so instead of silently
+        # dropping the paragraph (R-02); what the paragraph says is settled after the rating.
+        doc.missing("the first, discarded attempt of the preference study "
+                    "(`reports/preference_study_attempt1/results.json` is not in this copy)",
+                    "copy reports/preference_study_attempt1/ from the machine that holds it")
     doc.add(
         "**The corrected design**, in `reports/preference_study/`, fixes both: the "
         "assignment is now balanced by construction — exactly 10 of the 20 items have the "
@@ -929,14 +935,15 @@ def part2(doc: Doc) -> None:
     if pref:
         p = pref["protocol"]
         doc.add(f"Results, collected under that design ({p['caveat']}):\n")
-        doc.table(["question", "enhanced preferred", "baseline preferred", "ties",
-                   "sign-test p"],
+        doc.add(f"Pooled by item ({p['pooling']})\n")
+        doc.table(["question", "items: enhanced preferred", "items: baseline preferred",
+                   "items with no majority", "sign-test p (over items)"],
                   [[p["questions"][q], v["enhanced_preferred"], v["baseline_preferred"],
-                    v["ties"], f"{v['p_value_sign_test']:.3f}"]
+                    v["no_majority"], f"{v['p_value_sign_test']:.3f}"]
                    for q, v in pref["pooled"].items()])
         agree = pref.get("inter_rater_agreement")
         if agree:
-            doc.table(["question", "raw agreement between raters"],
+            doc.table(["question", "raw agreement between raters (mean over pairs)"],
                       [[q, pct(v["raw_agreement"], 0)] for q, v in agree.items()])
         for rater, row in pref.get("raters", {}).items():
             bias = row.get("position_bias_check", {})
