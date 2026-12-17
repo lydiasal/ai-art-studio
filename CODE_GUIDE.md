@@ -950,10 +950,11 @@ $$
 | Lines 383–385: all figures come from `build_figures.py` | `style_grid/`, `candidate_sheets/`, `eval20/` and `optimizer_comparison.jpg` are written by `tune_style.py`, `tune_enhance.py`, `run_eval20.py` and `compare_optimizers.py`. |
 | Line 391 (and README 133): the 20 photos are "read by exactly one script" | `preference_study.py:76–78` and `calibrate_ood.py:47` read them too. |
 
-Two code comments are also wrong in the same way:
+Three code comments are also wrong in the same way:
 
 - `enhance.py:1–24` describes the old design.
-- `nst.py:154–156` (copied into the report) says L-BFGS "stalls" at large weights. The saved losses show it moved far from the starting photo (`optimizer_comparison.json` → `runs`).
+- `nst.py:154–156` says L-BFGS "stalls" at large weights. The saved losses show it moved far from the starting photo (`optimizer_comparison.json` → `runs`).
+- `compare_optimizers.py:7–10` (docstring) gives the same "stalls" explanation. Its `conclusion` string (134–138), saved into `optimizer_comparison.json`, is typed text written whatever the data; the report no longer prints it, and builds its §2.2 conclusion from `verdict` instead.
 
 ---
 

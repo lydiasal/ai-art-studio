@@ -637,18 +637,29 @@ def part2(doc: Doc) -> None:
     if not optcmp:
         doc.missing("the optimiser comparison", "python -m src.compare_optimizers")
     else:
+        top = max(r["style_weight"] for r in optcmp["runs"])
+        top_cl = {(r["optimizer"], r["content"]): r["content_loss"] for r in optcmp["runs"] if r["style_weight"] == top}
+        top_pairs = sorted({c for _, c in top_cl}); n_lb_more = sum(top_cl["lbfgs", c] > top_cl["adam", c] for c in top_pairs)
+        lb_cl, ad_cl = (sum(top_cl[o, c] for c in top_pairs) / len(top_pairs) for o in ("lbfgs", "adam"))
         doc.add(
-            "L-BFGS is the usual choice for this method, and it was the first one tried. "
+            "L-BFGS is the usual choice for this method. "
             "On the development set it produced something impossible: as the style weight "
             "*increased*, the achieved style loss sometimes *increased* too, and images at "
             "the largest weight looked **less** stylised than at a smaller one. A larger "
             "weight cannot make the objective's own style term worse, so this had to be the "
             "optimiser, not the loss.\n\n"
-            "The explanation is that the gradient magnitude scales with the style weight, "
-            "so a strong-Wolfe line search starting from a fixed unit step either overshoots "
-            "or refuses to move, and the run stalls near its initialisation. The two "
-            "optimisers were therefore compared directly on the same pairs, step count and "
-            "resolution:\n"
+            "We did not log the line search, so we cannot say exactly why. "
+            + (f"The logged losses do not show a stall: at the largest weight L-BFGS's logged "
+               f"content loss is on average larger than Adam's ({num(lb_cl, 3)} against "
+               f"{num(ad_cl, 3)}; larger on {n_lb_more} of the {len(top_pairs)} pairs). " if lb_cl > ad_cl else
+               f"At the largest weight L-BFGS's mean logged content loss is {num(lb_cl, 3)}, "
+               f"against Adam's {num(ad_cl, 3)}. ")
+            + "Two features of our set-up may contribute: we run one L-BFGS iteration per "
+            "step and clamp the pixels to [0, 1] after each step outside the optimiser, which "
+            "invalidates L-BFGS's curvature memory. The losses we log are also those of the "
+            "last loss evaluation, which for L-BFGS may be a line-search trial point rather "
+            "than the final image. The two optimisers were compared directly on the same "
+            "pairs, step count and resolution:\n"
         )
         doc.table(["content photo", "optimiser", "style weight", "content loss",
                    "style loss", "seconds"],
@@ -660,7 +671,14 @@ def part2(doc: Doc) -> None:
                     f"**{'yes' if v['monotonic_in_style_weight'] else 'no'}** "
                     f"({len(v['violations'])} violations), "
                     f"{v['mean_seconds_per_image']:.0f} s per image.")
-        doc.add(f"\n{optcmp['conclusion']}\n")
+        vd = optcmp["verdict"]
+        if vd["adam"]["monotonic_in_style_weight"] and not vd["lbfgs"]["monotonic_in_style_weight"]:
+            doc.add(f"\nAdam is used for the baseline because, in this set-up, its achieved "
+                    f"style loss falls as the style weight rises, while L-BFGS's does not; "
+                    f"L-BFGS is also "
+                    f"{'slower' if vd['lbfgs']['mean_seconds_per_image'] > vd['adam']['mean_seconds_per_image'] else 'no faster'}"
+                    f" per image here ({vd['lbfgs']['mean_seconds_per_image']:.0f} s against "
+                    f"{vd['adam']['mean_seconds_per_image']:.0f} s).\n")
         doc.figure("optimizer_comparison.jpg",
                    "The same pairs under both optimisers. L-BFGS loses stylisation at the "
                    "largest style weight instead of gaining it.")

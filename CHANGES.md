@@ -27,3 +27,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-50 | build_report.py docstring and notebooks/README.md: "every number comes from a file" → "most numbers are read from the JSON results; a few are written into build_report.py" | the claim was false | – | May |
 | R-59 | Part 4 Subject row: "per-class scores" → "the five most likely breeds with their probabilities" | the engine returns the top 5 only | – | May |
 | R-11 | §1.2/§1.5: no "second rejection signal"; validation 2 of 738; gap 21 test images; 99% → validation; (19 images); species scores beat softmax not max-logit | false claim was the reason given for shipping the hierarchical model | "about 99% of test" → 99.7% of validation | May |
+| R-39 | §2.2 'stalls' explanation replaced by the softened, logged-loss wording; JSON 'conclusion' no longer printed | contradicted by the report's own losses | – | May |
