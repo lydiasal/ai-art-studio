@@ -697,7 +697,7 @@ A check whose input is missing is "not checked", never a pass.
 | On-screen text in the real app, seen by a person (the test suite and every engine method are **done**, `checks/out/stage2_real_weights_summary.md`) | a person at the inputs machine | R-15, R-28, R-43, R-58 |
 | Every app tab by a person, with screenshots; Generate only after the blind rating | a person at the inputs machine | R-15, R-28 |
 | Part 3's first run (the source of the story in §3.3) | agent logs or transcripts, if any, and T12 | R-07 |
-| Whether today's hashes reproduce the recorded 11 groups / 23 images | nothing missing; not run yet (R-23 step 1 adds it) | R-23 |
+| Whether today's hashes reproduce the recorded 11 groups / 23 images | **done 17 December:** yes, exactly (11 groups, 23 images, split sizes 2942 / 738 / 3669), with Pillow 13.0 (`review/safe-to-rerun.md`) | R-23 |
 | The border colour numbers in §2.9 | nothing missing (PIL and the paintings are here); not run yet | R-54 |
 
 The duplicate check across trainval and the official test split is now **done** (R-23). Whether any trainval pair straddles train and validation would need `data/pets_splits.json`, but the shortcut missed none of the 13 pairs, so the recorded groups already hold them.

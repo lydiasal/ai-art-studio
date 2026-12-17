@@ -39,5 +39,8 @@ The plan we follow is `review-workflow-plan.md` in our course folder (not in thi
 | `timeline.md` | the draft's dates as recorded, for us to complete | 2 |
 | `inputs.md` | the inputs the checks need, where they are, and what to ask Lydia for | 2 |
 | `question-bank-seeds.md` | defense questions found while reviewing (no 20-photo results) | 2 |
+| `safe-to-rerun.md` | which scripts are safe to rerun and which are never rerun, written before Stage 3 | 3 |
+| `frozen-hashes.json`, `checks/frozen_hashes.py` | our own fingerprints of the frozen files; run `python3 review/checks/frozen_hashes.py verify` after every merge | 3 |
+| `checks/fix_R-*.py` / `.sh` | the check that shows a fix works; someone other than the fixer reruns it before merging | 3 |
 
 The code guide is `CODE_GUIDE.md` at the repo root, not here, because it may be submitted once checked.
