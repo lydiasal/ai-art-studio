@@ -306,7 +306,7 @@ That is 512 weights for each of the 37 breeds, plus one bias per breed.
 
 Calling `model.train()` normally switches *every* layer to training mode. So a "frozen" backbone would still change its BatchNorm statistics to fit the pet photos. This override puts the BatchNorm layers of all frozen stages (plus the stem, `conv1`/`bn1`) back into eval mode. For the baseline (`unfreeze == 0`), it puts the whole backbone in eval mode (line 94).
 
-*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:601-607` checks it.
+*Why:* without this, the frozen baseline is not really frozen, and the baseline-vs-fine-tuned comparison is unfair. The test at `tests/run_tests.py:602-608` checks it.
 
 *Course:* Lecture 4 (CNNs) §6 "Normalization layers" (running averages at test time), and the Tutorial 6 practical rule "Frozen backbone ⇒ `eval()` mode", in the notes at ch05 §8b.
 
@@ -324,7 +324,7 @@ This makes two groups for the optimiser: the heads with `head_lr`, and the unfro
 
 #### Likely defense questions
 
-1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:601-607`.
+1. *"What exactly is frozen in your baseline, and how do you know BatchNorm did not drift?"* → `set_unfreeze` (lines 67–76), the `train()` override (lines 78–95), and the test at `tests/run_tests.py:602-608`.
 2. *"How many parameters does each model train?"* → The head is 18,981; `layer4` adds about 8.4 million. `n_trainable()` (line 122) computes it, and W&B logs it as `n_trainable_params` (`train_analyzer.py:179`).
 3. *"Why does the backbone get a smaller learning rate?"* → `param_groups` (lines 110–120); Tutorial 6.
 
@@ -633,7 +633,7 @@ It reads and writes no files. **Safe to rerun: yes.**
 | `data_pets.py` is a library with "no side effects" (line 129) | `build_splits()` writes `data/pets_splits.json` when it is missing (lines 172–176). `run_all.sh` runs the file as a script. |
 | `analysis_part1.py` "reads the JSON the experiments wrote" (line 131) | It reads the saved test logits (`.pt`) and `data/pets_splits.json` (lines 144–151). |
 | `data_pets.py` "perceptual-hashes every image" (line 148) | Only the trainval images (line 127). Test images are never compared. |
-| Data tests protect "duplicate groups intact" (line 303) | `tests/run_tests.py:467-474` only checks two made-up hashes, not the real split. |
+| Data tests protect "duplicate groups intact" (line 303) | `tests/run_tests.py:468-475` only checks two made-up hashes, not the real split. |
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
@@ -770,7 +770,7 @@ $$
 
 #### Likely defense questions
 
-1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`).
+1. *"How do you make sure VGG does not learn, and what does get gradients?"* → nst.py:104–106 (eval mode, no gradients on weights), 227 (the canvas needs gradients), 234 (the optimiser gets only `[canvas]`). The test `backbone_is_frozen_but_pixels_receive_gradient` (`tests/run_tests.py:316–327`) checks all three: frozen weights, eval mode, and a gradient on the pixels.
 2. *"What is a forward hook and why use it?"* → nst.py:110–121 and 123–130. Hooks copy each layer's output in one pass; the assignment requires them.
 3. *"Why does a Gram matrix capture style but not layout, and why divide by C·H·W?"* → nst.py:73–81; lecture Ch5 §9 shuffle example. Also know the extra division by C² at line 249.
 
@@ -796,7 +796,7 @@ $$
 
 - `STYLE_WEIGHT_MULTIPLIERS = (0.25, 1.0, 4.0)` scale the baseline style weight (1e6).
 - `LAYER_PROFILES` re-weight the five style layers. `fine` gives more weight to conv1_1 and conv2_1 (small strokes). `coarse` gives more weight to conv4_1 and conv5_1 (bigger shapes). `uniform` is the baseline.
-- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:636–644).
+- 3 multipliers × 3 profiles = 9 candidates. The profile weights add up to 5, 5.25 and 5.25, so `fine` and `coarse` are also 5% stronger overall. This known confound is recorded in the tests (tests/run_tests.py:637–645).
 - **Course:** Ch5 §9. The per-layer weights are the lecture's w_l, and "matching higher layers reproduces larger structures" is the reason the profiles exist.
 
 **3. `EnhancementPolicy.candidates` (lines 91–117): the 9 settings, in a fixed order.** It builds every (profile, multiplier) pair by copying the baseline config with a new style weight and new layer weights. Then it orders them round-robin: all ×1 first (so the baseline `uniformx1` is first), then ×0.25, then ×4. That way, if the app's slider asks for fewer trials, any prefix still covers all three profiles.
