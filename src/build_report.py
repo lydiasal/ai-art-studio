@@ -552,8 +552,16 @@ def part1(doc: Doc) -> None:
             f"**Protocol.** In-distribution: {proto['in_distribution_selection']} for "
             f"choosing, {proto['in_distribution_heldout']} for reporting. "
             f"Out-of-distribution: {proto['ood_calibration']} for choosing, "
-            f"{proto['ood_heldout']} for reporting. The threshold is set to keep "
-            f"{pct(proto['target_tpr'], 0)} of genuine pet photos. {proto['note']}.\n"
+            f"{proto['ood_heldout']} for reporting. The threshold is set so that "
+            f"{pct(proto['target_tpr'], 0)} of *validation* pet photos are accepted. "
+            f"{proto['note']}.\n"
+        )
+        doc.add(
+            "The threshold file `ood.json` changed after the Part 2 evaluation (between the "
+            "last two freeze records). The current file takes an actual validation score as "
+            "the threshold (`method=\"lower\"`). The regeneration also re-scored the 20 "
+            "personal photos; the script scores them only after the score and threshold are "
+            "fixed.\n"
         )
         doc.add(
             "*Why these five scores, and why the softmax one is the weakest.* A softmax "
@@ -577,17 +585,42 @@ def part1(doc: Doc) -> None:
                    for k, v in ood["selection"].items()])
         doc.add(f"**Selected:** `{ood['selected']['score']}` at threshold "
                 f"{num(ood['selected']['threshold'])}.\n")
+        sel = ood["selection"]
+        chosen = sel[ood["selected"]["score"]]
+        low = min(sel, key=lambda k: sel[k]["calib_fpr"])
+        doc.add(
+            "The rule picks the score with the highest AUROC on the selection data (validation "
+            "pets against Places365 subset A), so it uses no held-out data."
+            + (f" `{low}` would have given a lower false-accept rate on the calibration data "
+               f"at this operating point ({pct(sel[low]['calib_fpr'])} against "
+               f"{pct(chosen['calib_fpr'])}), but a slightly lower AUROC."
+               if low != ood["selected"]["score"] else "") + "\n"
+        )
         held = {k: v for k, v in ood["heldout"].items() if k != "always_accept"}
         doc.table(["held-out evaluation", "AUROC", "TPR (pets kept)",
                    "FPR (non-pets accepted)"],
                   [[OOD_LABELS.get(k, k.replace("_", " ")), num(v.get("auroc")), pct(v.get("tpr")),
                     pct(v.get("fpr"))] for k, v in held.items()])
+        test_tpr = ood["heldout"]["places_subset_b"]["tpr"]
+        n_test = stats["splits"]["test"]["n_images"] if stats else None
+        doc.add(
+            f"On the test split the same threshold keeps only {pct(test_tpr)} of pet photos"
+            + (f" ({round((1 - test_tpr) * n_test)} of {n_test} refused)" if n_test else "")
+            + f", below the {pct(proto['target_tpr'], 0)} target. This is probably because the "
+            f"validation split also picked the epoch and the model, so its pets look slightly "
+            f"more confident than unseen ones, and a threshold set there is a little too "
+            f"strict. This is the extension's main cost.\n"
+        )
         doc.add(
             "`always_accept`, the behaviour of an ordinary closed-set classifier, is the "
             "baseline: it keeps 100% of pets and also accepts 100% of non-pets, so its "
             "AUROC is 0.5 by construction and it is not listed in the table above. "
             "Flowers102 is reported separately on purpose — it is a source the threshold "
-            "was never calibrated against, so it is the real generalisation claim.\n"
+            "was never calibrated against, so it is the real generalisation claim. Both "
+            "held-out sources are far from pets (scenes and flowers). Apart from the parrot "
+            "photos among the personal photos below, which are checked only qualitatively, we "
+            "did not test other animals, which are probably the most likely false accepts in "
+            "practice.\n"
         )
         doc.figure("part1_ood.png", "Open-set rejection: the five scores compared, and the "
                                     "held-out operating point.")
@@ -618,7 +651,8 @@ def part1(doc: Doc) -> None:
                 f"person, with the animal small and partly occluded, which is exactly the "
                 f"regime a classifier trained on Oxford-IIIT Pet's centred animal portraits "
                 f"has not seen. It also illustrates the cost of the operating point — "
-                f"choosing a threshold that keeps 95% of clean pet photographs necessarily "
+                f"choosing a threshold that keeps {pct(proto['target_tpr'], 0)} of validation pet "
+                f"photographs ({pct(ood['heldout']['places_subset_b']['tpr'])} on test) necessarily "
                 f"rejects some cluttered ones.\n"
             )
             doc.figure("part1_ood_personal.png",
