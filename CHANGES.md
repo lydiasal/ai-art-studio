@@ -18,3 +18,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-20 | §1.1 transforms: both strengths, each model's strength from config.aug, eval resize 255 px | described the baseline's augmentation for all models | 256 px → 255 px | May |
 | R-21 | per-class and confusion figures load the flat fine-tuned model's logits; constrained layout | figures showed the hierarchical model under the flat model's table | – | May |
 | R-34 | §1.2 training paragraph + settings table from each model's config; §1.5 second-head sentence | the report never said how the models were trained | – | May |
+| R-51 | Part 1 labels: "MSP, same model (Places B)", "app model, extension", loss-panel title, unfrozen-stages legend | labels confused which model is which | – | May |
