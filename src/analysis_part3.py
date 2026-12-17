@@ -139,6 +139,33 @@ def main() -> None:
             print(f"[final] {name:22s} Δ nDCG@5 {ci['mean']:+.4f} "
                   f"95% CI [{ci['lo']:+.4f}, {ci['hi']:+.4f}]")
 
+        # ---- the tag-word partition, one component at a time (R-12) ----
+        # Does ensembling alone (which never sees the tags) show the same pattern? And do the
+        # groups simply differ in difficulty? The same steps are shown at raw CLIP's median.
+        nd = {name: {r["id"]: r["ndcg_at_5"] for r in rows} for name, rows in by_cand.items()}
+
+        def steps(qids: list[str]) -> dict:
+            mean = lambda name: float(np.mean([nd[name][i] for i in qids]))  # noqa: E731
+            return {"n_queries": len(qids), "raw_clip_ndcg_at_5": mean("baseline"),
+                    "ensembling_minus_raw_clip": mean("prompt_ensemble") - mean("baseline"),
+                    "tag_blend_minus_ensembling": mean("ensemble_tag_blend") - mean("prompt_ensemble")}
+
+        if {"prompt_ensemble", "ensemble_tag_blend"} <= set(nd) and "final" in out["tag_overlap"]:
+            median = float(np.median(list(nd["baseline"].values())))
+            hard = [i for i in sorted(nd["baseline"]) if nd["baseline"][i] < median]
+            easy = [i for i in sorted(nd["baseline"]) if nd["baseline"][i] >= median]
+            out["components_by_query_group_on_final"] = {
+                "tag_word": {k: steps(v["query_ids"]) for k, v in out["tag_overlap"]["final"].items()},
+                "raw_clip_median": median,
+                "difficulty": {"raw_clip_below_median": steps(hard),
+                               "raw_clip_at_or_above_median": steps(easy)},
+            }
+            for part in ("tag_word", "difficulty"):
+                for key, g in out["components_by_query_group_on_final"][part].items():
+                    print(f"[final] {key:28s} n={g['n_queries']:2d} raw {g['raw_clip_ndcg_at_5']:.4f} "
+                          f"ensembling {g['ensembling_minus_raw_clip']:+.4f} "
+                          f"tag blend step {g['tag_blend_minus_ensembling']:+.4f}")
+
     # ---- do the two held-out splits really disagree? ----
     if {"test", "final"} <= set(out["splits"]):
         a = out["splits"]["test"]["metrics"]["ndcg_at_5"]["bootstrap"]
