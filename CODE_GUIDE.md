@@ -183,7 +183,7 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 566, 687, 759–760). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 567, 688, 760–761). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
 **`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays.
 
@@ -481,7 +481,7 @@ This mode takes `study.best_trial.params` and trains once more with them. It sav
 
 **5. The summary JSON: lines 119–138.**
 
-It writes the space, the sampler, the pruner, and every trial's state, value and settings. **Known bug:** `n_completed` (line 119) counts trials that have a value. But Optuna also stores a value for pruned trials (their last reported score). So the JSON says 30 completed, while the real count is **13 completed, 17 pruned**. The report repeats the wrong 30.
+It writes the space, the sampler, the pruner, and every trial's state, value and settings. **Known bug:** `n_completed` (line 119) counts trials that have a value. But Optuna also stores a value for pruned trials (their last reported score). So the JSON says 30 completed, while the real count is **13 completed, 17 pruned**. The report and the search-history figure count the `state` fields instead (R-19).
 
 **Also worth knowing:** trials 23, 27 and 29 all tied at the best value, 0.93089 (= 687 of 738 validation photos). Optuna returns the first one, trial 23. The three differ by nothing measurable.
 

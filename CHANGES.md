@@ -14,3 +14,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-45 | test guards reject LFS pointers; the stats test SKIPs without data/pets_splits.json instead of writing one; README Tests note | tests FAILed or wrote a split file where they promise SKIP | no-weights run: 1 FAIL → 0 from this entry (generate_falls_back is R-43) | May |
 | R-56 | the VGG frozen-backbone test also asserts eval mode | the report's "a unit test asserts both" was half true | – | May |
 | R-18 | §1.3 gain-share sentence computed from part1_analysis.json, with the mapping sensitivity | "essentially all" was false | "essentially all" → 49 of 64 (77%); "two thirds" → 68% | May |
+| R-19 | §1.4 budget from trial states, floats to 3 significant digits; Optuna figure draws each trial once | n_completed counts pruned trials; pruned plotted twice | 30 completed → 13 completed, 17 pruned | May |

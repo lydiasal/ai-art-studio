@@ -106,16 +106,20 @@ def optuna_figures() -> None:
         return
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.2))
     values = [t["value"] for t in trials]
-    numbers = [t["number"] for t in trials]
-    axes[0].scatter(numbers, values, s=18, color=ENH_C)
-    best = np.maximum.accumulate(values)
-    axes[0].plot(numbers, best, color="#2f6f8c", label="best so far")
-    pruned = [t["number"] for t in data["trials"] if t["state"] == "PRUNED"]
+    # Optuna also stores a value for a pruned trial (its last report), so split by state:
+    # each trial is drawn once, and "best so far" counts completed trials only.
+    done = [t for t in trials if t["state"] == "COMPLETE"]
+    axes[0].scatter([t["number"] for t in done], [t["value"] for t in done], s=18,
+                    color=ENH_C, label=f"completed ({len(done)})")
+    axes[0].plot([t["number"] for t in done], np.maximum.accumulate([t["value"] for t in done]),
+                 color="#2f6f8c", label="best so far (completed)")
+    pruned = [t for t in trials if t["state"] == "PRUNED"]
     if pruned:
-        axes[0].scatter(pruned, [min(values)] * len(pruned), marker="x", s=16,
-                        color="#999999", label=f"pruned ({len(pruned)})")
+        axes[0].scatter([t["number"] for t in pruned], [t["value"] for t in pruned],
+                        marker="x", s=16, color="#999999",
+                        label=f"pruned ({len(pruned)}, at last value)")
     axes[0].set(xlabel="trial", ylabel="validation top-1", title="Optuna search history")
-    axes[0].legend(fontsize=7)
+    axes[0].legend(fontsize=7, loc="lower right")
 
     lrs = [t["params"]["head_lr"] for t in trials]
     axes[1].scatter(lrs, values, s=20, c=[t["params"]["unfreeze"] for t in trials],
