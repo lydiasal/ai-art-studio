@@ -606,8 +606,8 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 
 **`src/analysis_part1.py`** computes the report's statistics: the McNemar test, per-class changes, the most-confused breed pairs, and the split into breeds that do or do not have an ImageNet class. **McNemar's test is not from the course.** It looks only at the photos where exactly one of the two models is right, and asks whether that split is too lopsided to be chance.
 
-- **Reads:** `student/checkpoints/*_test_logits.pt`, `student/checkpoints/analyzer_finetune.pt` (only for the hierarchy part) and `data/pets_splits.json`. It does **not** read report JSON.
-- **Writes:** `reports/part1_analysis.json`.
+- **Reads:** `student/checkpoints/*_test_logits.pt`, `student/checkpoints/<finetuned>.pt`, i.e. `analyzer_final.pt` in the hierarchical run (`analysis_part1.py:240`), and `data/pets_splits.json`. It does **not** read report JSON.
+- **Writes:** `reports/part1_analysis.json`, or the file given with `--out`. Rerun only with `--out` to a new file; the default overwrites `reports/part1_analysis.json`, which is evidence.
 - **Safe to rerun?** **Yes.** It is deterministic and rewrites only that report file. It needs the real LFS logits, though.
 - **Missing step:** `reports/part1_analysis_hierarchical.json` comes from the same script with `--finetuned analyzer_final --out reports/part1_analysis_hierarchical.json`. `run_all.sh` (line 65), README and `notebooks/README.md` run it after the flat analysis.
 - **Hand-made mapping:** the ImageNet mapping (lines 40–78) was made by hand. Be ready to defend Egyptian Mau → "Egyptian cat" and American Pit Bull Terrier → "American Staffordshire terrier".
@@ -619,6 +619,14 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 - `seed_everything` seeds the random number generators of Python, NumPy and torch.
 
 It reads and writes no files. **Safe to rerun: yes.**
+
+### Known gaps in Part 1 (open review items)
+
+These are open problems from the review (`review/problems/RANKED.md`). Delete a line once its fix is merged.
+
+- **R-21, per-class and confusion figures.** `build_figures.py:130` plots `analyzer_final_test_logits.pt`, the hierarchical model, while the table next to them is about the flat fine-tuned model (`analyzer_finetune`).
+- **R-31, the open-set threshold.** It keeps 92.4% of the test pets, not the 95% it was set for on validation (`reports/ood_calibration.json`). `ood.json` was regenerated after the Part 2 evaluation, and no animal non-pets were tested.
+- **R-44, run order.** README, `run_all.sh` and `notebooks/README.md` give different run orders. The README has no command for `part1_analysis_hierarchical.json`, `calibrate_ood` draws different Places365 subsets if `data/dev_content_reserved.json` is missing, and `tune_enhance render` crashes.
 
 ---
 
@@ -936,6 +944,28 @@ $$
 
 ---
 
+### Known stale comments in frozen files
+
+These files are in the FREEZE records (or are frozen data), so even a comment edit would change their fingerprint. Their wrong text stays, and this table gives the correct statement.
+
+| Where | What it says | What is true |
+|---|---|---|
+| `enhance.py:1–24` (module docstring) | The first design: a short screening run, then the score log p − λ · (content distance ÷ the baseline's). | The final design (`EnhancementPolicy`, lines 58–89; `enhance()`, lines 245–247): all 9 candidates are painted at full settings, with no screening, and scored by log p(target painting) + μ · SSIM(output, photo), with μ = 16. |
+| `enhance.py:51–54` | Narrower multipliers (half and double) "produced candidates that were hard to tell apart on the development set". | No saved run with 0.5 or 2 exists, so the repo has no evidence for this. |
+| `enhance.py:73–74` | Absolute SSIM "doubles agreement with a human pick of the best candidate (4/6 against a 1/3 chance rate)". | 4 of 6 is agreement on the multiplier only; on the exact candidate it is 0 of 6 (`review/checks/mu_recompute.py`). The picks in `reports/human_candidate_picks.json` were made by the implementing agent (its `disclosure` field), not by an independent person (R-03). |
+| `enhance.py:79` | The short run "agreed with the full run's winner on only a third of the pairs". | `reports/enhance_tuning.json` → `screening_validity`: top-1 agreement ranges from 1/6 to 5/6 (mean 0.52) over the 7 λ values. |
+| `style_classifier.py:19–25` | A crop takes the split of the tile its centre is in, "so no validation crop region was ever trained on". | Crops are 18–45% of the painting's side and tiles 25%, so training crops centred next to a validation tile overlap it. The same split also chose the best epoch, so the validation accuracy is optimistic (R-14). |
+| `style_classifier.py:27–28`, and `:280` (the `negatives` text saved in `reports/style_classifier.json`) | The photograph class is Pet training images plus "Part-2 development photos". | The code (lines 81–120) takes 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes, and skips the development photos by their Places365 index. If `data/places365` was missing at training time, it silently used Pets only (lines 105–106); the team confirms which (R-14). |
+| `metrics_style.py:1–8` | "Every metric here is deliberately disjoint from the objective." | Not SSIM: `ssim()` is inside the final objective (`enhance.py:218`, `245–247`). The other metrics are outside it. |
+| `metrics_style.py:78` | SSIM is "hand-rolled (scikit-image is not allowed)". | scikit-image is in the course environment file. SSIM was written by hand by choice (R-46). |
+| `run_eval20.py:44–45` | "Eight different paintings are used." | `ASSIGNMENT` uses 11 different paintings (still at least 5). |
+| `nst.py:52–55` | The aspect cap exists because "most of the evaluation photographs are 945x2048". | True (15 of the 20, `eval/content20_manifest.json`). But it shows that the 1.6 cap was set with the final photos' format in mind, one of the choices that took them into account (R-06). |
+| `nst.py:154–156` | L-BFGS's "line search stalls at large weights". | The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is on average larger than Adam's (0.337 against 0.301; larger on 2 of the 3 pairs) (`reports/optimizer_comparison.json` → `runs`). The line search was not logged, so the cause is not known (R-39). |
+| `eval/feature_b_queries.json` → `about` | All judgments were written "BEFORE any CLIP model was run"; "the test split is touched only for the final reported comparison". | The `final` queries were "written later", after the first run (the same text says so). `test` was scored under the earlier, flawed protocol and again in the saved run. Who wrote the queries, and with what on screen, is not recorded; the team confirms (R-05). |
+| `student/checkpoints/style_policy.json` → `notes` | `evaluation_content`: the 20 photos were "never used for tuning, classifier training or method development". `baseline_selection`: "chosen by visual inspection". | No model or setting was trained or tuned on the 20 photos, but three choices took them into account: the development scene types (`build_dev_content.py:26`), the aspect cap (`nst.py:52–55`) and the photo–painting pairing (`run_eval20.py:44–47`) (R-06). Who chose the baseline weight from the strips is not recorded; the team confirms (R-04). |
+
+---
+
 ### Where `EXPLAINER.md` is wrong about these files
 
 | EXPLAINER says | What the code shows |
@@ -1236,7 +1266,7 @@ A bootstrap resamples the 20 queries with replacement 20,000 times, and the spre
 
 - **EXPLAINER.md:326** says `curator.pt` holds "CLIP gallery embeddings plus the chosen retrieval configuration". Wrong: no embeddings are saved (`run_feature_b.py:204-217`). The engine recomputes them at load time. The file is only 5,285 bytes (`FREEZE.json`), far too small for 20 vectors of 512 numbers.
 - **EXPLAINER.md:252–253** says `run_feature_b.py` "scores the held-out splits once". Wrong: each run scores `final` for all 5 candidates (lines 189–199), and the report says `test` was also scored under the earlier, flawed protocol.
-- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, both 95% intervals include zero, and report §3.5 says the data cannot tell tag-word overlap from query difficulty.
+- **EXPLAINER.md:72–73** says "Part 3 worked". Too strong: the gain is −0.012 on `test` and +0.061 on `final`, and both 95% intervals include zero. Report §3.5 blames most of it on tag-word overlap, but the saved data cannot separate that from query difficulty (R-12). Too strong: the gain is −0.012 on `test` and +0.061 on `final`, both 95% intervals include zero, and report §3.5 says the data cannot tell tag-word overlap from query difficulty.
 - **EXPLAINER.md:257–260**: the diagram draws `ArtEngine.match_style()` below `analysis_part3.py`, as if the app used the analysis. It does not; the app reads only `curator.pt`.
 
 Code comments the examiners may read that also disagree with the results:
@@ -1251,4 +1281,4 @@ The method is simple and in line with the assignment: frozen CLIP, plus prompt e
 - how the pairwise hinge loss links to the course's triplet loss;
 - where cross-validation is real (fusion, head) and where it is not (the tag weight).
 
-The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound: prompt ensembling shows the same tag-word pattern as the tag blend, so the data cannot tell tag-word overlap from query difficulty.
+The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound argument. The tag-word split does not isolate the tag blend: prompt ensembling, which never sees the tags, shows the same pattern, and the tag-word queries are also the harder ones for raw CLIP. With 20 queries per split, the data cannot tell a lexical-overlap effect from a difficulty effect (R-12). The weakest points to prepare for are the unsaved "0.729" number, and the §3.5 confound: prompt ensembling shows the same tag-word pattern as the tag blend, so the data cannot tell tag-word overlap from query difficulty.
