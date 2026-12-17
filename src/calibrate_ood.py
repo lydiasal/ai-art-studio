@@ -12,7 +12,7 @@ own outputs. Five scores are compared, including two that exploit the hierarchy:
 
     msp_breed       max softmax probability over the 37 breeds (the standard baseline)
     maxlogit_breed  max pre-softmax logit
-    energy_breed    -logsumexp(logits), the energy score (Liu et al., 2020)
+    energy_breed    logsumexp(logits), the negative energy (Liu et al., 2020)
     msp_species     max softmax probability of the species head
     hierarchy_prod  msp_breed * msp_species — the two levels must agree to accept
 
@@ -261,8 +261,8 @@ def main(checkpoint: str = "analyzer_final.pt") -> None:
             personal_rows.append({"file": path.name, "score": float(value),
                                   "rejected": bool(value < best_thr)})
         n_rej = sum(1 for r in personal_rows if r["rejected"])
-        print(f"\n20 personal photos: {n_rej}/{len(personal_rows)} rejected as non-pet "
-              f"(expected ~15 of 20: 14 non-pets plus the 3 parrot photos minus the cat and dog)")
+        print(f"\n20 personal photos: {n_rej}/{len(personal_rows)} "
+              f"rejected as non-pet")
 
     OOD_FILE.parent.mkdir(parents=True, exist_ok=True)
     OOD_FILE.write_text(json.dumps({

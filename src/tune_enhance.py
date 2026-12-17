@@ -1,7 +1,7 @@
-"""Part 2 — fix the enhancement's two free choices on the DEVELOPMENT set.
+"""Part 2 — fix the first design's two free choices on the DEVELOPMENT set.
 
-Two things must be settled before the enhancement can be frozen, and neither may
-be settled on the 20 personal evaluation photos:
+This script belongs to the first design (λ, screening). The final objective's μ was
+not chosen here. Neither choice below was made on the 20 personal evaluation photos:
 
 1. **lambda** in the search objective
        J = log p(target painting) - lambda * (content_distance / baseline_content_distance)
@@ -19,8 +19,8 @@ be settled on the 20 personal evaluation photos:
    that directly: every candidate is painted at both budgets on every
    development pair, and the rank correlation between the two is reported.
 
-Writes reports/enhance_tuning.json, and prints the lambda to pass to
-`src.tune_style freeze --lambda-content`.
+Writes reports/enhance_tuning.json and prints the chosen lambda. Nothing passes it
+on: `src.tune_style freeze` has no lambda option.
 """
 from __future__ import annotations
 
