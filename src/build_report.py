@@ -1536,29 +1536,56 @@ def part3(doc: Doc) -> None:
                 "The relevance judgments were written while the gallery tags were visible, "
                 "so the tag blend could be rewarded for sharing vocabulary with the tags "
                 "rather than for better retrieval. Rather than note that as a caveat and "
-                "move on, the clean split's queries were partitioned by whether a query "
+                "move on, each held-out split's queries were partitioned by whether a query "
                 "shares a content word with any tag of its own relevant paintings:\n"
             )
-            doc.table(["query group", "queries", "raw CLIP", "improved", "Δ nDCG@5"],
-                      [[k.replace("_", " "), v["n_queries"], num(v["baseline_ndcg_at_5"]),
+            doc.table(["split", "query group", "queries", "raw CLIP", "improved", "Δ nDCG@5"],
+                      [[f"`{sp}`", k.replace("_", " "), v["n_queries"], num(v["baseline_ndcg_at_5"]),
                         num(v["improved_ndcg_at_5"]),
                         f"{v['bootstrap_difference']['mean']:+.4f}"]
-                       for k, v in overlap.items()])
+                       for sp in ("final", "test")
+                       for k, v in an.get("tag_overlap", {}).get(sp, {}).items()])
             shares = overlap.get("shares_a_tag_word", {}).get("bootstrap_difference", {})
             no_share = overlap.get("no_shared_tag_word", {}).get("bootstrap_difference", {})
-            if shares and no_share:
+            comp = an.get("components_by_query_group_on_final", {})
+            tw, dif = comp.get("tag_word", {}), comp.get("difficulty", {})
+            t_over = an.get("tag_overlap", {}).get("test", {})
+            if shares and no_share and tw and dif and t_over:
+                ts, tn = tw["shares_a_tag_word"], tw["no_shared_tag_word"]
+                dh, de = dif["raw_clip_below_median"], dif["raw_clip_at_or_above_median"]
+                t_gain = [(v["bootstrap_difference"]["mean"], v["n_queries"]) for v in t_over.values()]
+                cis = [an["components_on_final_split"][c]["bootstrap_difference"]
+                       for c in ("prompt_ensemble", "ensemble_tag_blend")]
                 doc.add(
-                    f"The answer is uncomfortable and worth stating directly: the gain is "
-                    f"**{shares['mean']:+.4f}** on queries that share a tag word and "
-                    f"**{no_share['mean']:+.4f}** on queries that do not. The tag blend's "
-                    f"apparent benefit is therefore largely lexical overlap between the "
-                    f"queries and the tags, not a general retrieval improvement. Prompt "
-                    f"ensembling, which has no such confound, is the component that can be "
-                    f"defended. The frozen configuration was **not** changed in response to "
-                    f"this analysis — doing so would repeat exactly the error described in "
-                    f"3.3, choosing a configuration by held-out data — but a future version "
-                    f"should either drop the tag blend or validate it against judgments "
-                    f"written without the tags in view.\n"
+                    f"On the `final` split the gain is **{shares['mean']:+.4f}** on queries that "
+                    f"share a tag word "
+                    f"and **{no_share['mean']:+.4f}** on queries that do not. This split does not "
+                    f"isolate the tag blend. Prompt ensembling alone, which never sees the tags, "
+                    f"shows the same pattern on the same queries "
+                    f"({ts['ensembling_minus_raw_clip']:+.4f} against "
+                    f"{tn['ensembling_minus_raw_clip']:+.4f}). The tag blend's own step on top of "
+                    f"ensembling is {ts['tag_blend_minus_ensembling']:+.4f} on tag-word queries "
+                    f"and {tn['tag_blend_minus_ensembling']:+.4f} on the others, which fits the "
+                    f"lexical-overlap concern. But the two groups also differ in difficulty: raw "
+                    f"CLIP scores {num(ts['raw_clip_ndcg_at_5'])} on the tag-word queries and "
+                    f"{num(tn['raw_clip_ndcg_at_5'])} on the others. Split at raw CLIP's median "
+                    f"instead (harder half first), ensembling gains {dh['ensembling_minus_raw_clip']:+.4f} against "
+                    f"{de['ensembling_minus_raw_clip']:+.4f}, and the tag blend's own step "
+                    f"{dh['tag_blend_minus_ensembling']:+.4f} against "
+                    f"{de['tag_blend_minus_ensembling']:+.4f}. On the `test` split the chosen "
+                    f"configuration "
+                    + ("shows no gain in either group (" if all(g <= 0 for g, _ in t_gain)
+                       else "gains ")
+                    + "; ".join(f"{g:+.4f}, n = {n}" for g, n in t_gain)
+                    + (")" if all(g <= 0 for g, _ in t_gain) else "")
+                    + ". With twenty queries per split, the data cannot tell a lexical-overlap "
+                    "effect from a difficulty effect"
+                    + (", and for neither component does the 95% interval of its overall gain "
+                       "exclude zero (§3.4)"
+                       if not any(c["excludes_zero"] for c in cis) else "")
+                    + ". The frozen configuration was not changed in response to this analysis. "
+                    "A future version should either drop the tag blend or validate it against "
+                    "judgments written without the tags in view.\n"
                 )
 
     doc.h(3, "3.6 Successes, failures and limitations")
