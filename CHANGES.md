@@ -6,3 +6,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 |---|---|---|---|---|
 | R-25 | run_all.sh refuses to retrain (all, part1, part2, part3) once the project is frozen, unless ALLOW_RETRAIN=1; header rewritten | the header promised to stop for the human steps, but it would retrain and overwrite the frozen files | – | May |
 | R-44 | run_all.sh, README.md and notebooks/README.md list one run order; tune_enhance.py: EnhancementPolicy() fix and a --force guard on enhance_tuning.json | the three files disagreed and tune_enhance render crashed; the guard keeps the frozen file safe | – | May |
+| R-26 | .gitignore covers data/, eval/content20/, app outputs, REPORT.html, the study key and sheets, *.pth/*.ckpt; README and materials/content/README.md say what is ignored | one git add . would have committed the 20 personal photos | – | May |
