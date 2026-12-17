@@ -1205,7 +1205,7 @@ Course link:
 **1. Setup and splits — lines 44–71.**
 `TAG_GRID` (44) holds the six tag weights to try (0 to 0.5). `DECAY_GRID` (45) holds the five weight-decay values for the fusion ranker. Lines 54–56 split the queries by their `split` field. Line 59 embeds the gallery once. The `setup` block (60–71) records the model, the split sizes and the selection rule into the results JSON.
 
-Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. Exception: the "0.729" number in §3.3 is typed by hand in `src/build_report.py:1200`.
+Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. (The draft's typed "0.729" in §3.3 had no saved source; R-07 replaced it with the saved run's numbers.)
 
 **2. Candidates with no training, and the tag-weight grid — lines 73–96.**
 `no_op` (73–74) is a `build` function that does nothing. Lines 77–83 score the baseline and the prompt ensemble. Lines 86–96 score each tag weight and pick the best (`best_tw`, line 92). The winner was 0.1.
