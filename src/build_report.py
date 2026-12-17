@@ -47,6 +47,20 @@ def num(v, digits: int = 4) -> str:
     return f"{value:.{digits}f}"
 
 
+def _search_patience():
+    """Early-stopping patience of the Optuna trials. It is not saved in optuna_analyzer.json,
+    so it is read from the TrainConfig(...) call in suggest() in src/tune_analyzer.py."""
+    import ast
+    tree = ast.parse((ROOT / "src" / "tune_analyzer.py").read_text())
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name == "suggest":
+            for node in ast.walk(fn):
+                for kw in getattr(node, "keywords", []):
+                    if kw.arg == "patience" and isinstance(kw.value, ast.Constant):
+                        return kw.value.value
+    return None
+
+
 class Doc:
     def __init__(self) -> None:
         self.parts: list[str] = []
@@ -321,14 +335,22 @@ def part1(doc: Doc) -> None:
     if not optuna:
         doc.missing("the Optuna study", "python -m src.tune_analyzer --trials 30")
     else:
+        # Count by state: the JSON's n_completed also counts pruned trials (they keep a value).
+        states = [t["state"] for t in optuna["trials"]]
+        patience = _search_patience()
         doc.add(
             f"**Objective.** {optuna['objective']}  \n"
             f"**Sampler.** {optuna['sampler']}  \n**Pruner.** {optuna['pruner']}  \n"
-            f"**Budget.** {optuna['n_trials']} trials, {optuna['epochs_per_trial']} epochs each "
-            f"({optuna['n_completed']} completed, {optuna['n_pruned']} pruned early).\n"
+            f"**Budget.** {optuna['n_trials']} trials of at most {optuna['epochs_per_trial']} "
+            f"epochs"
+            + (f", with early stopping after {patience} epochs without improvement"
+               if patience else "")
+            + f". {states.count('COMPLETE')} completed and {states.count('PRUNED')} were "
+            f"stopped by the median pruner.\n"
         )
         doc.table(["hyperparameter", "search range", "selected"],
-                  [[k, v, optuna["best_params"].get(k, "—")]
+                  [[k, v, (lambda x: f"{x:.3g}" if isinstance(x, float) else x)(
+                      optuna["best_params"].get(k, "—"))]
                    for k, v in optuna["search_space"].items()])
         doc.add(f"Best validation top-1 during the search: **{pct(optuna['best_value'])}**. "
                 "The final configuration was selected on validation only; the test set was "
