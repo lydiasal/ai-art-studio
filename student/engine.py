@@ -222,8 +222,8 @@ class ArtEngine:
             cfg = blob.get("config", {})
             levels = "species -> breed" if cfg.get("hierarchical") else "breed"
             ood = self.ood
-            reject = (f", rejects non-pets at MSP < {ood['threshold']:.3f}"
-                      if ood.get("enabled") else "")
+            reject = (f", rejects non-pets when the max breed logit < {ood['threshold']:.3f} "
+                      f"({ood.get('score_name')})" if ood.get("enabled") else "")
             subject = (
                 f"analyzer_final.pt — {cfg.get('backbone', 'resnet18')} fine-tuned "
                 f"({levels}, {len(blob.get('breed_names', []))} breeds), "
@@ -244,18 +244,22 @@ class ArtEngine:
                 f"{base.get('optimizer')} steps at {base.get('size')}px, content "
                 f"{base.get('content_weight'):g} / style {base.get('style_weight'):g} "
                 f"on {base.get('content_layer')}; enhanced: candidate search scored by {clf}"
+                f" · frozen procedure: {base.get('steps')} steps, {base.get('size')} px, "
+                f"{self.style_policy['enhancement']['trials']} trials; other sidebar values "
+                f"run an unevaluated variant"
             )
 
         features: dict[str, str] = {}
         if (self.checkpoint_dir / "curator.pt").is_file():
             cblob = torch.load(self.checkpoint_dir / "curator.pt", map_location="cpu",
                                weights_only=False)
+            # `test_metrics` in curator.pt holds the 'final' split (run_feature_b.py:213).
             tm = cblob.get("test_metrics", {})
             bm = cblob.get("baseline_test_metrics", {})
             features["B"] = (
-                f"CLIP ViT-B-32 retrieval over {len(self.styles)} paintings, improved by "
-                f"{cblob.get('config', {}).get('name', 'prompt ensembling')} — "
-                f"held-out nDCG@5 {bm.get('ndcg_at_5', float('nan')):.3f} → "
+                f"CLIP ViT-B-32-quickgelu (OpenAI weights) retrieval over {len(self.styles)} "
+                f"paintings, improved by {cblob.get('config', {}).get('name', 'prompt ensembling')}"
+                f" — nDCG@5 on the held-out 'final' split {bm.get('ndcg_at_5', float('nan')):.3f} → "
                 f"{tm.get('ndcg_at_5', float('nan')):.3f}"
             )
         return {"subject": subject, "style": style, "features": features}
@@ -306,8 +310,10 @@ class ArtEngine:
                     "detail": detail + (
                         f" · open-set score {score:.3f} < threshold {ood['threshold']:.3f} "
                         f"({ood.get('score_name', ood.get('score'))}, calibrated on validation; "
-                        f"TPR {ood.get('tpr_at_threshold', float('nan')):.0%} on held-in pets, "
-                        f"FPR {ood.get('fpr_at_threshold', float('nan')):.0%} on non-pets)"
+                        f"TPR {ood.get('tpr_at_threshold_on_validation', float('nan')):.0%} on "
+                        f"validation pets, FPR "
+                        f"{ood.get('fpr_at_threshold_on_calibration_ood', float('nan')):.0%} on the "
+                        f"calibration non-pets (Places365 subset A))"
                     ),
                     "rejected": True,
                     "reason": (
@@ -412,7 +418,8 @@ class ArtEngine:
                 "style_weight": out.get("style_weight", cfg.style_weight),
                 "steps": cfg.steps,
                 "size": cfg.size,
-                "seconds": out["seconds"],
+                "seconds": out.get("search_seconds") or out["seconds"],
+                "paint_seconds": out["seconds"],
                 "content_loss": out["content_loss"],
                 "style_loss": out["style_loss"],
                 "optimizer": cfg.optimizer,
@@ -470,8 +477,8 @@ class ArtEngine:
                 for r in ranked
             ],
             "method": (
-                f"CLIP ViT-B-32 cosine similarity, {cfg.name} "
-                f"(held-out nDCG@5 {tm.get('ndcg_at_5', float('nan')):.3f}, "
+                f"CLIP ViT-B-32-quickgelu (OpenAI weights) cosine similarity, {cfg.name} "
+                f"(nDCG@5 on the held-out 'final' split {tm.get('ndcg_at_5', float('nan')):.3f}, "
                 f"P@1 {tm.get('p_at_1', float('nan')):.2f}) · {time.time() - t0:.2f}s"
             ),
             "prompt": prompt.strip(),
