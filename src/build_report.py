@@ -979,6 +979,31 @@ def part2(doc: Doc) -> None:
                 "at the full settings.\n"
             )
         sel = tuning["lambda_selection"]
+        # R-03: everything the λ and μ sentences below state is computed here from submitted files.
+        import math
+        mult = lambda cand: cand.split("x")[1]  # noqa: E731
+        dev_pairs = tuning["pairs"]
+        n_dev, n_cand = len(dev_pairs), len(dev_pairs[0]["candidates"])
+        lam_mults = {k: len({mult(c) for c in v["picks"]}) for k, v in sel.items()}
+        n_one = sum(m == 1 for m in lam_mults.values())
+        most_mults = max(lam_mults.values())
+        ref_file = load("human_candidate_picks.json") or {}
+        ref = ref_file.get("picks", {})
+        disclosure = ref_file.get("disclosure", "").split(". ")[0].rstrip(".")
+        enh = (policy or {}).get("enhancement", {})
+        m_chance = len(enh.get("multipliers", [])) or 3
+        mu = enh.get("mu_ssim")
+        keys = [p["content"] + "__" + Path(p["style"]).stem for p in dev_pairs]
+        lam_agree = sum(mult(c) == mult(ref[k]) for c, k in
+                        zip(sel[str(tuning["chosen_lambda"])]["picks"], keys)) if ref else None
+
+        def ssim_picks(m):
+            return [max(p["candidates"], key=lambda r: math.log(max(r["full_target_prob"], 1e-9))
+                        + m * r["ssim_content"])["candidate"] for p in dev_pairs]
+
+        def agreement(picks):
+            return (sum(mult(c) == mult(ref[k]) for c, k in zip(picks, keys)),
+                    sum(c == ref[k] for c, k in zip(picks, keys)))
         doc.add(
             "**Failure 2: a content penalty relative to each image's own baseline cannot "
             "adapt per image.** The first objective was "
@@ -993,24 +1018,68 @@ def part2(doc: Doc) -> None:
                   [[k, f"{v['delta_clip_content_vs_baseline']:+.4f}",
                     f"{v['delta_clip_style_vs_baseline']:+.4f}",
                     ", ".join(sorted(set(v["picks"])))] for k, v in sel.items()])
-        doc.add(
-            "At every λ the search chose one style-weight multiplier for all six pairs: the "
-            "per-image search had degenerated into a global style-weight setting with extra "
-            "steps. A human looking at the same nine candidates per pair picks three "
-            "different multipliers — a cathedral facade needs a quarter of the baseline "
-            "weight before its tracery survives, while a backlit beach needs four times it "
-            "before the painting's pointillist dotting appears at all. Agreement between the "
-            "automatic choice and that human choice was at chance level.\n\n"
-            "Replacing the relative term with **absolute SSIM** against the content "
-            "photograph fixes this. We expected SSIM to be comparable across images: a "
-            "photograph full of fine detail should lose structural similarity faster, and so "
-            "be penalised earlier. With `J = log p(target) + μ·SSIM` the search produces a genuine spread "
-            "of per-image choices and agrees with the human pick of the style-weight "
-            "multiplier on 4 of 6 development pairs against a 1-in-3 chance rate. μ was set "
-            "to 16, the middle of the range 8–24 over which the selection is non-degenerate; "
-            "with six development pairs the exact value is only weakly determined, and that "
-            "is stated rather than presented as a tuned optimum.\n\n"
-            "One consequence for the evaluation: SSIM is now **part of the search "
+        lam_text = (
+            f"At {n_one} of the {len(sel)} λ values the search chose one style-weight "
+            f"multiplier for all {n_dev} pairs, and at the other {len(sel) - n_one} it mixed "
+            f"only {most_mults}: the per-image search had nearly degenerated into a global "
+            f"style-weight setting. ")
+        if ref:
+            lam_text += (
+                f"On the same {n_cand} candidates per pair, the reference picks in "
+                f"`reports/human_candidate_picks.json` use "
+                f"{len({mult(c) for c in ref.values()})} different multipliers. That file's "
+                f"own disclosure says: \"{disclosure}.\" Agreement between the automatic "
+                f"choice (at the chosen λ = {tuning['chosen_lambda']:g}) and those picks was "
+                f"{'no better than' if lam_agree / n_dev <= 1 / m_chance else 'above'} chance "
+                f"({lam_agree} of {n_dev} pairs on the multiplier, with a 1-in-{m_chance} "
+                f"chance per pair).")
+        mu_text = ("Replacing the relative term with **absolute SSIM** against the content "
+                   "photograph fixes this. We expected SSIM to be comparable across images: a "
+                   "photograph full of fine detail should lose structural similarity faster, and "
+                   "so be penalised earlier. ")
+        if ref and mu is not None:
+            chosen = ssim_picks(mu)
+            a_mult, a_exact = agreement(chosen)
+            tail = sum(math.comb(n_dev, k) * (1 / m_chance) ** k * (1 - 1 / m_chance) ** (n_dev - k)
+                       for k in range(a_mult, n_dev + 1))
+            grid = range(0, 33)  # whole-number μ from 0 to 32
+            runs = {m: ssim_picks(m) for m in grid}
+            same = [m for m in grid if runs[m] == chosen]
+            lo = hi = int(mu)
+            while lo - 1 in same:
+                lo -= 1
+            while hi + 1 in same:
+                hi += 1
+            mult_agree = {m: agreement(runs[m])[0] for m in grid}
+            chance_n = n_dev / m_chance
+            below, cur = (), []
+            for m in range(0, lo):
+                cur = cur + [m] if mult_agree[m] <= chance_n else []
+                if len(cur) > len(below):
+                    below = tuple(cur)
+            mu_text += (
+                f"With `J = log p(target) + μ·SSIM` and μ = {mu:g}, the search produces a "
+                f"genuine spread of per-image choices "
+                f"({len({mult(c) for c in chosen})} different multipliers across the {n_dev} "
+                f"pairs) and agrees with the reference picks on the style-weight multiplier on "
+                f"{a_mult} of {n_dev} development pairs, but "
+                + (f"never on the exact candidate (0 of {n_dev}). " if a_exact == 0 else
+                   f"on the exact candidate on only {a_exact} of {n_dev}. ")
+                + (f"That is not significantly above chance (about 1 in {round(1 / tail)} by "
+                   f"luck, with a 1-in-{m_chance} chance per pair), "
+                   if tail > 0.05 else f"By chance alone that would happen with probability "
+                   f"{tail:.3f} (a 1-in-{m_chance} chance per pair), ")
+                + f"and it comes from the same {n_dev} development pairs, so it is not an "
+                f"independent check of μ. The saved files do not record how μ = {mu:g} was "
+                f"chosen, and no saved script sweeps it. Recomputing the objective on the saved "
+                f"development runs for every whole-number μ from {grid[0]} to {grid[-1]} gives "
+                f"exactly the same picks for μ = {lo} to {hi}"
+                + (f", and agreement on the multiplier of at most {int(chance_n)} of {n_dev} "
+                   f"(the chance rate) for μ = {below[0]} to {below[-1]}" if below else "")
+                + f". With {n_dev} development pairs this is weak support, so we state it as a "
+                f"limitation, not a tuned optimum.")
+        doc.add(lam_text + "\n\n" + mu_text + "\n\n"
+            + "One consequence for the evaluation: SSIM is now **part of the search "
             "objective**, so it can no longer serve as evidence of quality. The primary "
             "content measure in §2.6 is therefore CLIP image-to-image similarity, computed "
             "with a completely different network, and SSIM is reported only as the objective "
@@ -1019,8 +1088,9 @@ def part2(doc: Doc) -> None:
         doc.figure("part2_enhancement_failures.png",
                    "The two measurements that forced the redesign. Left: no cheap screening "
                    "scheme reliably picks the full run's winner. Right: with a content "
-                   "penalty relative to each image's own baseline, the search chooses one "
-                   "style-weight multiplier for every image at every λ.")
+                   f"penalty relative to each image's own baseline, the search chooses at "
+                   f"most {most_mults} style-weight multipliers across the {n_dev} images, and "
+                   f"only one at {n_one} of the {len(sel)} λ values.")
         doc.figure("part2_objective_tradeoff.png",
                    "Each marker is one of the nine candidates for one development pair. "
                    "Within a pair, more painting-likeness costs structure; across pairs the "
