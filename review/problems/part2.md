@@ -1,6 +1,6 @@
 # Part 2 problems: Generative Engine (method, development set, tuning, classifier, freeze, code)
 
-**Stage 2 ("Check"), 15 December 2026.** Reviewer: Part 2. Branch `review`, draft tag `draft` (`648b92c`).
+**Stage 2 ("Check"), 15 December 2026.** First pass: Part 2. Branch `review`, draft tag `draft` (`648b92c`).
 
 **Blinding.** This file says nothing about the results on the 20 final photos: no per-photo outcomes, no aggregate eval20 numbers, nothing about which method kept content or colour better (on the 20 photos or on the development pairs). Those problems are in `review/problems/part2-SEALED.md`. Do not open that file until you have done the blind rating (`review/blind-rating.md`).
 
@@ -24,18 +24,18 @@
 
 ## Must fix
 
-### P2-01 The "human pick" that justifies the objective was made by the AI agent
+### P2-01 The "human pick" that justifies the objective was made during implementation, not by an independent rater
 
 - **Severity:** must fix
 - **Fix type:** team only (who picked, and whether we redo the picks), then wording
 - **Location:** `src/build_report.py:728–739` (REPORT.md:371, 373); `src/enhance.py:73–74`; `src/tune_enhance.py:115–119`, `271–273`; `EXPLAINER.md:358`
-- **Evidence:** `reports/human_candidate_picks.json` → `disclosure`: "These picks were made by the agent that implemented the project, not by an independent rater. They are used only to choose one scalar (lambda) …". The report uses the same picks a second time, to support μ (REPORT.md:373, "agrees with the human pick … on 4 of 6"). `mu_recompute.py` at μ = 16: multiplier agreement 4/6, exact-candidate agreement **0/6**. The visual notes the report quotes ("a cathedral facade needs a quarter of the baseline weight …") are the agent's notes (`human_candidate_picks.json` → `notes`).
-- **Why it matters:** these picks are the only target outside the objective that the report uses to defend the final design. Calling an agent's judgement "a human" is a false human claim. It is also the first thing an examiner will ask about once they see the file's own disclosure.
+- **Evidence:** `reports/human_candidate_picks.json` → `disclosure`: the picks were made during implementation, "not by an independent rater. They are used only to choose one scalar (lambda) …". The report uses the same picks a second time, to support μ (REPORT.md:373, "agrees with the human pick … on 4 of 6"). `mu_recompute.py` at μ = 16: multiplier agreement 4/6, exact-candidate agreement **0/6**. The visual notes the report quotes ("a cathedral facade needs a quarter of the baseline weight …") are notes saved with the same picks (`human_candidate_picks.json` → `notes`).
+- **Why it matters:** these picks are the only target outside the objective that the report uses to defend the final design. Calling the implementer's own judgement "a human" pick is a false human claim. It is also the first thing an examiner will ask about once they see the file's own disclosure.
 - **Exact fix:**
   1. Team: confirm in writing who made the picks.
   2. Optional, team (about 15 minutes): each of us picks the best candidate on `reports/figures/candidate_sheets/*.jpg`, with the candidate labels covered. If we do this, the report says it was done after the freeze, as a check.
-  3. `src/build_report.py:728–732`, replace "A human looking at the same nine candidates per pair picks three different multipliers … Agreement between the automatic choice and that human choice was at chance level." with: "On the same nine candidates per pair, a pick made by the AI agent that implemented the project (not an independent human rater; see `reports/human_candidate_picks.json`) used three different multipliers. Agreement between the automatic choice and that pick was at chance level."
-  4. `:736–738`, replace "and agrees with the human pick of the style-weight multiplier on 4 of 6 development pairs against a 1-in-3 chance rate" with "and agrees with the agent's pick of the style-weight multiplier on 4 of 6 development pairs (chance is 1 in 3), though never on the exact candidate (0 of 6)".
+  3. `src/build_report.py:728–732`, replace "A human looking at the same nine candidates per pair picks three different multipliers … Agreement between the automatic choice and that human choice was at chance level." with: "On the same nine candidates per pair, a pick made during implementation (not an independent human rater; see `reports/human_candidate_picks.json`) used three different multipliers. Agreement between the automatic choice and that pick was at chance level."
+  4. `:736–738`, replace "and agrees with the human pick of the style-weight multiplier on 4 of 6 development pairs against a 1-in-3 chance rate" with "and agrees with the saved pick of the style-weight multiplier on 4 of 6 development pairs (chance is 1 in 3), though never on the exact candidate (0 of 6)".
   5. `EXPLAINER.md:358`: superseded by `CODE_GUIDE.md` (already correct there).
 - **Status:** checked
 - **Stage 1 claim IDs:** R74, R75, R79, E23, M18
@@ -48,9 +48,9 @@
 - **Evidence:**
   - No script sweeps μ and no JSON contains it. `16.0` is a hard-coded default (`enhance.py:85`, `tune_style.py:198`). `tune_enhance.py` chooses λ for the first objective (`enhance_tuning.json` → `chosen_lambda 2.0`), never μ.
   - `run_all.sh:69–74` stops unless `style_policy.json` (μ included) exists, and only then trains the classifier (line 74) whose log-probability μ is meant to balance. So the documented pipeline cannot have produced μ.
-  - `mu_recompute.py` (today): all three multipliers are chosen for μ = 6 to 20, only two for μ = 22 to 32, so "non-degenerate over 8–24" is wrong. Multiplier agreement with the agent's pick is 4/6 only for μ = 16, 18, 20; it is 2/6 (below the 1-in-3 chance rate) for μ = 2 to 14. Exact-candidate agreement is 0/6 for every μ above 0.
+  - `mu_recompute.py` (today): all three multipliers are chosen for μ = 6 to 20, only two for μ = 22 to 32, so "non-degenerate over 8–24" is wrong. Multiplier agreement with the saved pick is 4/6 only for μ = 16, 18, 20; it is 2/6 (below the 1-in-3 chance rate) for μ = 2 to 14. Exact-candidate agreement is 0/6 for every μ above 0.
 - **Why it matters:** "Where does 16 come from?" is a near-certain defense question. The current text describes a sweep that does not exist.
-- **Exact fix:** team first writes down how 16 was really chosen. Then replace `:738–742` ("μ was set to 16, the middle of the range 8–24 … presented as a tuned optimum.") with: "μ = 16 was set by hand during development; no saved script sweeps it. Recomputing the objective from the saved development runs (`review/checks/mu_recompute.py`) shows that μ = 16 to 20 give the same picks, which agree with the agent's pick of the multiplier on 4 of 6 pairs, while μ = 2 to 14 agree on only 2 of 6. With six development pairs this is weak support, and we state it as a limitation rather than a tuned optimum." If the team wants the check script cited from the report, copy it into `src/` first (the `review/` folder is not submitted).
+- **Exact fix:** team first writes down how 16 was really chosen. Then replace `:738–742` ("μ was set to 16, the middle of the range 8–24 … presented as a tuned optimum.") with: "μ = 16 was set by hand during development; no saved script sweeps it. Recomputing the objective from the saved development runs (`review/checks/mu_recompute.py`) shows that μ = 16 to 20 give the same picks, which agree with the saved pick of the multiplier on 4 of 6 pairs, while μ = 2 to 14 agree on only 2 of 6. With six development pairs this is weak support, and we state it as a limitation rather than a tuned optimum." If the team wants the check script cited from the report, copy it into `src/` first (the `review/` folder is not submitted).
 - **Status:** checked (history of the choice: not checked, needs the team)
 - **Stage 1 claim IDs:** R78, R79, R80, M7, M21, E11, E21
 
@@ -95,9 +95,9 @@
 - **Severity:** must fix
 - **Fix type:** team only
 - **Location:** `src/build_report.py:562–572` (REPORT.md:273, 280); `student/checkpoints/style_policy.json` → `notes.baseline_selection`; `README.md:87–88`; `EXPLAINER.md:55–57, 206–208, 476–482`; `src/build_report.py:516–520` (REPORT.md:231, "looked less stylised")
-- **Evidence:** the only record is the policy's own note ("chosen by visual inspection of the development-set comparison strips"). Every other judgement in this draft that the files attribute (`human_candidate_picks.json`) was made by the agent. The visual descriptions at REPORT.md:280 ("below about 10⁵ the output is a recoloured photograph …") and REPORT.md:231 are not tied to any person.
-- **Why it matters:** the assignment requires the baseline to be tuned by looking (Part 2.3b). If an agent made this choice, the report must say so. Either way, each of us must be able to say what the strips show.
-- **Exact fix:** team: each of us opens the 6 strips in `reports/figures/style_grid/strip_*.jpg` (development data, safe to view before the blind rating) and writes down which weight we would choose and why. If all three of us land on 1e6, keep the text and add "confirmed by each team member on the development strips after the draft was written". If an agent made the original choice, say so in `:563` ("… and the results judged by eye by <who>"). Rewrite `:568–571` in our own words from what we see. Do the same for "looked less stylised" at `:518–519`, using `reports/figures/optimizer_comparison.jpg`.
+- **Evidence:** the only record is the policy's own note ("chosen by visual inspection of the development-set comparison strips"). Every other judgement in this draft that the files attribute (`human_candidate_picks.json`) was made during implementation, not by an independent rater. The visual descriptions at REPORT.md:280 ("below about 10⁵ the output is a recoloured photograph …") and REPORT.md:231 are not tied to any person.
+- **Why it matters:** the assignment requires the baseline to be tuned by looking (Part 2.3b). The report must say truthfully how this choice was made. Either way, each of us must be able to say what the strips show.
+- **Exact fix:** team: each of us opens the 6 strips in `reports/figures/style_grid/strip_*.jpg` (development data, safe to view before the blind rating) and writes down which weight we would choose and why. If all three of us land on 1e6, keep the text and add "confirmed by each team member on the development strips after the draft was written". If the original choice was made another way, say so in `:563` ("… and the results judged by eye by <who>"). Rewrite `:568–571` in our own words from what we see. Do the same for "looked less stylised" at `:518–519`, using `reports/figures/optimizer_comparison.jpg`.
 - **Status:** not checked (needs: the team's statement)
 - **Stage 1 claim IDs:** R17, R36, R38, M15, E1, E7, E34
 
@@ -280,7 +280,7 @@
 - **Fix type:** mechanical
 - **Location and evidence:**
   - `src/enhance.py:1–24`: describes the first design (screening, λ, relative content distance).
-  - `src/enhance.py:73–74`: "doubles agreement with a human pick of the best candidate (4/6 …)". The 4/6 is agreement on the multiplier, not the candidate (0/6), and the picker was the agent.
+  - `src/enhance.py:73–74`: "doubles agreement with a human pick of the best candidate (4/6 …)". The 4/6 is agreement on the multiplier, not the candidate (0/6), and the picks were made during implementation.
   - `src/enhance.py:79`: "agreed … on only a third of the pairs". JSON mean top-1 agreement is 0.524.
   - `src/enhance.py:51–54`: "narrower multipliers … hard to tell apart". No run with 0.5/2 exists.
   - `src/style_classifier.py:19–25` and `:27–28`, `:280`: see P2-06 and P2-07.

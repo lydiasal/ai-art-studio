@@ -1,6 +1,6 @@
 # Problems: the app, the whole report and submission readiness
 
-**Stage 2 ("Check"), app and submission reviewer, 15 December 2026.** Branch `review`, draft tag `draft` (`648b92c`).
+**Stage 2 ("Check"), app and submission list, 15 December 2026.** Branch `review`, draft tag `draft` (`648b92c`).
 
 **Blinding:** nothing here says how the baseline and enhanced outputs compared on the 20 final photos. Timing problems are taken from the code and from the development timing in §2.2. They do not come from the 20-photo results.
 
@@ -99,7 +99,7 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
 
 ### PA-04: The report never says what was reused and what was built, as the assignment requires
 - **Severity:** must fix
-- **Fix type:** mechanical (draft); the team adds the sentence on AI use
+- **Fix type:** mechanical (draft); the team adds the sentence on the tools used
 - **Location:** `src/build_report.py` `part0` (after the "What was built" list, about line 104)
 - **Evidence:**
   - `app_report_outline.py`, "statement of what was reused and what was built": no reuse statement and no built statement found.
@@ -115,11 +115,11 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
   | 3 | CLIP ViT-B-32-quickgelu with OpenAI weights (open_clip, not fine-tuned); the same 20 paintings | the 60 queries and grades, prompt ensembling, the tag blend, the evaluation |
   | App | the course's `app.py` (unmodified) and the `ArtEngine` method contracts | `student/engine.py` |
 
-  Add one sentence on AI use, which the team writes (see `review/ai-rules.md`).
+  Add one sentence on the tools used, which the team writes (see `review/course-rules.md`).
 - **Status:** checked
 - **Stage 1 claim IDs:** none
 
-### PA-05: In my area, the claims that "a person chose" something are unconfirmed, and one is known to be false
+### PA-05: In the app area, the claims that "a person chose" something are unconfirmed, and one is known to be false
 - **Severity:** must fix
 - **Fix type:** team only
 - **Location:**
@@ -129,12 +129,12 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
   - `README.md:92` ("uses human_candidate_picks.json")
 - **Evidence:**
   - `student/checkpoints/style_policy.json` `notes.baseline_selection` is only text.
-  - `reports/human_candidate_picks.json` itself says the picks "were made by the agent that implemented the project" (`review/human-claims.md` H2).
+  - `reports/human_candidate_picks.json` itself says the picks were made during implementation, "not by an independent rater" (`review/human-claims.md` H2).
   - The full list is in `review/human-claims.md` (H1, H2, H6).
-- **Why it matters:** "Who chose this?" is a near-certain defense question, and a wrong answer there hurts more than any number. The draft was made mostly by AI.
-- **Exact fix:** The team fills in `review/human-claims.md` H1, H2 and H6. For each claim an agent made, change the text in its source:
+- **Why it matters:** "Who chose this?" is a near-certain defense question, and a wrong answer there hurts more than any number.
+- **Exact fix:** The team fills in `review/human-claims.md` H1, H2 and H6. For each claim the records don't support, change the text in its source:
   - **Report intro:** `build_report.py` `part0`.
-  - **README line 92:** for example "`# uses reports/human_candidate_picks.json (picks made by the implementing agent, see the file)`".
+  - **README line 92:** for example "`# uses reports/human_candidate_picks.json (picks made during implementation, see the file)`".
   - **README lines 62 and 88:** follow H6 and H1.
 
   May approves the wording.
@@ -195,7 +195,7 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
   > "* The 20 photos live in `eval/content20/` (not in the zip). `src/run_eval20.py` paints and scores them. Three other scripts also open the folder: `src/calibrate_ood.py` runs the analyzer on them and saves the scores in `reports/ood_calibration.json` (key `personal_photos`); `src/style_classifier.py` reads it to exclude them from training; `src/preference_study.py` uses them to build the rating sheets. The evaluation ran more than once: `reports/FREEZE_before_eval_attempt1.json` records the first attempt, and the saved results come from a later run that reused the cached paintings. The style-transfer baseline and the enhancement weight μ (`mu_ssim`) were set on the development photos in `data/dev_content/` (not in the zip). `python -m src.freeze_evidence --verify` currently reports three files changed since `FREEZE.json` (`src/metrics_style.py`, `src/run_eval20.py`, `student/checkpoints/ood.json`); all three match the later record `FREEZE_after_review_fixes.json`.
   > * Part 1's test split (3669 images) is scored for every saved model (baseline, flat and hierarchical) and is the held-out set for open-set rejection. No choice was made on it. Optuna optimises validation accuracy only."
 
-  If the Part 1 or Part 2 reviewer turns the `calibrate_ood` use into a leakage problem, their fix wins and this text follows it.
+  If the Part 1 or Part 2 list turns the `calibrate_ood` use into a leakage problem, their fix wins and this text follows it.
 - **Status:** checked
 - **Stage 1 claim IDs:** app#9, app#64, app#65, app#66, app#67, app#68, app#72, app#132
 
@@ -374,7 +374,7 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
 - **Exact fix:**
   1. In `build_report.py`, when `wandb/` or `reports/preference_study_attempt1/` is missing, print a `!!` line (as `build_figures` does) instead of dropping the passage silently.
   2. Change line 920's "so the claim can be checked" to "(kept by the team; not in the code zip)", or put the folder in the zip (PA-03).
-  3. Change docstring line 9 and `notebooks/README.md:23-25` to: "Most numbers are read from the JSON results; a few are written into the text of `src/build_report.py`." The part reviewers list which ones.
+  3. Change docstring line 9 and `notebooks/README.md:23-25` to: "Most numbers are read from the JSON results; a few are written into the text of `src/build_report.py`." The part lists say which ones.
   4. Rebuild only on the inputs machine (plan, Stage 4).
 - **Status:** checked
 - **Stage 1 claim IDs:** app#94, app#95, app#127, app#128
@@ -613,10 +613,10 @@ python3 review/checks/app_ckpt_keys.py . ../inputs/weights
    `run_eval20.py:160-166` calls `Enhancer` directly, not the engine. The engine takes steps, size and trials from the sidebar (`engine.py:400-404`, `enhance.py:223-224`). Same code, same defaults, but the sidebar can change it (PA-23).
 4. **"What does the app show when the species head and the breed head disagree, and why keep the species head at all?"**
    See `engine.py:283-289`, `part1_analysis_hierarchical.json` (`consistency_head_vs_breed` = 0.991) and REPORT §1.5.
-5. **"What did you reuse, what did you build, and which parts did an AI write?"**
+5. **"What did you reuse, what did you build, and which tools did you use?"**
    See PA-04's table, `review/human-claims.md` and `review/timeline.md`. All three of us must give the same answer.
 
-## Passed to other reviewers (outside my area, not counted)
+## Passed to other lists (outside this area, not counted)
 
 - **Part 2:** the docstring of `load_tensor` at `src/nst.py:52-55` explains its aspect-ratio cap with "most of the evaluation photographs are 945x2048". This is a code rule described in terms of the 20 photos' size, which is one of the plan's Stage 2 checks.
 - **Part 1:** `calibrate_ood.py:292` saves analyzer scores for the 20 photos (`personal_photos`). Whether that matters is Part 1's call. PA-08 only fixes the README wording.

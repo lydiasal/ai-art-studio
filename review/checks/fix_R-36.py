@@ -47,7 +47,7 @@ check("also carries curator tags" not in sec, "old 'curator tags' sentence gone"
 check("we did not test rephrasings directly" in sec and "reduces sensitivity" not in sec,
       "prompt ensembling: 'meant to', not tested")
 
-# P3-09 with the skeptic's penalty wording
+# P3-09 with the second-pass penalty wording
 check("penalty of the weight decay times the sum of squared weights" in sec, "fusion penalty: decay x SUM")
 check(f"penalty of {float(default('train_head', 'weight_decay')):g} times the mean squared log-weight" in sec
       and "Adam's own weight decay is off" in sec, "head penalty: 0.02 x MEAN, Adam decay off")

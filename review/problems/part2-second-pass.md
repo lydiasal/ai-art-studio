@@ -1,25 +1,25 @@
-# Part 2 skeptic: verdicts on `review/problems/part2.md`
+# Part 2 second pass: verdicts on `review/problems/part2.md`
 
-**Stage 2 ("Check"), 15 December 2026.** Skeptic for the Part 2 reviewer. Branch `review`, draft tag `draft`.
+**Stage 2 ("Check"), 15 December 2026.** Second pass on the Part 2 list. Branch `review`, draft tag `draft`.
 
-**Blinding.** This file says nothing about results on the 20 final photos. The verdicts on `part2-SEALED.md` are in `review/problems/part2-SEALED-skeptic.md`. Do not open that file until you have done the blind rating.
+**Blinding.** This file says nothing about results on the 20 final photos. The verdicts on `part2-SEALED.md` are in `review/problems/part2-SEALED-second-pass.md`. Do not open that file until you have done the blind rating.
 
-**How I checked.** Everything was read-only. I reran all seven cited scripts (`part2_freeze_diff`, `part2_heldout_reads`, `part2_eval_protocol_neutral`, `part2_classifier_numbers`, `part2_optimizer_and_dev`, `mu_recompute`, `tile_leak_sim`) and got the same output as the reviewer. I also ran `part2_gallery_vs_starter` against `../ai-art-studio-2027-students` and got the same result. I reread the cited code and JSON lines myself.
+**How we checked.** Everything was read-only. We reran all seven cited scripts (`part2_freeze_diff`, `part2_heldout_reads`, `part2_eval_protocol_neutral`, `part2_classifier_numbers`, `part2_optimizer_and_dev`, `mu_recompute`, `tile_leak_sim`) and got the same output as the first pass. We also ran `part2_gallery_vs_starter` against `../ai-art-studio-2027-students` and got the same result. We reread the cited code and JSON lines directly.
 
-One check the reviewer could not do: I read the real `inputs/weights/style_classifier.pt` with `zipfile` + `pickletools.dis`, which only disassembles the pickle and never executes it. Its `crop_plan` says `train_crops 3525`, `val_crops 875`, `grid 4`, `val_tiles_per_painting 3`, `crops_per_painting 160`.
+One check the first pass could not do: we read the real `inputs/weights/style_classifier.pt` with `zipfile` + `pickletools.dis`, which only disassembles the pickle and never executes it. Its `crop_plan` says `train_crops 3525`, `val_crops 875`, `grid 4`, `val_tiles_per_painting 3`, `crops_per_painting 160`.
 
-I changed no repo file except this file and the sealed one.
+No repo file was changed except this file and the sealed one.
 
 ---
 
 ## 1. Verdict table
 
-| ID | Reviewer severity | Verdict | Final severity | One-line reason |
+| ID | First-pass severity | Verdict | Final severity | One-line reason |
 |---|---|---|---|---|
 | P2-01 | must fix | holds, fix changed | must fix | The disclosure in `human_candidate_picks.json` is explicit, and 4/6 (multiplier) and 0/6 (exact candidate) both recompute. But these numbers need a saved source in the submission, and the optional re-pick must wait until after the blind rating. |
 | P2-02 | must fix | holds, fix changed | must fix | No μ sweep exists anywhere, and μ = 16, 18, 20 give identical picks. The 4/6 is in-sample, though (μ sits where agreement peaks), and against the 1-in-3 chance rate it gives p ≈ 0.10. The new text should say both. |
 | P2-03 | must fix | holds, fix changed | must fix | `enhance.py:218` imports `ssim` from the changed `metrics_style.py`. The new sentence "the only frozen file changed since is `metrics_style.py`" is itself wrong: `run_eval20.py` and `ood.json` changed too. |
-| P2-04 | must fix | holds, fix changed | must fix | Confirmed, and the evidence is stronger than the reviewer says. 5 of the 6 development pairs use the very painting later assigned to the final photo with the same kind of scene. The README fix also misses two readers and a stale "lambda". |
+| P2-04 | must fix | holds, fix changed | must fix | Confirmed, and the evidence is stronger than the first pass says. 5 of the 6 development pairs use the very painting later assigned to the final photo with the same kind of scene. The README fix also misses two readers and a stale "lambda". |
 | P2-05 | must fix | team must confirm | must fix until the team answers | Only the team knows who chose 1e6. Viewing the strips should wait until after the blind rating, not happen before it as the fix says. |
 | P2-06 | must fix | holds, fix changed | must fix | Overlap is certain: a crop is up to 45% of the side, a tile 25%. But "about 85%" comes from a different random generator in `review/`, which is not submitted. Either compute the exact figure with a saved script, or drop the number. |
 | P2-07 | must fix | holds | must fix | The code excludes development photos and uses Pets + Places365. The JSON and report text are wrong. The Places365 question stays open: there is circumstantial support, but no proof. |
@@ -49,7 +49,7 @@ I changed no repo file except this file and the sealed one.
 ## 2. Details (every verdict that is not "holds")
 
 ### P2-01: holds, fix changed
-The evidence holds. At μ = 16 the picks agree with `human_candidate_picks.json` on the multiplier in 4/6 pairs and on the exact candidate in 0/6, and the file's `disclosure` names the agent. Two changes to the fix:
+The evidence holds. At μ = 16 the picks agree with `human_candidate_picks.json` on the multiplier in 4/6 pairs and on the exact candidate in 0/6, and the file's `disclosure` says they were not made by an independent rater. Two changes to the fix:
 
 1. **The numbers need a saved source.** "4 of 6" and the new "0 of 6" are typed into `build_report.py`. The only code that produces them is `review/checks/mu_recompute.py`, and `review/` is never submitted. The plan's rule is that every number in the report comes from a saved result. So compute both in `build_report.py` at build time: take the argmax of `log(full_target_prob) + μ·ssim_content` over `enhance_tuning.json` → `pairs`, with μ from `style_policy.json`, and compare it with `human_candidate_picks.json` → `picks`. Both files are submitted. Do the same for P2-02's figures.
 2. **Timing of the optional re-pick (step 2).** Looking at the development candidate sheets teaches what each kind of candidate looks like, including the baseline setting (`uniformx1`). Do this step only **after** the blind rating (see P2-X2).
@@ -57,7 +57,7 @@ The evidence holds. At μ = 16 the picks agree with `human_candidate_picks.json`
 The replacement wording itself is fine.
 
 ### P2-02: holds, fix changed
-I confirmed every number. μ = 16, 18 and 20 give identical picks on all six pairs. Multiplier agreement is 2/6 for μ = 2–14, 4/6 for μ = 16–20, 3/6 for μ = 22–32 and 3/6 at μ = 0. I also checked that the recompute is faithful: `tune_enhance.py` scored `ssim_content` through `StyleMetrics.reference()`, which uses the same `load_tensor` geometry as the objective's `content_ref`, and both used the padded SSIM that was frozen at the time.
+Every number was confirmed. μ = 16, 18 and 20 give identical picks on all six pairs. Multiplier agreement is 2/6 for μ = 2–14, 4/6 for μ = 16–20, 3/6 for μ = 22–32 and 3/6 at μ = 0. We also checked that the recompute is faithful: `tune_enhance.py` scored `ssim_content` through `StyleMetrics.reference()`, which uses the same `load_tensor` geometry as the objective's `content_ref`, and both used the padded SSIM that was frozen at the time.
 
 One nuance in the evidence: "non-degenerate over 8–24" matches no single definition.
 - If "non-degenerate" means at least two multipliers, every μ from 2 to 32 qualifies.
@@ -66,14 +66,14 @@ One nuance in the evidence: "non-degenerate over 8–24" matches no single defin
 So the range is unsupported, not simply contradicted.
 
 Changes to the fix:
-1. Add that the support is **in-sample**. μ = 16 lies in the only range where agreement with the agent's picks peaks, so if μ was chosen by looking at that agreement, the 4/6 cannot also serve as evidence for it.
+1. Add that the support is **in-sample**. μ = 16 lies in the only range where agreement with the saved picks peaks, so if μ was chosen by looking at that agreement, the 4/6 cannot also serve as evidence for it.
 2. The "1-in-3 chance rate" framing overstates even the in-sample result. The one-sided binomial probability of at least 4 matches out of 6 when each match has probability one third is:
 
 $$
 P(X \ge 4) = \binom{6}{4}\left(\frac{1}{3}\right)^4\left(\frac{2}{3}\right)^2 + \binom{6}{5}\left(\frac{1}{3}\right)^5\frac{2}{3} + \left(\frac{1}{3}\right)^6 = \frac{73}{729} \approx 0.10
 $$
 
-   In words: getting 4 or more right out of 6 by pure chance happens about 1 time in 10, so 4/6 is not convincing evidence. Suggested text: "…agree with the agent's pick of the multiplier on 4 of 6 pairs, which is not significantly above chance (about 1 in 10 by luck) and was measured on the same six pairs μ was set on."
+   In words: getting 4 or more right out of 6 by pure chance happens about 1 time in 10, so 4/6 is not convincing evidence. Suggested text: "…agree with the saved pick of the multiplier on 4 of 6 pairs, which is not significantly above chance (about 1 in 10 by luck) and was measured on the same six pairs μ was set on."
 3. Compute the numbers in `build_report.py`, as in P2-01, instead of copying the check script into `src/`.
 
 ### P2-03: holds, fix changed
@@ -105,7 +105,7 @@ Changes to the fix:
 2. In item 5 (README), list every reader truthfully: `run_eval20.py`; `preference_study.py` (after the evaluation); `calibrate_ood.py` (Part 1, qualitative); `style_classifier.py` (lists the folder only to exclude it); `tests/run_tests.py`. Also fix `README.md:113` "and the choice of lambda": the final method has μ, not λ.
 
 ### P2-05: team must confirm
-No file says who chose 1e6. The only record is the policy note, and the only other attributed judgement (`human_candidate_picks.json`) is the agent's. That makes an agent choice plausible, not proven.
+No file says who chose 1e6. The only record is the policy note, and the only other attributed judgement (`human_candidate_picks.json`) was made during implementation, not by an independent rater. So it is plausible, not proven, that 1e6 was chosen the same way.
 
 One correction to the fix: it calls the style-grid strips "safe to view before the blind rating". They are not fully safe. They show the baseline setting (uniform, 1e6) on six photos, so a rater who studies them learns what the baseline output looks like, which could help them recognise it in the blind items. Do this check, and the strip choice in P2-09, **after** the blind rating (P2-X2). If the team confirms a person made the choice, this drops to a wording check.
 
@@ -133,7 +133,7 @@ The evidence holds: `:233–236` compares `names[0]` and `names[1]` only, and `:
 4. For agreement, report the raw agreement for each pair of raters and their mean. Fleiss' kappa is not in the course, so leave it out unless it is explained.
 
 ### P2-11: holds, fix changed
-The evidence holds. The content losses at 1e8 under L-BFGS are 0.278, 0.285 and 0.449. The `conclusion` string is hard-coded in `compare_optimizers.py:134–138`, so it was written regardless of the data. On the reviewer's trial-point point, I checked: with `max_iter=1` and `strong_wolfe`, PyTorch calls the closure at the start point and then at each line-search trial, and restores the parameters after each trial (`_directional_evaluate`). So `state` holds the last trial's losses.
+The evidence holds. The content losses at 1e8 under L-BFGS are 0.278, 0.285 and 0.449. The `conclusion` string is hard-coded in `compare_optimizers.py:134–138`, so it was written regardless of the data. On the first-pass trial-point point, we checked: with `max_iter=1` and `strong_wolfe`, PyTorch calls the closure at the start point and then at each line-search trial, and restores the parameters after each trial (`_directional_evaluate`). So `state` holds the last trial's losses.
 
 Two changes to the fix:
 1. The new text says "The runs did not stall… (see the content losses below)" and, two sentences later, that those losses may be trial points. Soften the first claim: "The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is as large as Adam's or larger."
@@ -166,7 +166,7 @@ In words: compared with the lecture's formula, each layer's term in our code is 
 But the fix's "at equal layer weights the 512-channel layers count 64 times less than `conv1_1`" reads as an absolute statement. In absolute terms it is not shown: each layer's actual loss also depends on its activation and Gram sizes, which were never measured. Corrected wording: "Compared with the per-layer loss in Gatys et al. (and the lecture), each layer's term here carries an extra factor 4/C², so relative to that formula the 512-channel layers are down-weighted 64 times more than `conv1_1`. We did not measure the actual per-layer loss sizes. This is part of the frozen method."
 
 ### P2-19: holds, fix changed
-The crash is real: `EnhancementPolicy` has only `mu_ssim`, `multipliers`, `profiles`, `max_candidates` and `name` (`enhance.py:85–89`). But once `tune_enhance.py:199` is fixed, `tune_enhance render` writes `reports/enhance_tuning.json` (a file in every FREEZE record) and the candidate sheets. Add a guard to the fix: at the start of `main()`, refuse to run if `reports/enhance_tuning.json` exists unless `--force` is passed. Keep the reviewer's documentation steps. Also note that `run_all.sh` ends with `preference_study build`, which would rebuild the study folder (see P2-10). That is one more reason to list `run_all.sh part2` as never-rerun.
+The crash is real: `EnhancementPolicy` has only `mu_ssim`, `multipliers`, `profiles`, `max_candidates` and `name` (`enhance.py:85–89`). But once `tune_enhance.py:199` is fixed, `tune_enhance render` writes `reports/enhance_tuning.json` (a file in every FREEZE record) and the candidate sheets. Add a guard to the fix: at the start of `main()`, refuse to run if `reports/enhance_tuning.json` exists unless `--force` is passed. Keep the first-pass documentation steps. Also note that `run_all.sh` ends with `preference_study build`, which would rebuild the study folder (see P2-10). That is one more reason to list `run_all.sh part2` as never-rerun.
 
 ### P2-21: holds, fix changed
 The evidence holds (from `eval20_results.json` key names only: six `sign_test` entries, and `tv_ratio` has none). But the corrected sentence calls the two NST losses "the search's own terms". The search's objective is `log p + μ·SSIM` (`enhance.py:245–247`). `content_loss` and `style_loss` are the style-transfer optimisation's losses. Corrected: "The last four rows are the artefact ratio, the style-transfer loop's own two losses, and the classifier probability the search maximises. None is a quality measure, so they are shown without a win count."

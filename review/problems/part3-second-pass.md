@@ -1,10 +1,10 @@
-# Skeptic — Part 3 problem list (Feature B, Semantic Curator)
+# Second pass — Part 3 problem list (Feature B, Semantic Curator)
 
-Stage 2 ("Check"), skeptic for `review/problems/part3.md`, 15 December 2026. Read-only. I reran all six `review/checks/part3_*.py` scripts: every printed number in the reviewer's file reproduces. I also re-read `src/build_report.py:1117-1297`, `src/curator.py`, `src/run_feature_b.py`, `src/analysis_part3.py`, `student/engine.py`, `README.md`, `run_all.sh`, `EXPLAINER.md`, the FREEZE records, the starter kit and the assignment. No problem is deleted.
+Stage 2 ("Check"), second pass on `review/problems/part3.md`, 15 December 2026. Read-only. We reran all six `review/checks/part3_*.py` scripts: every printed number in the first-pass file reproduces. We also re-read `src/build_report.py:1117-1297`, `src/curator.py`, `src/run_feature_b.py`, `src/analysis_part3.py`, `student/engine.py`, `README.md`, `run_all.sh`, `EXPLAINER.md`, the FREEZE records, the starter kit and the assignment. No problem is deleted.
 
 ## 1. Verdict table
 
-| ID | Reviewer severity | Verdict | Final severity | One-line reason |
+| ID | First-pass severity | Verdict | Final severity | One-line reason |
 |---|---|---|---|---|
 | P3-01 | must fix | holds, fix changed | must fix | 0.729 exists nowhere (the only near value is one query's AP, `FB` `heldout.test.per_query.baseline[13].ap` = 0.7292). The fix must also stop calling 0.9752 a first-run number, and should say "same design", not "same head". |
 | P3-02 | must fix | holds, fix changed | must fix | Partition numbers reproduce. But the tag blend's own step *is* larger on tag-word queries (+0.0495 vs +0.0068), so "adds only" is slanted. The new text must say the step fits both explanations. |
@@ -16,7 +16,7 @@ Stage 2 ("Check"), skeptic for `review/problems/part3.md`, 15 December 2026. Rea
 | P3-08 | should fix | holds | should fix | Assignment line 260: "Explain what the feature does and why you chose your approach". The report has no "why". |
 | P3-09 | should fix | holds, fix changed | should fix | Settings confirmed. The head's penalty is 0.02 × the *mean* of squared log-weights (`curator.py:390`), not a plain "L2 0.02". The fusion penalty is decay × the *sum*. |
 | P3-10 | should fix | downgrade | nice to have | 23/40 confirmed. But a fixed 20-painting gallery is the assignment's own design, and the shipped config learns nothing painting-specific from dev. |
-| P3-11 | should fix | team must confirm | should fix (provisional) | The numbers depend on the reviewer's labels, which were made with scores in view. About 7 "subject" labels are arguable. |
+| P3-11 | should fix | team must confirm | should fix (provisional) | The numbers depend on the first-pass labels, which were made with scores in view. About 7 "subject" labels are arguable. |
 | P3-12 | should fix | downgrade | nice to have | "held-out" is true: `final` is held out and is the split the report calls main. The 0.723 → 0.784 shown matches the report. This is an omission, not an error. |
 | P3-13 | should fix | holds | should fix | Every quoted docstring line is confirmed (`curator.py:13-23`, `:352`; `analysis_part3.py:6`, `:18-19`). |
 | P3-14 | should fix | holds, fix changed | should fix | The README block also lacks `build_figures` and `build_report`. Following it gives no report at all, so the fix must add all three steps. |
@@ -33,7 +33,7 @@ Stage 2 ("Check"), skeptic for `review/problems/part3.md`, 15 December 2026. Rea
 ## 2. Details (verdicts other than "holds")
 
 ### P3-01 — holds, fix changed
-**What I checked.** I searched the whole repo for 0.729 and its neighbours. The only Part 3 hit is one query's average precision, `FB` `heldout.test.per_query.baseline[13].ap` = 0.7292. That is not an nDCG and not a split mean, so the number has no innocent source. 0.791 is `heldout.test.baseline.ndcg_at_5`.
+**What we checked.** We searched the whole repo for 0.729 and its neighbours. The only Part 3 hit is one query's average precision, `FB` `heldout.test.per_query.baseline[13].ap` = 0.7292. That is not an nDCG and not a split mean, so the number has no innocent source. 0.791 is `heldout.test.baseline.ndcg_at_5`.
 
 **Second problem in the same paragraph.** The surrounding text also attributes *saved-run* numbers to the unsaved first run. 0.9752 (`grids.diagonal_head_in_sample_vs_cv`) comes from `head_full`, refitted inside the saved, corrected run (`run_feature_b.py:130-141`). The figure star ("what the flawed protocol saw") has the same issue. The head's `final` score is already in the report: §3.4 component table (`P3` `components_on_final_split.diagonal_head_512`, −0.0078 [−0.0955, +0.0763]) and the figure bars.
 
@@ -43,9 +43,9 @@ Stage 2 ("Check"), skeptic for `review/problems/part3.md`, 15 December 2026. Rea
 In `src/build_figures.py:384`, change the star's label to "diagonal head, in-sample dev fit (saved run)". The team still confirms that the first run happened as told (P3-04/P3-05 questions). Severity stays must fix: an invented number breaks a main rule.
 
 ### P3-02 — holds, fix changed
-**What reproduces, and what the reviewer leaves out.** All the numbers reproduce. Three points:
+**What reproduces, and what the first pass leaves out.** All the numbers reproduce. Three points:
 - The tag blend's own step (tag blend − ensembling) is +0.0495 on tag-word queries and +0.0068 on the others. That *fits* the lexical-overlap worry. So "the tag blend adds only …" pushes the text the opposite way from the data.
-- A median split of raw-CLIP difficulty is the same as the reviewer's 0.75 cut (10/10). On that split the step is +0.0582 against +0.0023, which is just as lopsided. So the honest reading is "cannot separate", not "contradicted".
+- A median split of raw-CLIP difficulty is the same as the first-pass 0.75 cut (10/10). On that split the step is +0.0582 against +0.0023, which is just as lopsided. So the honest reading is "cannot separate", not "contradicted".
 - The report's call to drop or revalidate the tag blend is still sound and should stay.
 
 **Corrected paragraph** for `BR:1266-1279`, with every number generated by `analysis_part3.py`:
@@ -53,7 +53,7 @@ In `src/build_figures.py:384`, change the star's label to "diagonal head, in-sam
 
 **Other steps.**
 - In `analysis_part3.py`, use the **median** of raw-CLIP nDCG@5 as the cut, not a typed 0.75.
-- Keep the reviewer's step 3: delete "…can be defended".
+- Keep the first-pass step 3: delete "…can be defended".
 - Also update `CODE_GUIDE.md:1246` and `:1256`, which repeat the old §3.5 reading. The plan says every code fix updates the code guide.
 
 ### P3-03 — holds, fix changed
@@ -76,12 +76,12 @@ Steps 2, 3 and 5 are unchanged.
 
 **Two corrections to the replacement text.**
 - The ensembling CI lower bound is −0.01847, which rounds to **−0.018**, not −0.019. Generate it from `P3` with the same `num` precision as the other numbers.
-- "Only two held-out queries describe a mood" uses the reviewer's provisional `TYPE` labels (P3-11). Drop that sentence unless the team confirms the labels. The rest of the text needs no labels: it names queries and their own scores.
+- "Only two held-out queries describe a mood" uses the first-pass provisional `TYPE` labels (P3-11). Drop that sentence unless the team confirms the labels. The rest of the text needs no labels: it names queries and their own scores.
 
 Severity stays must fix: the assignment asks for successes and failures, and the current failure example is a success.
 
 ### P3-07 — holds, fix changed
-**What I checked.**
+**What we checked.**
 - `cmp` confirms that the manifest and all 20 `.jpg` files are identical to `ai-art-studio-2027-students/materials/styles/`.
 - The artist counts (7/3/2/2/2 + 4 single paintings) and dates (1883–1905) in the fix match the manifest.
 - The starter `DATA.md` says "You may replace or extend the gallery", so saying it was *not* changed is worth stating.
@@ -89,7 +89,7 @@ Severity stays must fix: the assignment asks for successes and failures, and the
 **Corrections to the fix.**
 1. The report has no reference list. Part 1 cites inline ("Parkhi et al., 2012", REPORT.md:22), so cite CLIP and the AIC collection inline the same way.
 2. The fix text never says "Post-Impressionist". Add it: "20 Post-Impressionist and Neo-Impressionist paintings".
-3. The gallery is used by Part 2 as well, so check with the Part 2 reviewer and state the source once (for example in "What was built" or §2.1). Then §3.1 refers back to it, so the two sections cannot disagree.
+3. The gallery is used by Part 2 as well, so check with the Part 2 list and state the source once (for example in "What was built" or §2.1). Then §3.1 refers back to it, so the two sections cannot disagree.
 
 ### P3-09 — holds, fix changed
 **What is wrong in the fix text.** "L2 0.02" for the head is imprecise:
@@ -117,7 +117,7 @@ Also add that the loss treats grade 1 and grade 2 alike: any grade > 0 counts as
 **The fix.** The limitation sentence is true and cheap, so keep it. Drop "the trained rankers can profit …" from the report wording, or limit it to "the two trained rankers (ablations only)".
 
 ### P3-11 — team must confirm
-**Why the numbers are not settled.** They reproduce, but they rest on the reviewer's `TYPE` labels, and those labels were assigned with the per-query scores printed beside them (`part3_examples.py`). Several "subject" labels are arguable:
+**Why the numbers are not settled.** They reproduce, but they rest on the first-pass `TYPE` labels, and those labels were assigned with the per-query scores printed beside them (`part3_examples.py`). Several "subject" labels are arguable:
 - q10 "a quiet green forest, muted and subdued"
 - q18 "a grey, cold, overcast city street"
 - q28 "… lit by artificial light"
@@ -140,7 +140,7 @@ Only then do steps 2–3 run. Severity stays should fix if the confirmed labels 
 **The fix.** The fix (name the split, plus the code comment) is fine and cheap. Skip the optional idea of reading `reports/feature_b_results.json` from the engine: it adds a runtime dependency on a file that may not be in the app's folder.
 
 ### P3-14 — holds, fix changed
-**What the reviewer missed.** The README's "Reproducing everything" block (`README.md:73-103`) has no `build_figures` and no `build_report` step at all; `run_all.sh:105-107` runs both. So following the README produces no report, not just a report without CIs.
+**What the first pass missed.** The README's "Reproducing everything" block (`README.md:73-103`) has no `build_figures` and no `build_report` step at all; `run_all.sh:105-107` runs both. So following the README produces no report, not just a report without CIs.
 
 **Corrected step 1.** After `README.md:99`, add the steps in `run_all.sh` order:
 ```
@@ -150,7 +150,7 @@ python -m src.analysis_part3     # bootstrap CIs + tag-overlap check (reads JSON
 python -m src.build_figures
 python -m src.build_report
 ```
-Steps 2–3 are unchanged. If the app reviewer lists the same README gap, merge the two problems.
+Steps 2–3 are unchanged. If the app list has the same README gap, merge the two problems.
 
 ### P3-15 — holds, fix changed
 **What holds.** Coverage is confirmed by `part3_freeze_coverage.py`.
@@ -179,7 +179,7 @@ Steps 2–4 are unchanged.
 - **Severity:** nice to have
 - **Fix type:** mechanical
 - **Location:** `BR:1156-1157` (REPORT.md:537); code at `src/curator.py:105-107`, `:178`
-- **Evidence:** `tag_sentence()` returns `f"{item['title']} by {item['artist']}: " + ", ".join(item["tags"])`, and `Curator.tag_emb` embeds that sentence. The report says "each painting also carries curator tags in the gallery manifest; those are embedded as text". The §3.5 partition counts tag words only. The reviewer's `part3_partition.py` shows that adding title and artist words leaves the groups unchanged, so §3.5's numbers are fine. Only the method description is incomplete.
+- **Evidence:** `tag_sentence()` returns `f"{item['title']} by {item['artist']}: " + ", ".join(item["tags"])`, and `Curator.tag_emb` embeds that sentence. The report says "each painting also carries curator tags in the gallery manifest; those are embedded as text". The §3.5 partition counts tag words only. The first-pass `part3_partition.py` shows that adding title and artist words leaves the groups unchanged, so §3.5's numbers are fine. Only the method description is incomplete.
 - **Why it matters:** It is a factual sentence about the frozen, shipped method. "Open `curator.py` and explain the tag blend" is a likely defense question, and the code will not match the report.
 - **Exact fix:** At `BR:1156-1157`, replace the item with:
   > "*Tag blend* — for each painting, its title, artist and curator tags from the gallery manifest are joined into one sentence ("<title> by <artist>: <tag>, <tag>, …"). That sentence is embedded as text and blended into the score with one weight."

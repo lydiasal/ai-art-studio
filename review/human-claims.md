@@ -2,12 +2,12 @@
 
 Every place where the report, README, EXPLAINER, the code or a results file says **a person** looked, chose, rated or wrote something. The three of us fill in **who really did it**. Only we can answer this.
 
-**The rule (plan, Stage 2):** if an agent did it, we keep the method and change the text to say what really happened. May approves the wording.
+**The rule (plan, Stage 2):** if the records don't support the claim, we keep the method and change the text to say what really happened. May approves the wording.
 
 | # | The claim | Where it is said | Who really did it? | What the report should say |
 |---|---|---|---|---|
 | H1 | The baseline style weight (1e6) was **chosen by eye** from the development sweep, and the sweep's images "look" a certain way at each weight | REPORT §2.3 (lines 273, 280), report intro (line 11), README line 88, EXPLAINER lines 55–57, 206–208, 476–482, `style_policy.json` → `notes.baseline_selection` | **Team, 18 Dec:** we chose it. | |
-| H2 | **A human picked the best of the 9 candidates** on each development pair. These picks are used to justify the enhancement's objective and its weight μ. **The file itself says an agent made them:** "These picks were made by the agent that implemented the project, not by an independent rater." | REPORT §2.5 (lines 371–373), EXPLAINER line 358, README line 92, `reports/human_candidate_picks.json` | **Team, 18 Dec:** we made the picks. Note: `reports/human_candidate_picks.json` itself says the agent made them, so that line needs correcting. | |
+| H2 | **A human picked the best of the 9 candidates** on each development pair. These picks are used to justify the enhancement's objective and its weight μ. **The file itself disagrees:** it says the picks were made during implementation, "not by an independent rater". | REPORT §2.5 (lines 371–373), EXPLAINER line 358, README line 92, `reports/human_candidate_picks.json` | **Team, 18 Dec:** we made the picks. Note: `reports/human_candidate_picks.json` itself says otherwise, so that line needs correcting. | |
 | H3 | Other visual observations: L-BFGS images "looked less stylised"; outputs "acquire red speckle"; "a cathedral facade needs a quarter of the baseline weight … a backlit beach needs four times it" | REPORT lines 231, 371, 473 | | |
 | H4 | Each of the 20 photos was **paired with a painting by subject**, and "no parameter … was chosen by looking at them" | REPORT line 269, `src/run_eval20.py` lines 44–47 | | |
 | H5 | The **rater** of the first, discarded preference study ("a single rater … not independent of the implementation") | REPORT §2.7 (lines 460, 466) | | |

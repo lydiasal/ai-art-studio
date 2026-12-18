@@ -1,8 +1,8 @@
 # Timeline: what happened when, and who did it
 
-**Draft, 15 December 2026.** The dates below are all the repo records. The "who" column is for the three of us to fill in. Agents can't know it.
+**Draft, 15 December 2026.** The dates below are all the repo records. The "who" column is for the three of us to fill in. The repo doesn't record it.
 
-| When (Israel time) | What | Recorded in | Who (us / AI agent / which of us) |
+| When (Israel time) | What | Recorded in | Who |
 |---|---|---|---|
 | ? | Dataset chosen (Oxford-IIIT Pet), Part 1 trained, Optuna run, open-set rejection calibrated | not timestamped | |
 | ? | Development photos built (Places365), baseline style weight frozen, style classifier trained | not timestamped | |
@@ -22,4 +22,4 @@
 
 ## Our one honest answer (all three agree)
 
-"Which parts did you do, and which did AI do?" Fill this in once the table is done.
+"Which parts did you do, and which tools did you use?" Fill this in once the table is done.

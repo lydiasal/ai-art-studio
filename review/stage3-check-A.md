@@ -1,10 +1,10 @@
-# Verifier A: Stage 3 results
+# Check A: Stage 3 results
 
 Each check was run on its branch worktree, and on an export of `review` with the check copied in. R-44 was also run on an export of `fix/R-25`, its base. R-26 was run on a detached `review` worktree because its check needs git. `frozen_hashes.py verify` was run on every branch twice, before and after the checks, and passed both times. Every worktree was clean after the checks ran. No commits were made and no branches were moved. All worktrees and temporary copies have been removed.
 
 | R-ID | check on review | check on branch | frozen | verdict | one-line reason |
 |---|---|---|---|---|---|
-| R-02 | FAIL (KeyError `no_majority`) | PASS | PASS | fixed with notes | By-item pooling and all-pairs agreement are correct, and they match my own recount of a 2-rater, mixed-case 20-item ballot. The spec's `:920` wording step is missing, and one CODE_GUIDE pointer is stale |
+| R-02 | FAIL (KeyError `no_majority`) | PASS | PASS | fixed with notes | By-item pooling and all-pairs agreement are correct, and they match an independent recount of a 2-rater, mixed-case 20-item ballot. The spec's `:920` wording step is missing, and one CODE_GUIDE pointer is stale |
 | R-25 | FAIL (5 sections not refused) | PASS | PASS | fixed with notes | Guard and header match PA-21. CODE_GUIDE still says "stops … (lines 69–71)", now 84–86. R-44 corrects it |
 | R-26 | FAIL (12 paths not ignored) | PASS | PASS | fixed with notes | Spec rules added. One extra rule (`preference_study/sheets/`) and one comment that states a plan the team never gave |
 | R-44 | FAIL (vs `fix/R-25`) | PASS | PASS | fixed | Same command list in all three files. The `tune_enhance` guard works and the TypeError is gone. Pointers checked (50/53/56, 61, 89–91, 124/127) |
@@ -12,7 +12,7 @@ Each check was run on its branch worktree, and on an export of `review` with the
 | R-49 | FAIL | PASS | PASS | fixed with notes | Table rows checked against the code and JSON (11 paintings, 15/20 at 945×2048, 600+600 negatives, crops 0.18–0.45, 92.4%). Two wording issues |
 | R-50 | FAIL | PASS | PASS | fixed | Docstring and `notebooks/README.md` now carry the true sentence. No other copy of the old claim remains outside `review/` |
 | R-28 | FAIL (8 lines) | PASS | PASS | fixed with notes | TPR/FPR come from the right `ood.json` keys (0.9512 → 95%, 0.022 → 2%), and the label matches `calibrated_on`. The `:241` line and the caption check are correctly left for later |
-| R-43 | FAIL (no picture without classifier) | PASS | PASS | fixed | My own run with the real classifier: `_baseline` and the old `enhancer.baseline_paint` give a pixel-identical image (max diff 0) and the same losses |
+| R-43 | FAIL (no picture without classifier) | PASS | PASS | fixed | A separate run with the real classifier: `_baseline` and the old `enhancer.baseline_paint` give a pixel-identical image (max diff 0) and the same losses |
 | R-58 | FAIL (RuntimeError) | PASS | PASS | fixed | Real `curator.pt` has `fusion` (4,), but `use_fusion` is False, so the submitted app's behaviour is unchanged |
 | R-45 | FAIL (6) | PASS | PASS | fixed | All 4 data tests that call `build_splits()` now skip without `data/pets_splits.json`. Case B (dataset, no split file) writes no split file. Every CKPT guard uses `_have` |
 | R-56 | FAIL (test passes in train mode) | PASS | PASS | fixed | One assert. The check proves it fails when VGG is in training mode |
@@ -26,14 +26,14 @@ Each check was run on its branch worktree, and on an export of `review` with the
   - If both raters pick the same method, or one picks a method and the other says tie, that method wins the item.
   - A split vote, or two ties, drops the item.
   - The sign test then runs over at most 20 items. That is sensible.
-- **Real ballot format:** `score()` lower-cases and strips the answers, so `A`, `a`, ` b `, `Tie` and `TIE` all work. Blank template rows are skipped, and items one rater left blank count only that rater's vote. My independent recount of the pooled counts and the agreement matched exactly.
+- **Real ballot format:** `score()` lower-cases and strips the answers, so `A`, `a`, ` b `, `Tie` and `TIE` all work. Blank template rows are skipped, and items one rater left blank count only that rater's vote. An independent recount of the pooled counts and the agreement matched exactly.
 
 Open points:
 1. The spec step "`:920` 'so the claim can be checked' → '(kept by the team; not in the code zip)'" was not done, and the commit doesn't mention it. R-26 now also git-ignores `reports/preference_study_attempt1/`, so that sentence points to a folder that can never be in the repo.
 2. The results-table header and the "Pooled by item (…)" line in §2.7 go beyond the lines the spec lists. They are needed because the `pooled` keys changed, and they contain no results.
 3. In `CODE_GUIDE.md`, `preference_study.py:76–78` is now 80–82.
 4. The commit has no `CHANGES:` line. R-25 and R-26 don't have one either.
-5. Advisory, from before R-02: a ballot saved as "CSV UTF-8" by Excel or Numbers starts with a BOM. `row["item"]` then raises a `KeyError`; I tested this. Open the ballots with `encoding="utf-8-sig"` before anyone scores, or check the two files first.
+5. Advisory, from before R-02: a ballot saved as "CSV UTF-8" by Excel or Numbers starts with a BOM. `row["item"]` then raises a `KeyError`; this was tested. Open the ballots with `encoding="utf-8-sig"` before anyone scores, or check the two files first.
 
 **R-25.** The `(lines 69–71)` pointer in CODE_GUIDE §Part 2, step 4, is stale on this branch alone. R-44, which is based on R-25, sets it to 89–91. Merge them together. The commit has no `CHANGES:` line.
 
@@ -68,4 +68,4 @@ So "or larger" holds for 2 of the 3 pairs, and on the beach pair L-BFGS is lower
 
 After merging, CODE_GUIDE line pointers need one re-sync pass.
 
-**Blinding.** A `grep` I ran for R-50 over the branch (`review/` not excluded) printed one line of `review/problems/part2-SEALED-skeptic.md`. I did not open the file, and nothing from it is used or repeated here.
+**Blinding.** A `grep` run for R-50 over the branch (`review/` not excluded) printed one line of `review/problems/part2-SEALED-second-pass.md`. The file was not opened, and nothing from it is used or repeated here.
