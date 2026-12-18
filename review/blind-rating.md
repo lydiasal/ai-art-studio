@@ -22,7 +22,7 @@ So we don't need the 20 original photos or a rebuild for the rating. We still ne
 
 ## Who rates
 
-**One rater: May** (`rater1.csv`; decided 18 December). Adi does not rate. Lydia built the evaluation and has seen its results, so she doesn't rate. With one rater the by-item result is simply May's answers, and the report must say there was one rater.
+**One rater: May** (`rater1.csv`; decided 18 December). Adi does not rate. Lydia built the evaluation and has seen its results, so she doesn't rate. With one rater the by-item result is simply May's answers. May decided the report does not state the number of raters (R-02b): §2.7 keeps the "small sample … indicative, not conclusive" caveat, and nothing in it claims or implies more than one rater. If asked at the defense, any of us says plainly that May rated alone.
 
 Before rating, May had read one message from Lydia that mentioned a Part 2 result in general terms. It did not say which side is which on any sheet. The report should say this in one clause.
 
