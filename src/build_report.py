@@ -100,9 +100,31 @@ class Doc:
 
 # ======================================================================
 
+def read_cover():
+    """The team's names, IDs, Moodle group and submission date, from the untracked cover.json
+    (see cover.example.json). None if the file is missing, unreadable or still has placeholders."""
+    try:
+        cover = json.loads((ROOT / "cover.json").read_text())
+        members = cover["members"]
+        fields = [cover["group"], cover["submitted"]] + [v for m in members for v in (m["name"], m["id"])]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if not members or any(not str(v).strip() or "<" in str(v) for v in fields):
+        return None
+    return cover
+
+
 def part0(doc: Doc) -> None:
     doc.add(f"# AI Art Studio — Introduction to Deep Learning, final project\n")
-    doc.add(f"*Report generated {date.today().isoformat()}*\n")
+    doc.add("Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project\n")
+    cover = read_cover()
+    if cover:
+        doc.add(f"Team (Moodle group {cover['group']}): "
+                + ", ".join(f"{m['name']} ({m['id']})" for m in cover["members"]) + "\n")
+        doc.add(f"Submitted {cover['submitted']}\n")
+    else:
+        doc.missing("the team's names and IDs (cover.json)", "create cover.json")
+    doc.add(f"*Built from the code on {date.today().isoformat()}*\n")
     doc.h(2, "What was built")
     doc.add(
         "Three models behind the AI Art Studio app, plugged into the assignment's "
