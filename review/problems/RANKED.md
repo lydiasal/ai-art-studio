@@ -266,6 +266,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** both fine-tuned models have `aug = light`; `int(224 * 1.14) = 255` (`data_pets.py:196`).
 
 #### R-21 · The per-class and confusion figures show the hierarchical model, not the flat one in the table
+- **Done 18 December:** code fix merged; both figures redrawn (rebuild `rebuild/2026-12-18-r21`). The figures read only `breed_names` from the split file, so the recomputed split gives the exact figures; checked against all 37 per-class accuracies in `part1_analysis.json`.
 - **Covers:** P1-02
 - **Fix type:** mechanical
 - **Area:** `src/build_figures.py:130`, `:166`

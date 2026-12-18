@@ -35,5 +35,5 @@ The plan's rule: **no retraining**, and never rerun a script that overwrites a f
 ## Inputs we have (outside the repo, `project/inputs/`)
 
 - the 8 real `.pt` files (hash-checked), the course Python environment and Oxford-IIIT Pet
-- `data/pets_splits.recomputed-2026-12-15.json`: a split recomputed today by the tests. It reproduces the recorded duplicate grouping exactly (11 groups, 23 images) and the split sizes (2942 / 738 / 3669). It is **probably** the training split, but this isn't proven. Use it only to rebuild figures, and say so, until Lydia sends the original.
+- `data/pets_splits.recomputed-2026-12-15.json`: a split recomputed today by the tests. It reproduces the recorded duplicate grouping exactly (11 groups, 23 images) and the split sizes (2942 / 738 / 3669). It is **probably** the training split, but this isn't proven. Use it only to rebuild figures, and say so, until Lydia sends the original. **18 Dec:** used to redraw the two R-21 figures, which read only its `breed_names` (order checked against `part1_analysis.json`).
 - the real `curator.pt` config (checked 17 December): `ensemble_tag_blend`, ensemble on, tag weight 0.1, no head, no fusion; CLIP `ViT-B-32-quickgelu` with OpenAI weights. This matches the report and `CODE_GUIDE.md`.

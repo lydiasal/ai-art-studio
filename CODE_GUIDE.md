@@ -183,7 +183,7 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 936 and 1010–1011). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 935 and 1009–1010). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
 
 **`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays. The per-class and confusion figures (`per_class_delta`) compare the frozen baseline with the flat fine-tuned model (`analyzer_finetune_test_logits.pt`), the model in the §1.3 table; before R-21 they read the hierarchical model's logits, and the PNGs in the repo still show that until the rebuild.
 
@@ -203,7 +203,7 @@ Not display bugs, but worth knowing:
 
 1. **Line 85, "Nothing in `src/` is imported by the running app."** False. `engine.py` imports `src.device` at load, and later `src.enhance`, `src.models`, `src.nst`, `src.style_classifier`, `src.curator` and `src.data_pets`. Line 87's "the entire interface" is therefore false too. The diagram on line 109 even says "imports".
 2. **Line 129, `data_pets.py` and `style_classifier.py` are "Library … no side effects".** Importing them has no side effects. But running them writes the splits (`data_pets`) or retrains and overwrites `style_classifier.pt` (`style_classifier`).
-3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 936 and 1010–1011. Two passages also depend on folders that are not in the repo.
+3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 935 and 1009–1010. Two passages also depend on folders that are not in the repo.
 4. **Lines 280–281, "only the classifier loads".** `model_card` reads three checkpoints on the first page load.
 5. **Lines 291–293, "The user always gets a picture."** Not if the style classifier cannot load.
 6. **Line 297, "no pytest (not in the course environment)".** pytest is in the course environment file.
@@ -630,7 +630,6 @@ It reads and writes no files. **Safe to rerun: yes.**
 
 These are open problems from the review (`review/problems/RANKED.md`). Delete a line once its fix is merged.
 
-- **R-21, per-class and confusion figures.** Fixed in the code: `build_figures.py:136` now plots `analyzer_finetune_test_logits.pt`, the flat fine-tuned model the table next to them is about. The PNGs in the repo still show the hierarchical model until the rebuild.
 
 ---
 
