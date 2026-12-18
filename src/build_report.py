@@ -1126,6 +1126,7 @@ def part2(doc: Doc) -> None:
                       [[name] + [f"{profiles[name][l]:g}" for l in layers]
                        + [f"{sum(profiles[name].values()):g}"] for name in profiles])
             totals = {n: sum(w.values()) for n, w in profiles.items()}
+            mults = enh.get("multipliers") or [1]
             if max(totals.values()) != min(totals.values()):
                 doc.add(
                     f"A known confound, noticed after the policy was frozen and recorded "
@@ -1136,10 +1137,11 @@ def part2(doc: Doc) -> None:
                     f"`uniform` to either of the others therefore also raises the total "
                     f"style strength by "
                     f"{(max(totals.values()) / min(totals.values()) - 1) * 100:.0f}%. That is "
-                    f"small beside the 16-fold span of the multipliers and cannot account for "
-                    f"the differences reported below, so it was left in place rather than "
-                    f"breaking the freeze to fix it; the profiles should be normalised in a "
-                    f"future version.\n"
+                    f"small beside the {max(mults) / min(mults):g}-fold span of the "
+                    f"multipliers, and we did not test whether it contributes to the "
+                    f"differences reported below. It was left in place rather than breaking "
+                    f"the freeze to fix it; the profiles should be normalised in a future "
+                    f"version.\n"
                 )
 
     doc.h(3, "2.5 Two things that did not work, and what replaced them")
@@ -1465,6 +1467,8 @@ def part2(doc: Doc) -> None:
         + ".\n"
     )
     counts = ev["chosen_candidate_counts"]
+    chosen_profiles = [r["enhanced"]["candidate"].split("x")[0] for r in ev["pairs"]]
+    top_profile = max(set(chosen_profiles), key=chosen_profiles.count)
     doc.table(["candidate chosen", "images"],
               [[k, v] for k, v in sorted(counts.items(), key=lambda kv: -kv[1])])
     doc.add(
@@ -1473,8 +1477,9 @@ def part2(doc: Doc) -> None:
         f"rules out the failure mode where a per-image search collapses to one fixed "
         f"setting — the thing that killed the first objective in §2.5 — but it says nothing "
         f"about whether the choices were *good* ones, which is what §2.6's metrics and "
-        f"§2.8 address. On seventeen of the twenty it picked the same layer profile, and "
-        f"that concentration turns out to be the whole story.\n"
+        f"§2.8 address. On {chosen_profiles.count(top_profile)} of the "
+        f"{len(chosen_profiles)} it picked the same layer profile (`{top_profile}`), and "
+        f"that concentration is our main explanation for the result (§2.8).\n"
     )
     doc.figure("part2_candidate_choices.png", "Which candidate the search chose.")
 
@@ -1546,12 +1551,49 @@ def part2(doc: Doc) -> None:
         ))
     layer_profiles = (policy or {}).get("enhancement", {}).get("layer_profiles", {})
 
+    # The development pairs under the frozen objective: which candidate it picks on each saved
+    # full run in enhance_tuning.json, and how that pick's colour distance compares with the
+    # baseline settings (the uniformx1 candidate).
+    dev_text = ""
+    if tuning:
+        import math as _math
+        dev = []
+        for p in tuning["pairs"]:
+            pick = max(p["candidates"], key=lambda c: _math.log(max(c["full_target_prob"], 1e-9))
+                       + mu * c["ssim_content"])
+            base = next(c for c in p["candidates"] if c["candidate"] == "uniformx1")
+            dev.append((pick["candidate"].split("x")[0],
+                        pick["colour_emd_style"] - base["colour_emd_style"]))
+        top_dev = [d for prof, d in dev if prof == top_profile]
+        other_dev = [(prof, d) for prof, d in dev if prof != top_profile]
+        n_worse = sum(d > 0 for d in top_dev)
+        if top_dev and n_worse:
+            worse = [d for d in top_dev if d > 0]
+            dev_text = (
+                f"The warning sign was already in the development data: computing the final "
+                f"objective (μ = {mu:g}) on the saved full runs of the {len(dev)} development "
+                f"pairs shows it picks the `{top_profile}` profile on {len(top_dev)} of them, "
+                f"and {f'all {n_worse} of those picks' if n_worse == len(top_dev) else f'{n_worse} of those {len(top_dev)} picks'} "
+                f"increase the colour distance to the painting (our primary "
+                f"style measure) compared with the baseline settings, by between "
+                f"{min(worse):+.4f} and {max(worse):+.4f}. ")
+            if other_dev and all(d < 0 for _, d in other_dev):
+                dev_text += (
+                    f"The {'one other pick' if len(other_dev) == 1 else f'other {len(other_dev)} picks'} "
+                    f"({', '.join(f'`{prof}`' for prof, _ in other_dev)}) lower"
+                    f"{'s' if len(other_dev) == 1 else ''} it, the same pattern as on the "
+                    f"{number_word(len(ev['pairs']))} photographs. ")
+            dev_text += ("The objective was frozen without a colour term. Checking which *kind* "
+                         "of candidate keeps winning on the development pairs, before freezing, "
+                         "is the real lesson of this part.")
+    n_dev = len(tuning["pairs"]) if tuning else None
+
     doc.add(
-        f"**Why — and it is not simply that μ is too large.** The search was asked to "
+        f"**Why: our explanation.** The search was asked to "
         f"maximise `log p(target) + {mu:g}·SSIM`. It chose the **{top_profile}** layer "
         f"profile on {top_n} of the {len(profiles)} photographs, and the weakest style "
         f"weight on {n_weakest} of {len(mults)}. Splitting the outcome by the profile the "
-        f"search picked shows the mechanism:\n"
+        f"search picked shows the pattern:\n"
     )
     doc.table(["layer profile chosen", "images", "mean change in colour distance",
                "mean change in SSIM"],
@@ -1569,26 +1611,24 @@ def part2(doc: Doc) -> None:
             f"deep ones does exactly two things at once — it preserves the photograph's "
             f"structure, which is what SSIM rewards, and it stops transferring the "
             f"painting's palette, which is what the colour distance punishes.\n\n"
-            f"And the objective has no counterweight, which is the actual defect. The SSIM "
-            f"implementation here is computed on **luminance only**, so it is literally "
-            f"blind to colour; and the style classifier can identify which of twenty "
-            f"paintings a patch came from using texture and brush shape without needing the "
-            f"palette to match. So neither term in `log p(target) + μ·SSIM` rewards colour "
-            f"fidelity at all. The search was free to trade the palette away for structure "
-            f"and it did, on 17 of 20 images, by selecting the one profile that suppresses "
-            f"the colour-carrying layers.\n\n"
+            f"And the objective has no counterweight for colour, which we think is the "
+            f"actual defect. The SSIM implementation here is computed on **luminance only**, "
+            f"so it is blind to colour. We assumed the style classifier relies mainly on "
+            f"texture and brush shape, but we did not test this; if it does use colour, this "
+            f"explanation is incomplete. Under that assumption, neither term in "
+            f"`log p(target) + μ·SSIM` rewards colour fidelity, so the search was free to "
+            f"trade the palette away for structure. It picked the one profile that "
+            f"suppresses the colour-carrying layers on {top_n} of {len(profiles)} images.\n\n"
             f"Stated as a lesson rather than an excuse: **an objective that combines a "
-            f"colour-blind content term with a classifier that is invariant to colour "
-            f"contains nothing that defends colour transfer, so a search over style-layer "
-            f"weights will sacrifice it.** The fix is to put a colour term in the objective "
+            f"colour-blind content term with a classifier whose sensitivity to colour we did "
+            f"not test has nothing that clearly defends colour transfer, and a search over "
+            f"style-layer weights can then sacrifice it.** The fix is to put a colour term in the objective "
             f"— the colour distance used for evaluation here would do, which would then of "
             f"course have to be replaced as an evaluation measure — or to drop the layer "
             f"profiles from the candidate set so the search can only vary overall strength. "
-            f"Neither could be tried after the freeze, and trying them before would have "
-            f"required noticing the interaction, which the development-set measurements in "
-            f"§2.5 did not surface because they compared candidates within an image rather "
-            f"than asking which *kind* of candidate kept winning.\n\n"
-            f"μ being set from only six development pairs is a secondary weakness and is "
+            f"Neither could be tried after the freeze. {dev_text}\n\n"
+            f"μ being set from only {number_word(n_dev) if n_dev else 'a few'} development "
+            f"pairs is a secondary weakness and is "
             f"stated as such: with that little data the balance point was never going to be "
             f"well determined.\n"
         )
@@ -1598,23 +1638,34 @@ def part2(doc: Doc) -> None:
                       if r["enhanced"]["candidate"].startswith("fine")]
         if improved and set(improved) == set(fine_picks):
             doc.add(
-                f"One observation settles the mechanism beyond argument. The colour "
-                f"distance improved on exactly {len(improved)} of the twenty photographs "
+                f"One observation fits this explanation. The colour distance improved on "
+                f"exactly {len(improved)} of the {number_word(len(ev['pairs']))} photographs "
                 f"({', '.join(improved)}) — and those are exactly the "
                 f"{len(fine_picks)} photographs on which the search chose the `fine` "
                 f"profile, the only profile that *raises* the early-layer weights instead "
                 f"of lowering them. Where the search happened to pick the colour-carrying "
-                f"layers, colour transfer improved; everywhere else it got worse. The "
-                f"profile choice is not merely correlated with the colour result, it is the "
-                f"cause of it.\n"
+                f"layers, colour transfer improved; everywhere else it got worse. With only "
+                f"{number_word(len(improved))} such photos this is consistent with the profile "
+                f"being the cause, not proof of it; the direct test (repainting the same photos "
+                f"with the profile forced) was not run, because the method was frozen.\n"
         )
+    tp = summary["search_objective_target_prob"]
+    n_tp_up = sum(r["enhanced"]["search_objective_target_prob"]
+                  > r["baseline"]["search_objective_target_prob"] for r in ev["pairs"])
+    tp_falls = tp["enhanced_mean"] < tp["baseline_mean"]
     doc.add(
-        "**Why the search's own numbers are not reported as the result.** They look much "
-        f"kinder: the classifier's probability of the target painting and SSIM both behave "
-        f"as the search intends. Reporting those as evidence of better style transfer is "
-        f"exactly what the assignment warns against, and on the independent measures the "
-        f"claim does not survive. The enhancement is therefore reported as a negative "
-        f"result with an identified cause rather than as a win.\n"
+        f"**Why the search's own numbers are not reported as the result.** SSIM, one of the "
+        f"two terms, does rise (better on {summary['ssim_content']['improved_on_n_images']} "
+        f"of {len(ev['pairs'])}). The other, the classifier's probability of the target "
+        f"painting, {'does not' if tp_falls else 'barely moves'}: its mean "
+        f"{'falls' if tp_falls else 'rises'} slightly ({tp['baseline_mean']:.3f} to "
+        f"{tp['enhanced_mean']:.3f}) and it is higher for the enhanced output on only "
+        f"{n_tp_up} of {len(ev['pairs'])} photos. The objective improved because SSIM rose, "
+        f"not because the classifier became more confident. Reporting the objective's "
+        f"numbers as evidence of better style transfer is exactly what the assignment warns "
+        f"against, and on the independent measures the claim does not survive. The "
+        f"enhancement is therefore reported as a negative result with a proposed cause "
+        f"rather than as a win.\n"
     )
     doc.add(
         f"**Extra computation for that result.** {comp['enhanced_seconds_mean']:.0f} s per "
@@ -1629,10 +1680,7 @@ def part2(doc: Doc) -> None:
         "work: the style transfer itself is correct and visually convincing, the optimiser "
         "investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the "
         "search varies its answer per image instead of collapsing to one setting. What does "
-        "not work is the thing being measured — the objective's balance point — and the "
-        "reason it can be diagnosed rather than merely regretted is that the development-set "
-        "measurements in §2.5 had already killed two earlier designs, which is what made it "
-        "natural to ask *which kind* of candidate kept winning.\n"
+        "not work is the thing being measured — the objective's balance point.\n"
     )
 
 
