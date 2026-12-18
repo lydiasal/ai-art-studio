@@ -43,3 +43,15 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | guide | CODE_GUIDE.md line references redone after the Stage 3 merges | merges left stale line numbers | – | May |
 | R-02b (dropped by R-02c) | preference-study caveat without a rater count | May's decision not to state the number of raters | – | May |
 | R-02c | report §2.7 (blinded preference study) removed; §2.8–2.9 renumbered to §2.7–2.8 | optional in the brief; May's decision | – | May |
+| R-03 | §2.5: λ sentence corrected; the candidate picks are called the reference picks in their file; μ support computed and stated as a limitation | the λ claim was false and μ had no saved source | – | May |
+| R-04 | §2.2/§2.3: "chosen by visual inspection of the development sweep"; plain description of the strips; one style-weight strip in the report | unconfirmed wording; no strip in the report | – | May |
+| R-05 | §3.1/§3.5 and README: only what the query file records about when the queries were written | unconfirmed claims about the queries | – | May |
+| R-06 | §2.3 parts B and C: no PROVENANCE.json citation; the three choices the final photos influenced are stated | unverifiable provenance and "untouched" claims | – | May |
+| R-08 | README: the trained weights are in the repo via Git LFS | the old "not committed / git-ignored" wording was false | – | May |
+| R-09 | report cover (university, course, team, Moodle group, date) from an untracked cover.json | the report had no cover | – | May |
+| R-10 | "What we reused and what we built" table, inline citations, References, one neutral AI-use line | the assignment asks what was reused; almost nothing was cited | – | May |
+| R-13 | §2.6: the full freeze-record story; the metrics_style.py change stated as a limitation | the old text said no frozen part changed | – | May |
+| R-14 | §2.4: training data, model and training paragraph; the overlapping validation split as a limitation | wrong data description, no model description | – | May |
+| R-27 | §2.6: the photos are our own, used with the consent of everyone shown | source and consent were not stated | – | May |
+| R-28 | Models tab: the style classifier's validation accuracy carries the overlap caveat | match report §2.4 | – | May |
+| R-30 | W&B paragraph without a run count or sync claim | neither could be checked | – | May |
