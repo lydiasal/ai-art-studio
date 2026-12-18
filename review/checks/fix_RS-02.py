@@ -59,8 +59,9 @@ tp = ev["summary"]["search_objective_target_prob"]
 tp_up = sum(r["enhanced"]["search_objective_target_prob"] > r["baseline"]["search_objective_target_prob"] for r in ev["pairs"])
 
 md = build_report()
-disc = section(md, "### 2.8 ", "\n## ")
-check(bool(disc), "found §2.8")
+# 18 Dec: the discussion is now §2.7 (the painted-frames section before it was cut: not required by the brief)
+disc = section(md, "### 2.7 ", "\n## ")
+check(bool(disc), "found §2.7")
 for gone in ("settles the mechanism", "is the cause of it", "not simply that μ is too large",
              "invariant to colour", "without needing the palette", "much kinder",
              "did not surface", "diagnosed rather than merely regretted", "cannot account for",
@@ -87,9 +88,9 @@ check(f"SSIM, one of the two terms, does rise (better on {ev['summary']['ssim_co
       "search's own numbers described correctly")
 check("SSIM term dominates" not in md, "no 'SSIM term dominates' claim")
 check(f"It picked the one profile that suppresses the colour-carrying layers on {profiles.count(top)} of {n} images." in disc,
-      "§2.8 profile count computed")
+      "§2.7 profile count computed")
 check(f"On {profiles.count(top)} of the {n} it picked the same layer profile (`{top}`), and that concentration "
-      f"is our main explanation for the result (§2.8)." in md, "§2.6 profile count computed, 'our main explanation'")
+      f"is our main explanation for the result (§2.7)." in md, "§2.6 profile count computed, 'our main explanation'")
 check("and we did not test whether it contributes to the differences reported below" in md, "§2.4 confound not claimed harmless")
 src = (ROOT / "src" / "build_report.py").read_text()
 check("17 of 20" not in src and "seventeen" not in src and "five of them" not in src

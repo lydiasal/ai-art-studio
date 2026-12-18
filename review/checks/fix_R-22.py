@@ -26,7 +26,8 @@ def check(cond, what):
 doc = br.Doc()
 br.part3(doc)
 text = "\n".join(doc.parts)
-sec = text[text.index("3.6 Successes"):text.index("**Limitations.**")]
+# 18 Dec: renumbered from §3.6 to §3.5 after the tag-blend confound section was cut (not required by the brief)
+sec = text[text.index("3.5 Successes"):text.index("**Limitations.**")]
 
 fb = json.loads((ROOT / "reports/feature_b_results.json").read_text())
 p3 = json.loads((ROOT / "reports/part3_analysis.json").read_text())
