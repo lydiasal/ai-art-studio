@@ -104,7 +104,7 @@ python -m src.build_dev_content                           # development photos
 python -m src.compare_optimizers                          # why Adam, not L-BFGS
 python -m src.tune_style grid --metrics                   # visual inspection
 python -m src.tune_style freeze --steps 300 --size 384 \
-        --style-weight 1e6 --optimizer adam               # chosen by eye
+        --style-weight 1e6 --optimizer adam               # chosen by visual inspection of the development sweep
 python -m src.style_classifier --epochs 6 --wandb
 # first design: λ and screening (historical; overwrites a frozen file).
 # tune_enhance refuses to overwrite reports/enhance_tuning.json without --force.
