@@ -52,6 +52,15 @@ def num(v, digits: int = 4) -> str:
     return f"{value:.{digits}f}"
 
 
+def pow10(w) -> str:
+    """A power of ten as 10 with a superscript exponent (1e6 -> 10⁶); other values as :g."""
+    import math
+    e = round(math.log10(float(w))) if float(w) > 0 else None
+    if e is None or 10.0 ** e != float(w):
+        return f"{float(w):g}"
+    return "10" + str(e).translate(str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"))
+
+
 def _search_patience():
     """Early-stopping patience of the Optuna trials. It is not saved in optuna_analyzer.json,
     so it is read from the TrainConfig(...) call in suggest() in src/tune_analyzer.py."""
@@ -751,11 +760,20 @@ def part2(doc: Doc) -> None:
         top_cl = {(r["optimizer"], r["content"]): r["content_loss"] for r in optcmp["runs"] if r["style_weight"] == top}
         top_pairs = sorted({c for _, c in top_cl}); n_lb_more = sum(top_cl["lbfgs", c] > top_cl["adam", c] for c in top_pairs)
         lb_cl, ad_cl = (sum(top_cl[o, c] for c in top_pairs) / len(top_pairs) for o in ("lbfgs", "adam"))
+        # R-04: the pair with the most L-BFGS violations, and its weights, from the saved runs
+        viol = optcmp["verdict"]["lbfgs"]["violations"]
+        worst = max({v["content"] for v in viol}, key=lambda c: sum(v["content"] == c for v in viol)) if viol else None
+        w_from = min(v["from_weight"] for v in viol if v["content"] == worst) if viol else None
+        w_to = sorted({v["to_weight"] for v in viol if v["content"] == worst}) if viol else []
         doc.add(
             "L-BFGS is the usual choice for this method. "
-            "On the development set it produced something impossible: as the style weight "
-            "*increased*, the achieved style loss sometimes *increased* too, and images at "
-            "the largest weight looked **less** stylised than at a smaller one. A larger "
+            "On the development set it did something that should not happen: for some pairs, "
+            "a *larger* style weight gave a *larger* final style loss. "
+            + (f"On the {worst.removeprefix('dev_')} photo this is easy to see in the figure "
+               f"below: the L-BFGS images at {' and '.join(pow10(w) for w in w_to)} look almost "
+               f"like the original photo, while the one at {pow10(w_from)} has clearly taken on "
+               f"the painting's colours. " if worst else "")
+            + "A larger "
             "weight cannot make the objective's own style term worse, so this had to be the "
             "optimiser, not the loss.\n\n"
             "We did not log the line search, so we cannot say exactly why. "
@@ -827,18 +845,36 @@ def part2(doc: Doc) -> None:
         f"a little less high-frequency detail than the evaluation ones.\n"
     )
     if grid:
-        doc.add(f"The style weight was swept over {grid['style_weights']} on "
-                f"{len(grid['dev_pairs'])} fixed pairs and the results judged by eye.\n")
+        weights = sorted(grid["style_weights"])
+        chosen_w = policy["baseline"]["style_weight"] if policy else None
+        doc.add(f"The style weight was swept over {', '.join(pow10(w) for w in weights)} on "
+                f"{len(grid['dev_pairs'])} fixed pairs, and "
+                f"{pow10(chosen_w) if chosen_w else 'the baseline weight'} was chosen by visual "
+                f"inspection of the development sweep.\n")
         doc.figure("part2_style_weight.png",
                    "Measured effect of the style weight on the development set: similarity "
                    "to the photo falls and similarity to the painting rises.")
-        doc.add(
-            "What the images show: below about 10⁵ the output is a recoloured photograph; "
-            "around 10⁶ the painting's palette and brush texture appear while the subject "
-            "stays completely legible; by 10⁸ texture overwhelms the content and edges "
-            "break up. The comparison strips for every pair are in "
-            "`reports/figures/style_grid/`.\n"
-        )
+        lower = [w for w in weights if chosen_w and w < chosen_w]
+        higher = [w for w in weights if chosen_w and w > chosen_w]
+        if chosen_w in weights and lower and higher:
+            doc.add(
+                f"What the strips show (one is below; all {len(grid['dev_pairs'])} are in "
+                f"`reports/figures/style_grid/`): at {' and '.join(pow10(w) for w in lower)} the "
+                f"photo's colours shift towards the painting's, with only a little brush texture. "
+                f"At {pow10(chosen_w)} the painting's colours and brushstrokes are clearly "
+                f"visible, and the scene is still easy to recognise. At "
+                f"{' and '.join(pow10(w) for w in higher)} the texture takes over, and fine "
+                f"details, such as the church's rose window below, start to break up.\n"
+            )
+            painting = next(m for m in json.loads(
+                (ROOT / "materials" / "styles" / "manifest.json").read_text())
+                if m["file"] == "cezanne-bay-of-marseille.jpg")
+            doc.figure("style_grid/strip_dev_church__cezanne-bay-of-marseille_adam.jpg",
+                       f"One development pair (the church photo and {painting['artist']}'s "
+                       f"\"{painting['title']}\") across the "
+                       f"{len(weights)} style weights ({pow10(weights[0])} to {pow10(weights[-1])}, "
+                       f"left to right after the photo and the painting). The chosen weight is "
+                       f"{pow10(chosen_w)}.")
     else:
         doc.missing("the visual-inspection grid", "python -m src.tune_style grid --metrics")
     if policy:
