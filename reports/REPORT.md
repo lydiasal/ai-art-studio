@@ -12,7 +12,7 @@ Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project
 Three models behind the AI Art Studio app, plugged into the assignment's unmodified Streamlit UI through the `ArtEngine` class:
 
 1. **Smart Subject Analyzer** — a 37-class cat and dog breed classifier on Oxford-IIIT Pet, compared as a frozen-backbone baseline against an Optuna-tuned fine-tuned model on the same held-out test set. The extension combines hierarchical classification (species → breed) with **open-set rejection**, so an uploaded photo that is not a pet is refused instead of being given a breed.
-2. **Generative Engine** — Gatys neural style transfer implemented from scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual inspection on a separate development set, and a classifier-guided enhancement that searches a fixed candidate set per image. The enhancement turns out to be a **trade-off rather than an improvement**: on the 20 held-out photographs it significantly improves structural fidelity to the photograph and significantly worsens colour fidelity to the painting, at nine times the computation. §2.8 identifies the cause in the objective's own construction.
+2. **Generative Engine** — Gatys neural style transfer implemented from scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual inspection on a separate development set, and a classifier-guided enhancement that searches a fixed candidate set per image. The enhancement is a **trade-off rather than an improvement**. On the 20 held-out photographs it keeps slightly more of the photograph's edges (a secondary measure: better on 15 of 20, p = 0.04, not significant after correcting for six tests), shows no change on the primary content measure (better on 10 of 20), and makes the colours significantly less like the painting's (better on only 2 of 20, p = 0.0004), at nine times the computation. §2.8 proposes a cause in the objective's own construction.
 3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the 20-painting gallery, with an improvement evaluated against raw CLIP on held-out queries.
 
 Everything was trained and evaluated on a single Apple Silicon laptop using the PyTorch **MPS** backend (mps — Apple M3 Pro (36 GiB unified memory)); there was no CUDA GPU. MPS does not support float64, so all computation is float32. Only packages from the course environment were used, which is why the perceptual metrics in Part 2 are implemented directly rather than taken from `scikit-image` or `torchmetrics`.
@@ -266,7 +266,7 @@ Gatys, Ecker and Bethge's method (Gatys, Ecker & Bethge, 2016), written from scr
 * **Content loss.** Mean squared error between the activations of the generated image and the content photo at `conv4_2`.
 * **Style loss.** For each style layer, the Gram matrix `G = F Fᵀ / (C·H·W)` of the activations is compared by mean squared error with the painting's. The mean squared error then averages over the C×C entries of the Gram matrix. Compared with the per-layer loss in Gatys et al. (and the lecture), each layer's term here therefore carries an extra factor 4/C². So, compared with that formula, the two 512-channel layers (`conv4_1`, `conv5_1`) get 64 times less weight than `conv1_1`, which has 64 channels. We did not measure the actual per-layer loss sizes. This is part of the frozen method.
 
-  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the average co-activation of feature maps `i` and `j` over all spatial positions. Averaging over position is the key step: it discards *where* each feature fired and keeps only *how often features fire together*. What survives is a second-order summary of the texture — which strokes, edges and colours co-occur — with the layout thrown away, which is close to what we mean informally by a painter's handling. Matching Gram matrices is matching the second moments of the feature distribution, so this is a moment-matching objective between two distributions of patches rather than a comparison of two pictures. It also explains both of the method's characteristic failures: it cannot tell a painting's composition from its brushwork, so it transfers neither reliably, and because early layers respond mostly to colour and fine strokes while deep layers respond to larger forms, *which* layers are weighted decides what kind of style comes across — a fact that turns out to drive this project's Part-2 result (§2.8).
+  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the average co-activation of feature maps `i` and `j` over all spatial positions. Averaging over position is the key step: it discards *where* each feature fired and keeps only *how often features fire together*. What survives is a second-order summary of the texture — which strokes, edges and colours co-occur — with the layout thrown away, which is close to what we mean informally by a painter's handling. Matching Gram matrices is matching the second moments of the feature distribution, so this is a moment-matching objective between two distributions of patches rather than a comparison of two pictures. It also explains both of the method's characteristic failures: it cannot tell a painting's composition from its brushwork, so it transfers neither reliably, and because early layers respond mostly to colour and fine strokes while deep layers respond to larger forms, *which* layers are weighted decides what kind of style comes across. This is our explanation for this project's Part-2 result (§2.8).
 * **What is optimised.** Only the pixels of the generated image. Every VGG-19 parameter has `requires_grad=False` and the network stays in `eval` mode; a unit test asserts both, and another asserts that gradient reaches the input pixels.
 * **Pooling.** Max-pooling is replaced by average pooling, which Gatys et al. report gives slightly more pleasing results.
 
@@ -377,7 +377,7 @@ The first term is the classifier asking "has this actually taken on that paintin
 | fine | 2 | 1.5 | 1 | 0.5 | 0.25 | 5.25 |
 | coarse | 0.25 | 0.5 | 1 | 1.5 | 2 | 5.25 |
 
-A known confound, noticed after the policy was frozen and recorded in `tests/run_tests.py`: the profiles were meant to redistribute style weight across layers without changing its total, and they nearly do — uniform = 5, fine = 5.25, coarse = 5.25. Switching from `uniform` to either of the others therefore also raises the total style strength by 5%. That is small beside the 16-fold span of the multipliers and cannot account for the differences reported below, so it was left in place rather than breaking the freeze to fix it; the profiles should be normalised in a future version.
+A known confound, noticed after the policy was frozen and recorded in `tests/run_tests.py`: the profiles were meant to redistribute style weight across layers without changing its total, and they nearly do — uniform = 5, fine = 5.25, coarse = 5.25. Switching from `uniform` to either of the others therefore also raises the total style strength by 5%. That is small beside the 16-fold span of the multipliers, and we did not test whether it contributes to the differences reported below. It was left in place rather than breaking the freeze to fix it; the profiles should be normalised in a future version.
 
 
 ### 2.5 Two things that did not work, and what replaced them
@@ -497,7 +497,7 @@ The rest are secondary, and are reported with that status because seven metrics 
 | uniformx4 | 1 |
 | finex1 | 1 |
 
-The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.5 — but it says nothing about whether the choices were *good* ones, which is what §2.6's metrics and §2.8 address. On seventeen of the twenty it picked the same layer profile, and that concentration turns out to be the whole story.
+The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.5 — but it says nothing about whether the choices were *good* ones, which is what §2.6's metrics and §2.8 address. On 17 of the 20 it picked the same layer profile (`coarse`), and that concentration is our main explanation for the result (§2.8).
 
 
 ![Which candidate the search chose.](figures/part2_candidate_choices.png)
@@ -505,23 +505,23 @@ The search does vary its answer: it used 6 of the nine candidates across the twe
 *Which candidate the search chose.*
 
 
-### 2.7 An artefact the method cannot avoid: painted frames
+### 2.7 A weakness of the method: painted frames
 
-One artefact is worth singling out because it is a property of the method rather than of the implementation. A Gram matrix is a global statistic over a layer's activations: it has no notion of where in the picture something happened. Several gallery images include the painting's frame or a painted border in the digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and `seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels contribute to the style statistics exactly as the brushwork does, so stylised outputs acquire red speckle along their own edges, which is visible in the appendix for the two photographs paired with the Fishing painting.
+One weakness is worth singling out because it is a property of the method rather than of the implementation. A Gram matrix is a global statistic over a layer's activations: it has no notion of where in the picture something happened. Several gallery images include the painting's frame or a painted border in the digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and `seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels contribute to the style statistics exactly as the brushwork does, so some of the border's colour can be carried into the stylised output. We did not measure this effect; the photographs paired with the Fishing painting are pairs 04 and 07 in the appendix.
 
 This was left in rather than patched, because the gallery is the one the application ships with and the pipeline was already frozen; the fix for a future version is to crop a small uniform border from every gallery image before computing style statistics, which costs nothing and removes the frame from the statistics without touching the brushwork.
 
 
 ### 2.8 Discussion — what the enhancement actually achieved
 
-**The enhancement is a measured trade-off, not an improvement.** It makes outputs significantly more faithful to the photograph's structure and significantly less faithful to the painting's palette, at nine times the computation — and on the two measures nominated in advance to judge it, that nets out to no gain on content and a significant loss on style.
+**The enhancement is a measured trade-off, not an improvement.** It keeps slightly more of the photograph's edges (not significant after correction) and makes the palette significantly less faithful to the painting, at nine times the computation. On the two measures chosen in advance to judge it, that means no gain on content and a significant loss on style.
 
 * On the primary content measure, CLIP similarity to the photograph, there is no effect: 0.7593 → 0.7668, better on 10/20, p = 1.0000.
-* On the primary style measure, colour distance to the painting, the enhancement is **significantly worse**: 0.0677 → 0.0901, better on 2/20, p = 0.0004.
-* The secondary structural measures do favour it — edge agreement with the photograph improves (0.1451 → 0.1608, better on 15/20, p = 0.0414) — and SSIM improves too, but SSIM is the objective's own term and so is not evidence.
+* On the primary style measure, colour distance to the painting, the enhancement is **significantly worse**: 0.0677 → 0.0901, better on 2/20, p = 0.0004. This stays significant after the correction below.
+* Edge agreement with the photograph, a secondary measure, improves (0.1451 → 0.1608, better on 15/20, p = 0.0414). With six sign tests, the 0.05 level corrected for all of them is 0.05 / 6 = 0.0083, so this is not significant after correction. SSIM improves too, but SSIM is the objective's own term and so is not evidence.
 * CLIP similarity to the painting is unchanged (0.6350 → 0.6280, better on 9/20, p = 0.8238).
 
-**Why — and it is not simply that μ is too large.** The search was asked to maximise `log p(target) + 16·SSIM`. It chose the **coarse** layer profile on 17 of the 20 photographs, and the weakest style weight on 9 of 20. Splitting the outcome by the profile the search picked shows the mechanism:
+**Why: our explanation.** The search was asked to maximise `log p(target) + 16·SSIM`. It chose the **coarse** layer profile on 17 of the 20 photographs, and the weakest style weight on 9 of 20. Splitting the outcome by the profile the search picked shows the pattern:
 
 | layer profile chosen | images | mean change in colour distance | mean change in SSIM |
 | --- | --- | --- | --- |
@@ -531,19 +531,19 @@ This was left in rather than patched, because the gallery is the one the applica
 
 The `coarse` profile weights the first style layer at 0.25 against 1.0 for `uniform` and 2.0 for `fine`, while raising the deep layers. Colour is overwhelmingly a *shallow*-layer statistic: the Gram matrix of `conv1_1` is close to a colour-covariance matrix, whereas the deep layers encode larger structures. So a profile that suppresses the early layers and emphasises the deep ones does exactly two things at once — it preserves the photograph's structure, which is what SSIM rewards, and it stops transferring the painting's palette, which is what the colour distance punishes.
 
-And the objective has no counterweight, which is the actual defect. The SSIM implementation here is computed on **luminance only**, so it is literally blind to colour; and the style classifier can identify which of twenty paintings a patch came from using texture and brush shape without needing the palette to match. So neither term in `log p(target) + μ·SSIM` rewards colour fidelity at all. The search was free to trade the palette away for structure and it did, on 17 of 20 images, by selecting the one profile that suppresses the colour-carrying layers.
+And the objective has no counterweight for colour, which we think is the actual defect. The SSIM implementation here is computed on **luminance only**, so it is blind to colour. We assumed the style classifier relies mainly on texture and brush shape, but we did not test this; if it does use colour, this explanation is incomplete. Under that assumption, neither term in `log p(target) + μ·SSIM` rewards colour fidelity, so the search was free to trade the palette away for structure. It picked the one profile that suppresses the colour-carrying layers on 17 of 20 images.
 
-Stated as a lesson rather than an excuse: **an objective that combines a colour-blind content term with a classifier that is invariant to colour contains nothing that defends colour transfer, so a search over style-layer weights will sacrifice it.** The fix is to put a colour term in the objective — the colour distance used for evaluation here would do, which would then of course have to be replaced as an evaluation measure — or to drop the layer profiles from the candidate set so the search can only vary overall strength. Neither could be tried after the freeze, and trying them before would have required noticing the interaction, which the development-set measurements in §2.5 did not surface because they compared candidates within an image rather than asking which *kind* of candidate kept winning.
+Stated as a lesson rather than an excuse: **an objective that combines a colour-blind content term with a classifier whose sensitivity to colour we did not test has nothing that clearly defends colour transfer, and a search over style-layer weights can then sacrifice it.** The fix is to put a colour term in the objective — the colour distance used for evaluation here would do, which would then of course have to be replaced as an evaluation measure — or to drop the layer profiles from the candidate set so the search can only vary overall strength. Neither could be tried after the freeze. The warning sign was already in the development data: computing the final objective (μ = 16) on the saved full runs of the 6 development pairs shows it picks the `coarse` profile on 5 of them, and all 5 of those picks increase the colour distance to the painting (our primary style measure) compared with the baseline settings, by between +0.0011 and +0.0491. The one other pick (`fine`) lowers it, the same pattern as on the 20 photographs. The objective was frozen without a colour term. Checking which *kind* of candidate keeps winning on the development pairs, before freezing, is the real lesson of this part.
 
 μ being set from only six development pairs is a secondary weakness and is stated as such: with that little data the balance point was never going to be well determined.
 
-One observation settles the mechanism beyond argument. The colour distance improved on exactly 2 of the twenty photographs (content_11, content_15) — and those are exactly the 2 photographs on which the search chose the `fine` profile, the only profile that *raises* the early-layer weights instead of lowering them. Where the search happened to pick the colour-carrying layers, colour transfer improved; everywhere else it got worse. The profile choice is not merely correlated with the colour result, it is the cause of it.
+One observation fits this explanation. The colour distance improved on exactly 2 of the 20 photographs (content_11, content_15) — and those are exactly the 2 photographs on which the search chose the `fine` profile, the only profile that *raises* the early-layer weights instead of lowering them. Where the search happened to pick the colour-carrying layers, colour transfer improved; everywhere else it got worse. With only two such photos this is consistent with the profile being the cause, not proof of it; the direct test (repainting the same photos with the profile forced) was not run, because the method was frozen.
 
-**Why the search's own numbers are not reported as the result.** They look much kinder: the classifier's probability of the target painting and SSIM both behave as the search intends. Reporting those as evidence of better style transfer is exactly what the assignment warns against, and on the independent measures the claim does not survive. The enhancement is therefore reported as a negative result with an identified cause rather than as a win.
+**Why the search's own numbers are not reported as the result.** SSIM, one of the two terms, does rise (better on 15 of 20). The other, the classifier's probability of the target painting, does not: its mean falls slightly (0.166 to 0.159) and it is higher for the enhanced output on only 10 of 20 photos. The objective improved because SSIM rose, not because the classifier became more confident. Reporting the objective's numbers as evidence of better style transfer is exactly what the assignment warns against, and on the independent measures the claim does not survive. The enhancement is therefore reported as a negative result with a proposed cause rather than as a win.
 
 **Extra computation for that result.** 225 s per image against 25 s, a factor of 9.0. Nine full style transfers per image is the price of removing the screening stage once it was found not to predict the full run; a cheaper variant would need a screening scheme that actually transfers, which §2.5 shows none of the obvious ones do.
 
-**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is correct and visually convincing, the optimiser investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point — and the reason it can be diagnosed rather than merely regretted is that the development-set measurements in §2.5 had already killed two earlier designs, which is what made it natural to ask *which kind* of candidate kept winning.
+**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is implemented from scratch and covered by unit tests (Part 4), the optimiser investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point.
 
 
 ## Part 3 — Feature B, the Semantic Curator
@@ -718,105 +718,107 @@ For each of the 20 final content photographs: the content image, the style refer
 
 Positive Δ CLIP content is better; positive Δ colour distance is worse. Both columns are the enhancement minus the baseline, so the table is the per-image detail behind the summary in §2.6.
 
-
-![1. content_01 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.020, Δ edge agreement -0.009, Δ colour distance +0.035 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.](figures/eval20/pair_01.jpg)
-
-*1. content_01 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.020, Δ edge agreement -0.009, Δ colour distance +0.035 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.*
+The short note at the end of each caption is chosen by a fixed rule from these two numbers, not by looking at the images. In order: *better on both primary measures* if Δ CLIP content is above 0 and Δ colour distance below 0; *the trade-off* if Δ CLIP content is above 0.02 and Δ colour distance above 0; *worse on content* if Δ CLIP content is below −0.02; *content within ±0.02, worse on colour* if Δ CLIP content is within ±0.02 and Δ colour distance above 0; otherwise *content within ±0.02, colour not worse*.
 
 
-![2. content_02 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.006, Δ edge agreement +0.040, Δ colour distance +0.016 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_02.jpg)
+![1. content_01 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.020, Δ edge agreement -0.009, Δ colour distance +0.035 — worse on content by more than 0.02.](figures/eval20/pair_01.jpg)
 
-*2. content_02 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.006, Δ edge agreement +0.040, Δ colour distance +0.016 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
-
-
-![3. content_03 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.061, Δ edge agreement +0.006, Δ colour distance +0.023 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_03.jpg)
-
-*3. content_03 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.061, Δ edge agreement +0.006, Δ colour distance +0.023 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
+*1. content_01 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.020, Δ edge agreement -0.009, Δ colour distance +0.035 — worse on content by more than 0.02.*
 
 
-![4. content_04 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.013, Δ edge agreement +0.030, Δ colour distance +0.036 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_04.jpg)
+![2. content_02 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.006, Δ edge agreement +0.040, Δ colour distance +0.016 — content within ±0.02, worse on colour.](figures/eval20/pair_02.jpg)
 
-*4. content_04 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.013, Δ edge agreement +0.030, Δ colour distance +0.036 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
-
-
-![5. content_05 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.055, Δ edge agreement +0.038, Δ colour distance +0.079 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_05.jpg)
-
-*5. content_05 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.055, Δ edge agreement +0.038, Δ colour distance +0.079 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
+*2. content_02 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.006, Δ edge agreement +0.040, Δ colour distance +0.016 — content within ±0.02, worse on colour.*
 
 
-![6. content_06 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.017, Δ edge agreement +0.050, Δ colour distance +0.036 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_06.jpg)
+![3. content_03 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.061, Δ edge agreement +0.006, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.](figures/eval20/pair_03.jpg)
 
-*6. content_06 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.017, Δ edge agreement +0.050, Δ colour distance +0.036 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
-
-
-![7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.045, Δ edge agreement +0.034, Δ colour distance +0.034 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_07.jpg)
-
-*7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.045, Δ edge agreement +0.034, Δ colour distance +0.034 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
+*3. content_03 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.061, Δ edge agreement +0.006, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.*
 
 
-![8. content_08 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.123, Δ edge agreement +0.015, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_08.jpg)
+![4. content_04 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.013, Δ edge agreement +0.030, Δ colour distance +0.036 — content within ±0.02, worse on colour.](figures/eval20/pair_04.jpg)
 
-*8. content_08 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.123, Δ edge agreement +0.015, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
-
-
-![9. content_09 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.029, Δ edge agreement -0.002, Δ colour distance +0.009 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.](figures/eval20/pair_09.jpg)
-
-*9. content_09 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.029, Δ edge agreement -0.002, Δ colour distance +0.009 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.*
+*4. content_04 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.013, Δ edge agreement +0.030, Δ colour distance +0.036 — content within ±0.02, worse on colour.*
 
 
-![10. content_10 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.102, Δ edge agreement +0.007, Δ colour distance +0.024 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.](figures/eval20/pair_10.jpg)
+![5. content_05 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.055, Δ edge agreement +0.038, Δ colour distance +0.079 — the trade-off: better on content, worse on colour.](figures/eval20/pair_05.jpg)
 
-*10. content_10 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.102, Δ edge agreement +0.007, Δ colour distance +0.024 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.*
-
-
-![11. content_11 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.020, Δ edge agreement +0.021, Δ colour distance -0.002 — the enhancement wins on both axes here: closer to the painting's palette and closer to the photograph.](figures/eval20/pair_11.jpg)
-
-*11. content_11 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.020, Δ edge agreement +0.021, Δ colour distance -0.002 — the enhancement wins on both axes here: closer to the painting's palette and closer to the photograph.*
+*5. content_05 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.055, Δ edge agreement +0.038, Δ colour distance +0.079 — the trade-off: better on content, worse on colour.*
 
 
-![12. content_12 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.006, Δ edge agreement -0.025, Δ colour distance +0.002 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_12.jpg)
+![6. content_06 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.017, Δ edge agreement +0.050, Δ colour distance +0.036 — content within ±0.02, worse on colour.](figures/eval20/pair_06.jpg)
 
-*12. content_12 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.006, Δ edge agreement -0.025, Δ colour distance +0.002 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
-
-
-![13. content_13 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.048, Δ edge agreement -0.014, Δ colour distance +0.020 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.](figures/eval20/pair_13.jpg)
-
-*13. content_13 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.048, Δ edge agreement -0.014, Δ colour distance +0.020 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.*
+*6. content_06 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.017, Δ edge agreement +0.050, Δ colour distance +0.036 — content within ±0.02, worse on colour.*
 
 
-![14. content_14 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.068, Δ edge agreement +0.044, Δ colour distance +0.028 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_14.jpg)
+![7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.045, Δ edge agreement +0.034, Δ colour distance +0.034 — the trade-off: better on content, worse on colour.](figures/eval20/pair_07.jpg)
 
-*14. content_14 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.068, Δ edge agreement +0.044, Δ colour distance +0.028 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
-
-
-![15. content_15 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (finex1). Δ CLIP content +0.007, Δ edge agreement +0.003, Δ colour distance -0.001 — the enhancement wins on both axes here: closer to the painting's palette and closer to the photograph.](figures/eval20/pair_15.jpg)
-
-*15. content_15 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (finex1). Δ CLIP content +0.007, Δ edge agreement +0.003, Δ colour distance -0.001 — the enhancement wins on both axes here: closer to the painting's palette and closer to the photograph.*
+*7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.045, Δ edge agreement +0.034, Δ colour distance +0.034 — the trade-off: better on content, worse on colour.*
 
 
-![16. content_16 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.013, Δ edge agreement +0.007, Δ colour distance +0.007 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_16.jpg)
+![8. content_08 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.123, Δ edge agreement +0.015, Δ colour distance +0.022 — the trade-off: better on content, worse on colour.](figures/eval20/pair_08.jpg)
 
-*16. content_16 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.013, Δ edge agreement +0.007, Δ colour distance +0.007 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
-
-
-![17. content_17 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.019, Δ edge agreement +0.005, Δ colour distance +0.028 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.](figures/eval20/pair_17.jpg)
-
-*17. content_17 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.019, Δ edge agreement +0.005, Δ colour distance +0.028 — little visible difference in content, with the palette moved away from the painting — the enhancement paid its cost for nothing.*
+*8. content_08 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.123, Δ edge agreement +0.015, Δ colour distance +0.022 — the trade-off: better on content, worse on colour.*
 
 
-![18. content_18 × gauguin-te-raau-rahi — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.075, Δ edge agreement +0.055, Δ colour distance +0.010 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_18.jpg)
+![9. content_09 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.029, Δ edge agreement -0.002, Δ colour distance +0.009 — worse on content by more than 0.02.](figures/eval20/pair_09.jpg)
 
-*18. content_18 × gauguin-te-raau-rahi — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.075, Δ edge agreement +0.055, Δ colour distance +0.010 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
-
-
-![19. content_19 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.094, Δ edge agreement -0.001, Δ colour distance +0.021 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.](figures/eval20/pair_19.jpg)
-
-*19. content_19 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.094, Δ edge agreement -0.001, Δ colour distance +0.021 — the enhancement loses on content here, which is the failure mode to look for: the chosen candidate over-stylised this photograph.*
+*9. content_09 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.029, Δ edge agreement -0.002, Δ colour distance +0.009 — worse on content by more than 0.02.*
 
 
-![20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_20.jpg)
+![10. content_10 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.102, Δ edge agreement +0.007, Δ colour distance +0.024 — worse on content by more than 0.02.](figures/eval20/pair_10.jpg)
 
-*20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
+*10. content_10 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.102, Δ edge agreement +0.007, Δ colour distance +0.024 — worse on content by more than 0.02.*
+
+
+![11. content_11 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.020, Δ edge agreement +0.021, Δ colour distance -0.002 — better on both primary measures.](figures/eval20/pair_11.jpg)
+
+*11. content_11 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.020, Δ edge agreement +0.021, Δ colour distance -0.002 — better on both primary measures.*
+
+
+![12. content_12 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.006, Δ edge agreement -0.025, Δ colour distance +0.002 — content within ±0.02, worse on colour.](figures/eval20/pair_12.jpg)
+
+*12. content_12 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.006, Δ edge agreement -0.025, Δ colour distance +0.002 — content within ±0.02, worse on colour.*
+
+
+![13. content_13 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.048, Δ edge agreement -0.014, Δ colour distance +0.020 — worse on content by more than 0.02.](figures/eval20/pair_13.jpg)
+
+*13. content_13 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.048, Δ edge agreement -0.014, Δ colour distance +0.020 — worse on content by more than 0.02.*
+
+
+![14. content_14 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.068, Δ edge agreement +0.044, Δ colour distance +0.028 — the trade-off: better on content, worse on colour.](figures/eval20/pair_14.jpg)
+
+*14. content_14 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.068, Δ edge agreement +0.044, Δ colour distance +0.028 — the trade-off: better on content, worse on colour.*
+
+
+![15. content_15 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (finex1). Δ CLIP content +0.007, Δ edge agreement +0.003, Δ colour distance -0.001 — better on both primary measures.](figures/eval20/pair_15.jpg)
+
+*15. content_15 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (finex1). Δ CLIP content +0.007, Δ edge agreement +0.003, Δ colour distance -0.001 — better on both primary measures.*
+
+
+![16. content_16 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.013, Δ edge agreement +0.007, Δ colour distance +0.007 — content within ±0.02, worse on colour.](figures/eval20/pair_16.jpg)
+
+*16. content_16 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content -0.013, Δ edge agreement +0.007, Δ colour distance +0.007 — content within ±0.02, worse on colour.*
+
+
+![17. content_17 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.019, Δ edge agreement +0.005, Δ colour distance +0.028 — content within ±0.02, worse on colour.](figures/eval20/pair_17.jpg)
+
+*17. content_17 × vangogh-la-berceuse — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.019, Δ edge agreement +0.005, Δ colour distance +0.028 — content within ±0.02, worse on colour.*
+
+
+![18. content_18 × gauguin-te-raau-rahi — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.075, Δ edge agreement +0.055, Δ colour distance +0.010 — the trade-off: better on content, worse on colour.](figures/eval20/pair_18.jpg)
+
+*18. content_18 × gauguin-te-raau-rahi — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.075, Δ edge agreement +0.055, Δ colour distance +0.010 — the trade-off: better on content, worse on colour.*
+
+
+![19. content_19 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.094, Δ edge agreement -0.001, Δ colour distance +0.021 — worse on content by more than 0.02.](figures/eval20/pair_19.jpg)
+
+*19. content_19 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.094, Δ edge agreement -0.001, Δ colour distance +0.021 — worse on content by more than 0.02.*
+
+
+![20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — the trade-off: better on content, worse on colour.](figures/eval20/pair_20.jpg)
+
+*20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — the trade-off: better on content, worse on colour.*
 
 
 ## References
