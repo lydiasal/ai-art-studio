@@ -49,18 +49,18 @@ check(colour["sign_test"]["p_value"] < alpha, f"colour p = {colour['sign_test'][
 
 md = build_report()
 # cut 18 Dec: not required by the brief. The introduction ("What was built") and the §2.1 Gram-matrix
-# paragraph are gone; the discussion is now §2.7. The intro checks assert the section is gone.
+# paragraph are gone; the discussion is now §2.6 (the optimiser section was cut too). The intro checks assert the section is gone.
 intro = section(md, "## What was built", "\n## ")
-disc = section(md, "### 2.7 Discussion", "\n### ")
+disc = section(md, "### 2.6 Discussion", "\n### ")
 check(not intro and "## What was built" not in md, "the introduction is gone")
-check(bool(disc), "found §2.7 (the discussion)")
+check(bool(disc), "found §2.6 (the discussion)")
 check("significantly improves structural fidelity" not in md, "'significantly improves structural fidelity' is gone")
 check("identifies the cause" not in md and "proposes a cause" not in md, "the intro's cause sentence is gone with it")
-check("significantly more faithful to the photograph's structure" not in disc, "§2.7: structure claim is gone")
+check("significantly more faithful to the photograph's structure" not in disc, "§2.6: structure claim is gone")
 check("keeps slightly more of the photograph's edges (not significant after correction)" in disc
-      and "significantly less faithful to the painting" in disc, "§2.7: opening sentence")
+      and "significantly less faithful to the painting" in disc, "§2.6: opening sentence")
 check(f"0.05 / {n_tests} = {alpha:.4f}, so this is not significant after correction" in disc,
-      "§2.7: corrected threshold stated for the edge measure")
+      "§2.6: corrected threshold stated for the edge measure")
 check("turns out to drive" not in md and "This is our explanation for this project's Part-2 result" not in md
       and "Why a Gram matrix" not in md, "§2.1: the Gram-matrix paragraph is gone")
 src = (ROOT / "src" / "build_report.py").read_text()

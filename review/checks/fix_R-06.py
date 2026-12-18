@@ -43,7 +43,8 @@ runs_opt = {r.get("optimizer") for r in grid["runs"]} if isinstance(grid["runs"]
 doc = br.Doc()
 br.part2(doc)
 text = "\n".join(doc.parts)
-sec = " ".join(text[text.index("2.3 Tuning the baseline"):text.index("2.4 The classifier")].split())
+# cut 18 Dec: not required by the brief (May): §2.2 'Choosing the optimiser' is gone, so §2.3–2.7 are now §2.2–2.6
+sec = " ".join(text[text.index("2.2 Tuning the baseline"):text.index("2.3 The classifier")].split())
 
 check(f"The development set is **{len(pairs)} fixed (photo, painting) pairs**" in sec, f"{len(pairs)} fixed pairs")
 scenes = ", ".join(p[0].removeprefix("dev_") for p in pairs)
@@ -83,7 +84,7 @@ check("aspect-ratio cap in `load_tensor`" in sec and f"{cw}×{ch} phone format" 
 check("before the evaluation photographs were touched" not in full
       and "before the final evaluation was run" in full, "B: first-design timing claims only 'before the final evaluation was run'")
 check("never used for training, tuning or development" not in full
-      and "not used to train or tune any model or setting (see §2.3" in full, "B: §2.6 Content line points to §2.3")
+      and "not used to train or tune any model or setting (see §2.2" in full, "B: §2.5 Content line points to §2.2")
 
 print("\nR-06 (parts A, B, C):", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

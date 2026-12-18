@@ -139,7 +139,7 @@ def sign_test_threshold(ev: dict) -> tuple[int, float]:
 
 
 def eval20_effects(ev: dict) -> dict:
-    """The three effects §2.7 states, read from eval20_results.json."""
+    """The three effects §2.6 states, read from eval20_results.json."""
     n_tests, alpha = sign_test_threshold(ev)
     s = ev["summary"]
     out = {"n_pairs": len(ev["pairs"]), "n_tests": n_tests, "alpha": alpha,
@@ -762,7 +762,6 @@ def part1(doc: Doc) -> None:
 def part2(doc: Doc) -> None:
     doc.h(2, "Part 2 — Generative Engine")
     grid = load("style_baseline_grid.json")
-    optcmp = load("optimizer_comparison.json")
     clf = load("style_classifier.json")
     tuning = load("enhance_tuning.json")
     ev = load("eval20_results.json")
@@ -797,66 +796,7 @@ def part2(doc: Doc) -> None:
         "report gives slightly more pleasing results.\n"
     )
 
-    doc.h(3, "2.2 Choosing the optimiser — a problem worth reporting")
-    if not optcmp:
-        doc.missing("the optimiser comparison", "python -m src.compare_optimizers")
-    else:
-        top = max(r["style_weight"] for r in optcmp["runs"])
-        top_cl = {(r["optimizer"], r["content"]): r["content_loss"] for r in optcmp["runs"] if r["style_weight"] == top}
-        top_pairs = sorted({c for _, c in top_cl}); n_lb_more = sum(top_cl["lbfgs", c] > top_cl["adam", c] for c in top_pairs)
-        lb_cl, ad_cl = (sum(top_cl[o, c] for c in top_pairs) / len(top_pairs) for o in ("lbfgs", "adam"))
-        # R-04: the pair with the most L-BFGS violations, and its weights, from the saved runs
-        viol = optcmp["verdict"]["lbfgs"]["violations"]
-        worst = max({v["content"] for v in viol}, key=lambda c: sum(v["content"] == c for v in viol)) if viol else None
-        w_from = min(v["from_weight"] for v in viol if v["content"] == worst) if viol else None
-        w_to = sorted({v["to_weight"] for v in viol if v["content"] == worst}) if viol else []
-        doc.add(
-            "L-BFGS is the usual choice for this method. "
-            "On the development set it did something that should not happen: for some pairs, "
-            "a *larger* style weight gave a *larger* final style loss. "
-            + (f"On the {worst.removeprefix('dev_')} photo this is easy to see in the figure "
-               f"below: the L-BFGS images at {' and '.join(pow10(w) for w in w_to)} look almost "
-               f"like the original photo, while the one at {pow10(w_from)} has clearly taken on "
-               f"the painting's colours. " if worst else "")
-            + "A larger "
-            "weight cannot make the objective's own style term worse, so this had to be the "
-            "optimiser, not the loss.\n\n"
-            "We did not log the line search, so we cannot say exactly why. "
-            + (f"The logged losses do not show a stall: at the largest weight L-BFGS's logged "
-               f"content loss is on average larger than Adam's ({num(lb_cl, 3)} against "
-               f"{num(ad_cl, 3)}; larger on {n_lb_more} of the {len(top_pairs)} pairs). " if lb_cl > ad_cl else
-               f"At the largest weight L-BFGS's mean logged content loss is {num(lb_cl, 3)}, "
-               f"against Adam's {num(ad_cl, 3)}. ")
-            + "Two features of our set-up may contribute: we run one L-BFGS iteration per "
-            "step and clamp the pixels to [0, 1] after each step outside the optimiser, which "
-            "invalidates L-BFGS's curvature memory. The losses we log are also those of the "
-            "last loss evaluation, which for L-BFGS may be a line-search trial point rather "
-            "than the final image. The two optimisers were compared directly on the same "
-            "pairs, step count and resolution:\n"
-        )
-        doc.table(["content photo", "optimiser", "style weight", "content loss",
-                   "style loss", "seconds"],
-                  [[r["content"].replace("dev_", ""), r["optimizer"], f"{r['style_weight']:g}",
-                    num(r["content_loss"], 5), f"{r['style_loss']:.3g}", f"{r['seconds']:.0f}"]
-                   for r in optcmp["runs"]])
-        for opt, v in optcmp["verdict"].items():
-            doc.add(f"* **{opt}** — monotonic in the style weight: "
-                    f"**{'yes' if v['monotonic_in_style_weight'] else 'no'}** "
-                    f"({len(v['violations'])} violations), "
-                    f"{v['mean_seconds_per_image']:.0f} s per image.")
-        vd = optcmp["verdict"]
-        if vd["adam"]["monotonic_in_style_weight"] and not vd["lbfgs"]["monotonic_in_style_weight"]:
-            doc.add(f"\nAdam is used for the baseline because, in this set-up, its achieved "
-                    f"style loss falls as the style weight rises, while L-BFGS's does not; "
-                    f"L-BFGS is also "
-                    f"{'slower' if vd['lbfgs']['mean_seconds_per_image'] > vd['adam']['mean_seconds_per_image'] else 'no faster'}"
-                    f" per image here ({vd['lbfgs']['mean_seconds_per_image']:.0f} s against "
-                    f"{vd['adam']['mean_seconds_per_image']:.0f} s).\n")
-        doc.figure("optimizer_comparison.jpg",
-                   "The same pairs under both optimisers. L-BFGS loses stylisation at the "
-                   "largest style weight instead of gaining it.")
-
-    doc.h(3, "2.3 Tuning the baseline by visual inspection")
+    doc.h(3, "2.2 Tuning the baseline by visual inspection")
     import ast  # the number of photos build_dev_content.py builds is read from its WANTED list
     from collections import Counter
     pairs = grid["dev_pairs"] if grid else []
@@ -925,10 +865,14 @@ def part2(doc: Doc) -> None:
         doc.missing("the visual-inspection grid", "python -m src.tune_style grid --metrics")
     if policy:
         b = policy["baseline"]
+        # lr None in the policy means nst.py's own default for Adam
+        import re
+        lr = b.get("lr") or float(re.search(r"optim\.Adam\(\[canvas\], lr=([0-9.]+) if cfg\.lr is None",
+                                            (ROOT / "src" / "nst.py").read_text()).group(1))
         doc.table(["setting", "value"],
                   [["resolution", f"{b['size']} px (short side resized, centre cropped)"],
                    ["optimisation steps", b["steps"]],
-                   ["optimiser", f"{b['optimizer']} (lr {b.get('lr') or 'default'})"],
+                   ["optimiser", f"{b['optimizer'].capitalize()}, learning rate {lr:g}"],
                    ["initialisation", b.get("init")],
                    ["content layer", b["content_layer"]],
                    ["style layers", ", ".join(b["style_layer_weights"])],
@@ -941,7 +885,7 @@ def part2(doc: Doc) -> None:
     else:
         doc.missing("the frozen baseline", "python -m src.tune_style freeze ...")
 
-    doc.h(3, "2.4 The classifier and how it improves the pipeline")
+    doc.h(3, "2.3 The classifier and how it improves the pipeline")
     if not clf:
         doc.missing("the style classifier", "python -m src.style_classifier --epochs 6")
     else:
@@ -1043,71 +987,36 @@ def part2(doc: Doc) -> None:
                     f"version.\n"
                 )
 
-    doc.h(3, "2.5 Two things that did not work, and what replaced them")
+    doc.h(3, "2.4 Two things that did not work, and what replaced them")
     if not tuning:
         doc.missing("the enhancement tuning", "python -m src.tune_enhance render --style-weight ...")
     else:
-        screening = tuning["screening_validity"]
+        schemes = (load("screening_validation.json") or {}).get("schemes", {})
+        agree = {k: pct(v["mean_top1_agreement"], 0) for k, v in schemes.items()}
+        n_lam = len(next(iter(schemes.values()))["per_lambda"]) if schemes else 0
         doc.add(
             "The enhancement described above is the second design. The first one was "
             "measured on the development set before the final evaluation was run, and two "
-            "parts of it failed those measurements. Both are reported "
-            "because the measurements are the reason the final design looks the way it does.\n"
+            "parts of it failed.\n"
         )
         doc.add(
-            "**Failure 1: the short screening run did not predict the full run.** To keep "
-            "the cost down, the first design painted each candidate for 100 of the 300 steps, "
-            "ranked them, and repainted only the winner in full. That is only sound if the "
-            "short run ranks candidates the way the full run would, so every candidate was "
-            "painted at both budgets on all six development pairs and the two rankings "
-            "compared:\n"
+            "**Failure 1: cheap screening.** The first design painted each candidate for 100 of the 300 steps, "
+            "ranked them, and repainted only the winner in full. "
+            + (f"On the {number_word(len(tuning['pairs']))} development pairs the short run picked the "
+               f"full run's winner only {agree['short_run_100steps_at_384px']} of the time (mean over "
+               f"{n_lam} values of λ, the penalty weight below). Running all 300 steps at a smaller size did no better: "
+               f"{agree['full_run_300steps_at_192px']} at 192 px and "
+               f"{agree['full_run_300steps_at_256px']} at 256 px. This was measured with the first "
+               f"objective; we did not repeat it for the final SSIM objective. " if schemes else "")
+            + "The screening stage was removed, and every candidate is now painted at the full "
+            "settings.\n"
         )
-        doc.table(["λ in the ranking objective", "rank correlation, short vs full",
-                   "worst pair", "same winner chosen"],
-                  [[k, num(v["mean_spearman_screen_vs_full"], 3), num(v["min_spearman"], 3),
-                    pct(v["top1_agreement"], 0)] for k, v in screening.items()])
-        doc.add(
-            "The rank correlation looks reassuring, but the only thing the search actually "
-            "uses is the winner, and the short run picked a different winner about half the "
-            "time. A likely reason is that a larger style weight converges more slowly, so "
-            "a snapshot taken a third of the way through flatters the weaker candidates "
-            "(no per-step loss curves were saved to confirm this).\n"
-        )
-        screenval = load("screening_validation.json")
-        if screenval:
-            doc.add(
-                "The obvious repair is to let every candidate converge but at a smaller "
-                "resolution, which costs a similar number of pixel-steps (we did not time "
-                "it). Gram matrices are normalised per "
-                "spatial position, so in principle the style term should transfer across "
-                "resolution. It does not transfer well enough:\n"
-            )
-            doc.table(["screening scheme", "mean rank correlation with the full run",
-                       "mean agreement on the winner", "best over λ"],
-                      [[name.replace("_", " "), num(v["mean_spearman"], 3),
-                        pct(v["mean_top1_agreement"], 0),
-                        pct(max(r["top1_agreement"] for r in v["per_lambda"].values()), 0)]
-                       for name, v in screenval["schemes"].items()])
-            doc.add(
-                "None of the three cheap schemes picks the full run's winner reliably "
-                "(measured with the first objective; we did not repeat it for the final SSIM "
-                "objective), so the screening stage was removed rather than kept as a shortcut that does "
-                "not stand in for what it replaces. Every candidate is now painted at the "
-                "full settings, which costs about nine times the baseline and is reported as "
-                "such in §2.6.\n"
-            )
-        else:
-            doc.add(
-                "The screening stage was therefore removed rather than kept as a shortcut "
-                "that does not stand in for what it replaces. Every candidate is now painted "
-                "at the full settings.\n"
-            )
         sel = tuning["lambda_selection"]
         # R-03: everything the λ and μ sentences below state is computed here from submitted files.
         import math
         mult = lambda cand: cand.split("x")[1]  # noqa: E731
         dev_pairs = tuning["pairs"]
-        n_dev, n_cand = len(dev_pairs), len(dev_pairs[0]["candidates"])
+        n_dev = len(dev_pairs)
         lam_mults = {k: len({mult(c) for c in v["picks"]}) for k, v in sel.items()}
         n_one = sum(m == 1 for m in lam_mults.values())
         most_mults = max(lam_mults.values())
@@ -1117,8 +1026,6 @@ def part2(doc: Doc) -> None:
         m_chance = len(enh.get("multipliers", [])) or 3
         mu = enh.get("mu_ssim")
         keys = [p["content"] + "__" + Path(p["style"]).stem for p in dev_pairs]
-        lam_agree = sum(mult(c) == mult(ref[k]) for c, k in
-                        zip(sel[str(tuning["chosen_lambda"])]["picks"], keys)) if ref else None
 
         def ssim_picks(m):
             return [max(p["candidates"], key=lambda r: math.log(max(r["full_target_prob"], 1e-9))
@@ -1127,39 +1034,15 @@ def part2(doc: Doc) -> None:
         def agreement(picks):
             return (sum(mult(c) == mult(ref[k]) for c, k in zip(picks, keys)),
                     sum(c == ref[k] for c, k in zip(picks, keys)))
-        doc.add(
-            "**Failure 2: a content penalty relative to each image's own baseline cannot "
-            "adapt per image.** The first objective was "
-            "`log p(target) − λ · (content distance / that image's baseline content "
-            "distance)`. Normalising by the image's own baseline was meant to make λ "
-            "dimensionless, and it does — but it also divides out exactly the signal the "
-            "search needs. \"How much detail did this lose\" becomes relative to the image "
-            "rather than absolute, so the same candidate wins everywhere:\n"
-        )
-        doc.table(["λ", "Δ CLIP content similarity", "Δ CLIP style similarity",
-                   "distinct candidates chosen across the 6 dev pairs"],
-                  [[k, f"{v['delta_clip_content_vs_baseline']:+.4f}",
-                    f"{v['delta_clip_style_vs_baseline']:+.4f}",
-                    ", ".join(sorted(set(v["picks"])))] for k, v in sel.items()])
         lam_text = (
-            f"At {n_one} of the {len(sel)} λ values the search chose one style-weight "
-            f"multiplier for all {n_dev} pairs, and at the other {len(sel) - n_one} it mixed "
-            f"only {most_mults}: the per-image search had nearly degenerated into a global "
-            f"style-weight setting. ")
-        if ref:
-            lam_text += (
-                f"On the same {n_cand} candidates per pair, the reference picks in "
-                f"`reports/human_candidate_picks.json` use "
-                f"{len({mult(c) for c in ref.values()})} different multipliers. Agreement "
-                f"between the automatic "
-                f"choice (at the chosen λ = {tuning['chosen_lambda']:g}) and those picks was "
-                f"{'no better than' if lam_agree / n_dev <= 1 / m_chance else 'above'} chance "
-                f"({lam_agree} of {n_dev} pairs on the multiplier, with a 1-in-{m_chance} "
-                f"chance per pair).")
-        mu_text = ("Replacing the relative term with **absolute SSIM** against the content "
-                   "photograph fixes this. We expected SSIM to be comparable across images: a "
-                   "photograph full of fine detail should lose structural similarity faster, and "
-                   "so be penalised earlier. ")
+            f"**Failure 2: a relative content penalty.** The first objective was "
+            f"`log p(target) − λ · (content distance / that image's baseline content distance)`. "
+            f"Dividing by the image's own baseline hides how much detail was lost in absolute "
+            f"terms, which is the signal a per-image search needs. At {n_one} of the {len(sel)} λ "
+            f"values the search chose one style-weight multiplier for all {n_dev} pairs, and at "
+            f"the other {len(sel) - n_one} it mixed only {most_mults}.")
+        mu_text = ("**What replaced it.** The final objective uses **absolute SSIM** against the "
+                   "content photograph. ")
         if ref and mu is not None:
             chosen = ssim_picks(mu)
             a_mult, a_exact = agreement(chosen)
@@ -1184,7 +1067,8 @@ def part2(doc: Doc) -> None:
                 f"With `J = log p(target) + μ·SSIM` and μ = {mu:g}, the search produces a "
                 f"genuine spread of per-image choices "
                 f"({len({mult(c) for c in chosen})} different multipliers across the {n_dev} "
-                f"pairs) and agrees with the reference picks on the style-weight multiplier on "
+                f"pairs) and agrees with the reference picks in "
+                f"`reports/human_candidate_picks.json` on the style-weight multiplier on "
                 f"{a_mult} of {n_dev} development pairs, but "
                 + (f"never on the exact candidate (0 of {n_dev}). " if a_exact == 0 else
                    f"on the exact candidate on only {a_exact} of {n_dev}. ")
@@ -1204,23 +1088,16 @@ def part2(doc: Doc) -> None:
         doc.add(lam_text + "\n\n" + mu_text + "\n\n"
             + "One consequence for the evaluation: SSIM is now **part of the search "
             "objective**, so it can no longer serve as evidence of quality. The primary "
-            "content measure in §2.6 is therefore CLIP image-to-image similarity, computed "
+            "content measure in §2.5 is therefore CLIP image-to-image similarity, computed "
             "with a completely different network, and SSIM is reported only as the objective "
             "term it has become.\n"
         )
         doc.figure("part2_enhancement_failures.png",
-                   "The two measurements that forced the redesign. Left: no cheap screening "
-                   "scheme reliably picks the full run's winner. Right: with a content "
-                   f"penalty relative to each image's own baseline, the search chooses at "
-                   f"most {most_mults} style-weight multipliers across the {n_dev} images, and "
-                   f"only one at {n_one} of the {len(sel)} λ values.")
-        doc.figure("part2_objective_tradeoff.png",
-                   "Each marker is one of the nine candidates for one development pair. "
-                   "Within a pair, more painting-likeness costs structure; across pairs the "
-                   "whole cloud sits at a different absolute SSIM, which is the signal an "
-                   "absolute content term can use and a relative one divides away.")
+                   f"Left: no cheap screening scheme reliably picks the full "
+                   f"run's winner. Right: with the relative penalty, the search chooses at most "
+                   f"{most_mults} style-weight multipliers across the {n_dev} pairs.")
 
-    doc.h(3, "2.6 Final evaluation on 20 personal photographs")
+    doc.h(3, "2.5 Final evaluation on 20 personal photographs")
     n_photos = len(json.loads((ROOT / "eval" / "content20_manifest.json").read_text()))
     doc.add(f"The {n_photos} photos are our own, used with the consent of everyone shown.\n")
     if not ev:
@@ -1260,7 +1137,7 @@ def part2(doc: Doc) -> None:
         f"here were produced by the frozen procedure. Of the code the enhancement itself "
         f"runs, only `src/metrics_style.py` has changed since (above).\n\n"
         f"**Content.** {proto['n_content']} personal photographs that were not used to "
-        f"train or tune any model or setting (see §2.3 for the choices they did "
+        f"train or tune any model or setting (see §2.2 for the choices they did "
         f"influence). **Paintings.** "
         f"{proto['n_distinct_paintings']} different paintings across the set (the assignment "
         f"asks for at least 5). **Both methods** ran at the same resolution "
@@ -1345,14 +1222,14 @@ def part2(doc: Doc) -> None:
         f"The search does vary its answer: it used {len(counts)} of the nine candidates "
         f"across the twenty photographs, spanning all three style-weight multipliers. That "
         f"rules out the failure mode where a per-image search collapses to one fixed "
-        f"setting — the thing that killed the first objective in §2.5 — but it says nothing "
-        f"about whether the choices were *good* ones, which is what §2.6's metrics and "
-        f"§2.7 address. On {chosen_profiles.count(top_profile)} of the "
+        f"setting — the thing that killed the first objective in §2.4 — but it says nothing "
+        f"about whether the choices were *good* ones, which is what §2.5's metrics and "
+        f"§2.6 address. On {chosen_profiles.count(top_profile)} of the "
         f"{len(chosen_profiles)} it picked the same layer profile (`{top_profile}`), and "
-        f"that concentration is our main explanation for the result (§2.7).\n"
+        f"that concentration is our main explanation for the result (§2.6).\n"
     )
 
-    doc.h(3, "2.7 Discussion — what the enhancement actually achieved")
+    doc.h(3, "2.6 Discussion — what the enhancement actually achieved")
     summary = ev["summary"]
     comp = ev["compute"]
 
@@ -1522,14 +1399,13 @@ def part2(doc: Doc) -> None:
         f"image against {comp['baseline_seconds_mean']:.0f} s, a factor of "
         f"{comp['extra_cost_factor']:.1f}. Nine full style transfers per image is the price "
         f"of removing the screening stage once it was found not to predict the full run; a "
-        f"cheaper variant would need a screening scheme that actually transfers, which §2.5 "
+        f"cheaper variant would need a screening scheme that actually transfers, which §2.4 "
         f"shows none of the obvious ones do.\n"
     )
     doc.add(
         "**What survives.** The parts that can be checked independently of the objective do "
         "work: the style transfer itself is implemented from scratch and covered by unit "
-        "tests, the optimiser "
-        "investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the "
+        "tests, the freeze held for the evaluation run, and the "
         "search varies its answer per image instead of collapsing to one setting. What does "
         "not work is the thing being measured — the objective's balance point.\n"
     )
