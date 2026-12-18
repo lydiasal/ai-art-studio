@@ -41,3 +41,7 @@ Before rating, May had read one message from Lydia that mentioned a Part 2 resul
    - **overall:** which do you prefer as a piece of art?
 4. Nobody who rates opens the key. Don't show your ballot to the other rater. When both ballots are done, send them to Lydia, who runs `python -m src.preference_study score` (after R-02 is merged).
 5. The result goes into §2.7 as it is. It changes nothing in the method.
+
+## Done
+
+**18 December:** May completed `rater1.csv` (20 items, every answer A, B or tie; sha256 starts `e177470168f562de`). It was committed before anyone opened the key. Next: scoring with the key.
