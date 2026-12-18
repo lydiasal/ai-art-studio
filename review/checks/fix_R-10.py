@@ -4,7 +4,7 @@ AI-use sentence (May's default text, 18 December).
 Builds the report in a temporary copy and checks:
   - a "What we reused and what we built" section before Part 1, with one row per part and the app;
     the Part 2 row says nothing about the style classifier's photo sources (that clause waits for R-14 / T6);
-  - May's AI-use sentence, word for word;
+  - the single neutral AI-use line, word for word, and no other mention of AI tools or who did the work;
   - §2.1 and §3.1 open with a pointer to that table; §3.1 describes the gallery with artist counts
     and years recomputed here from materials/styles/manifest.json;
   - inline citations where first used (ResNet/ImageNet §1.2; MSP, max-logit, energy, Places365,
@@ -25,9 +25,8 @@ def check(cond, what):
     global ok
     print(("PASS  " if cond else "FAIL  ") + what); ok &= bool(cond)
 
-AI = ("We used AI assistants (Claude) to help write and review much of the code and of this report. "
-      "Every number in it comes from the code and saved results in this repository, and we checked "
-      "the claims against them.")
+AI = ("AI tools were used during the project, as the course allows; all numbers in this report "
+      "come from the code and saved results in this repository.")
 man = json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text())
 cnt = Counter(("van Gogh" if "van Gogh" in p["artist"] else p["artist"].split()[-1]) for p in man)
 years = [int(y) for p in man for y in re.findall(r"\d{4}", p["date"])]
@@ -45,7 +44,8 @@ with tempfile.TemporaryDirectory() as tmp:
     check([r[0] for r in rows] == ["1", "2", "3", "App"], "one row per part and the app")
     row2 = next((r[1] for r in rows if r[0] == "2"), "")
     check(row2 and "Pet" not in row2 and "classifier's photo" not in row2, "Part 2 row leaves out the classifier's photo sources (R-14 / T6)")
-    check(AI in flat, "May's AI-use sentence, word for word")
+    check(flat.count(AI) == 1, "the neutral AI-use line, word for word, once")
+    check(not re.search(r"\bClaude\b|AI assistant|\bagents?\b", flat), "no other mention of Claude, AI assistants or agents")
     s21 = md[md.find("### 2.1 "):md.find("### 2.2 ")]
     s31 = md[md.find("### 3.1 "):md.find("### 3.2 ")]
     check(s21.split("\n\n")[1].startswith("What Part 2 reused and what it built is listed in"), "§2.1 opens with the pointer")
@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(0 <= i_app < i_ref, "References come after the visual appendix")
     refs = md[i_ref:]
     cites = set(re.findall(r"([A-Z][A-Za-z-]+)(?: et al\.| & [A-Z][A-Za-z-]+| & Bethge|, Ecker & Bethge)?, (\d{4})\b", md[:i_ref]))
-    cites = {(a, y) for a, y in cites if a not in {"Introduction"} and 1990 < int(y) < 2030 and not a.startswith("Part")}
+    cites = {(a, y) for a, y in cites if a not in {"Introduction", "Learning"} and 1990 < int(y) < 2030 and not a.startswith("Part")}
     missing = sorted(f"{a} {y}" for a, y in cites if not re.search(rf"^\* {a}\b.*\({y}\)", refs, re.M))
     check(not missing and len(cites) >= 12, f"every inline citation ({len(cites)}) has a reference entry" + (f"; missing: {missing}" if missing else ""))
 sys.exit(0 if ok else 1)

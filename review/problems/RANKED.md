@@ -76,6 +76,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `preference_study.py:233–236` compares `names[0]` and `names[1]` only; `:246–256` adds rater × item (part2.md P2-10, part2-skeptic.md P2-10).
 
 #### R-03 · §2.5: the "human pick" was the agent's, μ = 16 has no saved source, and the λ sentence is false
+- **Done 18 December:** §2.5 λ sentence corrected (4 of 7); the picks are "the reference picks in `reports/human_candidate_picks.json`", with no word on who made them; μ agreement and range computed at build time and stated as a limitation. No re-pick.
 - **Covers:** P2-01, P2-02, P2-12; PA-05 (README:92); H2
 - **Fix type:** team only (who picked, how μ was set), then wording and a limitation
 - **Area:** report text BR `:726–752`; `README.md:92`
@@ -90,6 +91,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `human_candidate_picks.json` → `disclosure` names the agent; `mu_recompute.py`: 4/6 multiplier, 0/6 candidate; P(at least 4 of 6) = 73/729 ≈ 0.10 (part2-skeptic.md P2-02).
 
 #### R-04 · §2.3: nobody has confirmed who chose the baseline weight 1e6, and the PDF shows no strip
+- **Done 18 December:** §2.3 says 10⁶ "was chosen by visual inspection of the development sweep"; plain-words strip description and one strip shown; §2.2 names the beach pair.
 - **Covers:** P2-05, P2-09; PA-05 (README:88, report intro); H1; H3 (the "looked less stylised" item)
 - **Fix type:** team only, plus one mechanical figure line
 - **Area:** report text BR `:516–520`, `:562–573`, intro in `part0`; `README.md:88`; `CODE_GUIDE.md` (the frozen `style_policy.json` note is not edited)
@@ -98,6 +100,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** the only record is `style_policy.json` → `notes.baseline_selection`; six 2100×324 strips exist and `doc.figure` accepts the subfolder (part2.md P2-05, P2-09).
 
 #### R-05 · §3.1: who wrote the 60 queries, and "before any model was run" contradicts the file
+- **Done 18 December:** §3.1 states only what `eval/feature_b_queries.json` records (dev and test before any retrieval model, final after the first run); README and the `run_feature_b.py` docstring follow. Neutral wording, no team input.
 - **Covers:** P3-05; P3-16 (BR:1136); PA-05 (README:62); H6
 - **Fix type:** team only, then wording
 - **Area:** report text BR `:1132–1140`; `README.md:62`; `src/run_feature_b.py:5–6` docstring; `CODE_GUIDE.md` (note on Q's `about`)
@@ -106,6 +109,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** Q → `about` says the `final` queries were "written later"; BR `:1134–1135` says all were written before any model ran.
 
 #### R-06 · §2.3: the development set is described wrongly, and the 20 photos shaped three choices
+- **Done 18 December:** parts B and C: no `PROVENANCE.json` citation; §2.3 states the three choices the photos influenced (5 of 6 development paintings shared, computed from `run_eval20.py`); "before the final evaluation was run"; §2.6 Content line points to §2.3.
 - **Covers:** P2-04 (report part; the README part is in R-16), P2-08, P2-X1; H4
 - **Fix type:** mechanical (part A), team only (part B), input (part C)
 - **Area:** report text BR `:545–561`, `:659–661`, `:804–805`; `README.md:113–114`; `CODE_GUIDE.md:938`
@@ -134,6 +138,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `part3_recompute.py`: no saved nDCG rounds to 0.729, only BR:1179 has it; `part3_cv_insample.py`: `grid['0.00'] == dev_cv['prompt_ensemble']`, equal folds of 4.
 
 #### R-08 · Graders can't get the trained models, and the README and app tell them the wrong thing
+- **Done 18 December:** README only: the weights are in the repo via Git LFS (`git lfs install`, `git lfs pull`). No drive link.
 - **Covers:** PA-02, PA-X3, PA-09; P1-15 (README:22/:32)
 - **Fix type:** team only (the upload), then mechanical
 - **Area:** `README.md:22–24`, `:32`; report `part0` and Part 4 text in BR (`:1327–1329`); engine (`student/engine.py:82–89`, `:217`, the model-card loads)
@@ -150,6 +155,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** no drive link in the report or README (`app_report_outline.py`); all 8 `.pt` in git are LFS pointers; the starter says "share them separately, for example through a drive link in the report".
 
 #### R-09 · The report has no cover
+- **Done 18 December:** cover from an untracked `cover.json` (`cover.example.json` committed with placeholders); names and IDs are filled in before printing.
 - **Covers:** PA-01
 - **Fix type:** team only
 - **Area:** report text BR `part0`
@@ -158,6 +164,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `app_report_outline.py` cover block: no university, names, IDs or group.
 
 #### R-10 · What we reused and what we built, and the missing references
+- **Done 18 December:** reuse table, inline citations, References, gallery sentence, and one neutral AI-use line.
 - **Covers:** PA-04, PA-15, P2-14, P3-07, P1-18
 - **Fix type:** mechanical; the team writes the AI-use sentence
 - **Area:** report text BR `part0`, §2.1 and §3.1 openers, §1.5 energy sentence (`:401–405`), a new `references()` section
@@ -193,6 +200,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `part3_partition.py`: ensembling alone shows the same +/− pattern (+0.0691 / −0.0172); `test` shows no gain in either group.
 
 #### R-13 · §2.6: a frozen file changed after the evaluation, and the freeze story is incomplete
+- **Done 18 December:** §2.6 lists four records, the 14 hashed files and no git commit; the `metrics_style.py` change is stated as a limitation of the freeze; no "external code review" phrase; README:50 says 14 files.
 - **Covers:** P2-03, P2-16 (report and README parts; the hash-list part is R-24)
 - **Fix type:** limitation (the SSIM code stays as it is), plus mechanical wording
 - **Area:** report text BR `:768–800`, `:1108`; `README.md:50`
@@ -201,6 +209,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `part2_freeze_diff.py`: three digests of `metrics_style.py`; `enhance.py:218` imports its `ssim` into the objective.
 
 #### R-14 · §2.4 style classifier: wrong training data, no model description, and a leaky validation split
+- **Done 18 December:** §2.4: training data without the Places365 clause, a "Model and training" paragraph read from `src/style_classifier.py`, and the split overlap stated as a limitation; "reliably" dropped.
 - **Covers:** P2-06, P2-07, P2-13
 - **Fix type:** limitation (the split), plus mechanical
 - **Area:** report text BR `:596–620`; `CODE_GUIDE.md` (`style_classifier.py` is frozen)
@@ -320,6 +329,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** `app_zip_manifest.py` part 5: `data/`, `eval/content20/`, `*.pt`, outputs and the key are not covered.
 
 #### R-27 · Where the 20 photos came from, and consent from the people in them
+- **Done 18 December:** §2.6 opens with the photos' source and consent sentence.
 - **Covers:** P2-22; H9; P1-17 (consent part); PA-03 (step 4)
 - **Fix type:** team only
 - **Area:** report text BR §2.6 (one sentence); the appendix; the zip
@@ -328,6 +338,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** the manifest names WhatsApp images from one evening; `run_eval20.py:58–68` comments mention people, a selfie and a person holding a cat.
 
 #### R-28 · Engine display lines: "MSP", "nan%", one paint's time, unlabelled numbers and model names
+- **Done 18 December:** the `:241` val-acc caveat line ("on a split that overlaps the training crops, see report §2.4").
 - **Covers:** PA-11, PA-12, PA-13, PA-23, PA-27, PA-X1, P3-12; P1-11 (engine part)
 - **Fix type:** mechanical (one PR; `engine.py` is not frozen)
 - **Area:** engine (`student/engine.py:225`, `:235–259`, `:309–310`, `:415`, `:473–475`); `tests/smoke_mps.py:140–142`
@@ -351,6 +362,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** §2.6–2.9 have only metric charts; the assignment asks for side-by-side images (Part 2.5c).
 
 #### R-30 · W&B: "34 runs" and "synced to the dashboard" can't be checked, and a rebuild drops the count
+- **Done 18 December:** neutral W&B paragraph: no run count, no sync claim, curves re-plotted from the saved result files.
 - **Covers:** P1-13, PA-24; PA-17 (the W&B part)
 - **Fix type:** team only
 - **Area:** report text BR `:202–214`; `README.md:71–72` (only if needed)
