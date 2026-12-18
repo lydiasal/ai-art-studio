@@ -223,9 +223,8 @@ def reuse_table(doc: Doc) -> None:
           "the course's `app.py` (unmodified) and the `ArtEngine` method contracts",
           "`student/engine.py`"]])
     doc.add(
-        "We used AI assistants (Claude) to help write and review much of the code and of this "
-        "report. Every number in it comes from the code and saved results in this repository, "
-        "and we checked the claims against them.\n"
+        "AI tools were used during the project, as the course allows; all numbers in this "
+        "report come from the code and saved results in this repository.\n"
     )
 
 
@@ -407,23 +406,20 @@ def part1(doc: Doc) -> None:
     if not rows:
         doc.missing("the Part-1 training runs",
                     "python -m src.train_analyzer --preset baseline --save-as analyzer_baseline")
-    wandb_runs = len(list((ROOT / "wandb").glob("offline-run-*"))) if (ROOT / "wandb").is_dir() else 0
     doc.add(
-        f"**Weights & Biases.** Every run logs its full configuration and its per-epoch "
-        f"training and validation metrics to the project `ai-art-studio-analyzer`: the "
-        f"frozen baseline, each Optuna trial, both retrained finalists and the Part-2 style "
-        f"classifier"
-        + (f" — {wandb_runs} runs in total" if wandb_runs else "")
-        + ". The runs were recorded with `WANDB_MODE=offline` so that no credential was "
-        "ever handled by the training code, and are synced to the dashboard with "
-        "`wandb sync wandb/offline-run-*`. The curves below are re-plotted from the same "
-        "per-epoch records that were logged, so this report does not depend on the "
-        "dashboard being reachable.\n"
+        "**Weights & Biases.** The training code logs each run's full configuration and its "
+        "per-epoch training and validation metrics to the W&B project "
+        "`ai-art-studio-analyzer` (`wandb.init` in `src/train_analyzer.py` and "
+        "`src/style_classifier.py`): the frozen baseline, each Optuna trial, both retrained "
+        "finalists and the Part-2 style classifier. It runs either logged in or with "
+        "`WANDB_MODE=offline`. The run folders are not part of this repository. The curves "
+        "below are re-plotted from the per-epoch history saved in each model's result file "
+        "in `reports/`, so this report does not depend on the W&B dashboard.\n"
     )
     doc.figure("part1_training_curves.png",
                "Training and validation curves for every Part-1 model: dashed lines are "
-               "training, solid are validation. Re-plotted from the per-epoch records that "
-               "were logged to Weights & Biases.")
+               "training, solid are validation. Re-plotted from the per-epoch history in "
+               "the saved result files.")
     doc.figure("part1_test_comparison.png",
                "The graded comparison: all models on the same held-out test set of 3669 images.")
 
@@ -501,7 +497,7 @@ def part1(doc: Doc) -> None:
                 n_no, n_all = net(no_in), net(has_in) + net(no_in)
                 top5 = analysis.get("largest_gains", [])[:5]
                 top5_in = sum(1 for r in top5 if r["has_imagenet_class"])
-                # The two judgement calls in the hand-made mapping, and what moving them does.
+                # The two judgement calls in the typed mapping, and what moving them does.
                 mapping = overlap.get("mapping", {})
                 calls = [b for b, c in mapping.items()
                          if c in ("American Staffordshire terrier", "Egyptian cat")]
@@ -520,7 +516,7 @@ def part1(doc: Doc) -> None:
                     f"from the breeds the pretrained network had never been asked to "
                     f"separate: {n_no} of the {n_all} net extra correct test images "
                     f"({pct(n_no / n_all, 0)}), although {top5_in} of the {len(top5)} largest "
-                    f"per-class gains are ImageNet breeds. This split rests on a hand-made "
+                    f"per-class gains are ImageNet breeds. This split rests on our own "
                     f"breed-to-class mapping with {len(calls)} judgement calls ({calls_txt}). "
                     f"Counting those as 'no class' would put "
                     + (f"all {n_all}" if n_no_alt == n_all else f"{n_no_alt} of the {n_all}")
@@ -913,19 +909,34 @@ def part2(doc: Doc) -> None:
              json.loads((ROOT / "eval" / "content20_manifest.json").read_text())]
     (common_w, common_h), n_common = Counter(sizes).most_common(1)[0]
     short = sorted(min(wh) for wh in sizes)
+    # R-06: the three choices the final photos influenced, read from the submitted code
+    nst_tree = ast.parse((ROOT / "src" / "nst.py").read_text())
+    load_fn = next(n for n in nst_tree.body if isinstance(n, ast.FunctionDef) and n.name == "load_tensor")
+    max_aspect = ast.literal_eval(load_fn.args.defaults[-1])
+    ev_tree = ast.parse((ROOT / "src" / "run_eval20.py").read_text())
+    assignment = next(ast.literal_eval(n.value) for n in ev_tree.body
+                      if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "ASSIGNMENT")
+    n_shared = sum(p[1] in set(assignment.values()) for p in pairs)
     doc.add(
         f"The development set is **{len(pairs)} fixed (photo, painting) pairs**. The photos "
         f"are Places365 validation scenes "
         f"({', '.join(p[0].removeprefix('dev_') for p in pairs)}), one per category, chosen "
         f"with a fixed seed by `src/build_dev_content.py` (which builds {built} such photos; "
         f"the other {built - len(pairs)} were never used). They cover "
-        f"{len({p[1] for p in pairs})} of the {n_gallery} paintings. Its provenance "
-        "is recorded in "
-        "`data/dev_content/PROVENANCE.json`. It exists so that the 20 personal photos "
-        "stay untouched: no parameter in this project was chosen by looking at them.\n"
+        f"{len({p[1] for p in pairs})} of the {n_gallery} paintings. The development "
+        f"set exists so that the {len(sizes)} personal photos are not used for tuning: no script in this "
+        f"repository trains or tunes a model or setting on them. Three choices did take "
+        f"them into account, and they apply equally to the baseline and the enhancement. "
+        f"The development categories were picked to resemble the kinds of scene in the "
+        f"final photos (`src/build_dev_content.py`), and {n_shared} of the {len(pairs)} "
+        f"development pairs use the same painting as a final photo of a similar subject. "
+        f"The aspect-ratio cap in `load_tensor` (the long side is at most {max_aspect:g} "
+        f"times the short side) was set with their {common_w}×{common_h} phone format in "
+        f"mind (`src/nst.py`). And each final photo is paired with a painting of a related "
+        f"subject (`src/run_eval20.py`).\n"
     )
     doc.add(
-        "One limitation of that choice, recorded here: the Places365 "
+        "One limitation of using Places365, recorded here: its "
         "validation images are distributed at 256 px, so rendering them at 384 px "
         f"upsamples them slightly, while the personal photographs are {short[0]} to "
         f"{short[-1]} px on the short side, which is the side resized to "
@@ -990,20 +1001,60 @@ def part2(doc: Doc) -> None:
         doc.missing("the style classifier", "python -m src.style_classifier --epochs 6")
     else:
         best = clf["best"]
+        # R-14: the classifier's data, model and training settings, read from its code
+        import ast
+        import re
+        sc_src = (ROOT / "src" / "style_classifier.py").read_text()
+        sc_tree = ast.parse(sc_src)
+        sc_const = {n.targets[0].id: ast.literal_eval(n.value) for n in sc_tree.body
+                    if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name)
+                    and isinstance(n.value, ast.Constant)}
+
+        def sc_defaults(func, cls=None):
+            body = sc_tree.body
+            if cls:
+                body = next(n for n in body if isinstance(n, ast.ClassDef) and n.name == cls).body
+            fn = next(n for n in body if isinstance(n, ast.FunctionDef) and n.name == func)
+            args = fn.args.args[len(fn.args.args) - len(fn.args.defaults):]
+            return {a.arg: ast.literal_eval(d) for a, d in zip(args, fn.args.defaults)
+                    if isinstance(d, ast.Constant)}
+
+        tr = sc_defaults("train")
+        view = sc_defaults("__init__", "StyleScorer")
+        size = sc_defaults("__init__", "CropDataset")["size"]
+        smoothing = float(re.search(r"label_smoothing=([0-9.]+)", sc_src).group(1))
+        crop_max = float(re.search(r"frac = rng\.uniform\([0-9.]+, ([0-9.]+)\)", sc_src).group(1))
+        grid_n, val_tiles = sc_const["GRID"], sc_const["VAL_TILES_PER_PAINTING"]
         doc.add(
             f"**Task.** {clf['task']}.\n\n"
-            f"**Training data.** Random crops of the 20 paintings, plus photograph crops as "
-            f"a 21st class. {clf['negatives']}.\n\n"
-            "**Splits.** With only 20 paintings, crops of the same painting would leak "
-            "between train and validation, so each painting is cut into a 4×4 grid of tiles "
-            "and three tiles per painting are reserved for validation. A crop belongs to the "
-            "split of the tile its centre falls in, so no validation crop region was ever "
-            "trained on.\n\n"
+            f"**Training data.** Random crops of the 20 paintings "
+            f"({sc_const['CROPS_PER_PAINTING']} per painting), plus a 21st 'photograph' class "
+            f"made of crops of ordinary photographs, including Oxford-IIIT Pet training "
+            f"images. The development photos and the 20 evaluation photos are excluded; "
+            f"`src/style_classifier.py` asserts this when it builds the crops.\n\n"
+            f"**Model and training.** The classifier reuses the Part 1 model class: an "
+            f"ImageNet-pretrained ResNet-18 with a new 21-way head, fine-tuned with only its "
+            f"last block (`layer4`) unfrozen. AdamW (learning rate {tr['lr']:g} for the head, "
+            f"{tr['backbone_lr']:g} for the backbone), cross-entropy with label smoothing "
+            f"{smoothing:g}, batch {tr['batch_size']}, {len(clf['history'])} epochs, {size} px "
+            f"crops with horizontal flips and mild colour jitter; training took about "
+            f"{round(clf['minutes'])} minutes. To score a stylised output, it averages the "
+            f"softmax over {view['crops']} fixed crops (the centre and the four corners, each "
+            f"{pct(view['crop_frac'], 0)} of the image's side).\n\n"
+            f"**Splits.** With only 20 paintings, crops of the same painting would leak "
+            f"between train and validation, so each painting is cut into a {grid_n}×{grid_n} "
+            f"grid of tiles and {val_tiles} tiles per painting are reserved for validation. A "
+            f"crop belongs to the split of the tile its centre falls in. This does not fully "
+            f"separate the splits: a crop can be up to {pct(crop_max, 0)} of the painting's "
+            f"side while a tile is {pct(1 / grid_n, 0)}, so training crops centred next to a "
+            f"validation tile overlap it, and much of the validation tiles' area is also seen "
+            f"in training. The same split also chose the best epoch. The validation accuracy "
+            f"below is therefore optimistic; we state this as a limitation.\n\n"
             f"**Validation performance.** {pct(best['val_acc'], 2)} accuracy "
             f"(best of {len(clf['history'])} epochs, at epoch {best['epoch']}), "
             f"with {pct(best['val_photo_recall'], 2)} recall on the photograph "
             "class. This task is easy, and saying so matters: the number is not evidence "
-            "that the enhancement works, only that the classifier reliably distinguishes "
+            "that the enhancement works, only that the classifier distinguishes "
             "these particular paintings from photographs, which is exactly the signal the "
             "search needs.\n\n"
             "**Role in the pipeline.** For a given content photograph and target painting, "
@@ -1052,8 +1103,8 @@ def part2(doc: Doc) -> None:
         screening = tuning["screening_validity"]
         doc.add(
             "The enhancement described above is the second design. The first one was "
-            "measured on the development set before the evaluation photographs were "
-            "touched, and two parts of it failed those measurements. Both are reported "
+            "measured on the development set before the final evaluation was run, and two "
+            "parts of it failed those measurements. Both are reported "
             "because the measurements are the reason the final design looks the way it does.\n"
         )
         doc.add(
@@ -1115,7 +1166,6 @@ def part2(doc: Doc) -> None:
         most_mults = max(lam_mults.values())
         ref_file = load("human_candidate_picks.json") or {}
         ref = ref_file.get("picks", {})
-        disclosure = ref_file.get("disclosure", "").split(". ")[0].rstrip(".")
         enh = (policy or {}).get("enhancement", {})
         m_chance = len(enh.get("multipliers", [])) or 3
         mu = enh.get("mu_ssim")
@@ -1153,8 +1203,8 @@ def part2(doc: Doc) -> None:
             lam_text += (
                 f"On the same {n_cand} candidates per pair, the reference picks in "
                 f"`reports/human_candidate_picks.json` use "
-                f"{len({mult(c) for c in ref.values()})} different multipliers. That file's "
-                f"own disclosure says: \"{disclosure}.\" Agreement between the automatic "
+                f"{len({mult(c) for c in ref.values()})} different multipliers. Agreement "
+                f"between the automatic "
                 f"choice (at the chosen λ = {tuning['chosen_lambda']:g}) and those picks was "
                 f"{'no better than' if lam_agree / n_dev <= 1 / m_chance else 'above'} chance "
                 f"({lam_agree} of {n_dev} pairs on the multiplier, with a 1-in-{m_chance} "
@@ -1231,14 +1281,22 @@ def part2(doc: Doc) -> None:
         return
     proto = ev["protocol"]
     comp = ev["compute"]
+    # R-13: the freeze records, read from reports/FREEZE*.json
+    freeze = {name: load(name) or {} for name in
+              ("FREEZE_before_eval_attempt1.json", "FREEZE_before_eval.json",
+               "FREEZE_after_analysis.json", "FREEZE_after_review_fixes.json")}
+    n_frozen_files = len(freeze["FREEZE_before_eval.json"].get("files", {}))
     doc.add(
         f"**What was frozen, and when.** The baseline, the style classifier, μ and the "
         f"candidate set were all fixed before this evaluation ran; "
         f"`reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact "
-        f"involved, and `python -m src.freeze_evidence --verify` re-checks them. The only "
+        f"involved, and `python -m src.freeze_evidence --verify` compares today's files "
+        f"with it. Run today, it reports the three files changed after the evaluation, "
+        f"explained below. The only "
         f"thing that varies per image is which candidate the search picks, which is an "
         f"automatic decision defined during development.\n\n"
-        f"Three freeze records exist, and the differences between them are the point:\n\n"
+        f"{len(freeze)} freeze records exist (`FREEZE.json` is a copy of the second), and "
+        f"the differences between them are the point:\n\n"
         f"* `FREEZE_before_eval_attempt1.json` — the first attempt. It painted all 20 "
         f"photographs and then crashed in its own summary code on a variable renamed "
         f"during the redesign in §2.5.\n"
@@ -1246,9 +1304,13 @@ def part2(doc: Doc) -> None:
         f"the state the reported evaluation actually ran against. Only "
         f"`src/run_eval20.py` differs from the first record; every model, policy and data "
         f"artefact has an identical digest.\n"
-        f"* `FREEZE_after_review_fixes.json` — the state now, after an external code "
-        f"review. Three files differ from the evaluation state, and none of them is part "
-        f"of the frozen procedure:\n"
+        f"* `FREEZE_after_analysis.json` — after the first analysis; it records an "
+        f"intermediate version of `src/metrics_style.py` that was changed again in the "
+        f"later fixes.\n"
+        f"* `FREEZE_after_review_fixes.json` — the state now, after later fixes. Three "
+        f"files differ from the evaluation state, and one of them, `src/metrics_style.py`, "
+        f"is part of the frozen procedure, because its `ssim()` is the second term of the "
+        f"search objective:\n"
         f"    * `src/run_eval20.py` — summary code only. The paired win counts were "
         f"initially computed on raw differences, which scores a lower-is-better metric "
         f"backwards; the fix added a table of metric directions and used it.\n"
@@ -1257,20 +1319,29 @@ def part2(doc: Doc) -> None:
         f"convolution. Corrected, and the metrics were recomputed **from the saved output "
         f"images**, not re-measured from new paintings. The change moves mean SSIM by about "
         f"0.005 and moves baseline and enhanced almost identically, so no paired difference "
-        f"and no conclusion changes.\n"
+        f"and no conclusion changes. Because the objective uses this function, the "
+        f"enhancement as it runs today (in the app, or if rerun) is not byte-for-byte the "
+        f"frozen procedure: its SSIM term now uses the unpadded version. The outputs "
+        f"reported here were painted before the change, with the frozen version. We kept "
+        f"the correction because the old code was not saved, so it could not be restored "
+        f"and checked against its recorded digest. This is a limitation of the freeze.\n"
         f"    * `student/checkpoints/ood.json` — the Part-1 open-set threshold, re-derived "
         f"because the quantile was interpolating between order statistics and so missed its "
         f"95% target by a hair. Part 2 does not use this file.\n\n"
-        f"Diffing the two records confirms that **every artefact the evaluation actually "
-        f"depends on** — the style policy, the style classifier, `src/nst.py`, "
-        f"`src/enhance.py`, the development-set results and the evaluation photo manifest — "
-        f"has an identical digest before and after. The procedure that produced the "
-        f"reported outputs is the one that was frozen.\n\n"
+        f"The records hash {n_frozen_files} files; they do not cover the gallery paintings, "
+        f"`src/models.py` or the tuning scripts, and they carry no git commit, so they show "
+        f"the state of those {n_frozen_files} files at each moment, not what happened "
+        f"before. Diffing the records confirms that the style policy, the style classifier, "
+        f"`src/nst.py`, `src/enhance.py`, the development-set results and the evaluation "
+        f"photo manifest have identical digests before and after. The outputs reported "
+        f"here were produced by the frozen procedure. Of the code the enhancement itself "
+        f"runs, only `src/metrics_style.py` has changed since (above).\n\n"
         f"The script now writes each pair's result to `reports/eval20_pairs/` as it "
         f"finishes, so a failure in aggregation can no longer discard an hour and a half "
         f"of painting.\n\n"
-        f"**Content.** {proto['n_content']} personal photographs that were never used for "
-        f"training, tuning or development. **Paintings.** "
+        f"**Content.** {proto['n_content']} personal photographs that were not used to "
+        f"train or tune any model or setting (see §2.3 for the choices they did "
+        f"influence). **Paintings.** "
         f"{proto['n_distinct_paintings']} different paintings across the set (the assignment "
         f"asks for at least 5). **Both methods** ran at the same resolution "
         f"({ev['pairs'][0]['size']} px) and the same final step count "
@@ -1505,7 +1576,7 @@ def part2(doc: Doc) -> None:
     doc.add(
         "**What survives.** The parts that can be checked independently of the objective do "
         "work: the style transfer itself is correct and visually convincing, the optimiser "
-        "investigation in §2.2 is a real finding, the freeze discipline held, and the "
+        "investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the "
         "search varies its answer per image instead of collapsing to one setting. What does "
         "not work is the thing being measured — the objective's balance point — and the "
         "reason it can be diagnosed rather than merely regretted is that the development-set "
@@ -1541,11 +1612,13 @@ def part3(doc: Doc) -> None:
         "(Ilharco et al., 2021), which is never fine-tuned.\n\n"
         "**Evaluation data.** Sixty queries, each with graded relevance judgments over the "
         "twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 "
-        "otherwise. The judgments were written by hand from the paintings themselves "
-        "*before* any model was run on them, which is what keeps the evaluation from being "
-        "circular — a judgment written after seeing a ranking tends to agree with it. One "
-        "caveat belongs here rather than buried later: the paintings' curator tags were "
-        "visible while the queries were written, so queries and tags may share vocabulary. "
+        "otherwise. According to `eval/feature_b_queries.json`, the judgments were written "
+        "from the paintings themselves: the `dev` and `test` queries before any retrieval "
+        "model was run, and the 20 `final` queries later, after the first run (see §3.3), "
+        "with no model output visible. A judgment written after seeing a ranking could be "
+        "pulled towards it, so the evaluation is only as clean as that record. One "
+        "caveat belongs here rather than buried later: the queries and the paintings' "
+        "curator tags may share vocabulary. "
         "That matters for one component of the improvement and is measured in §3.5.\n"
     )
     doc.table(["split", "queries", "role"],
@@ -1735,8 +1808,8 @@ def part3(doc: Doc) -> None:
         if overlap:
             doc.h(3, "3.5 Testing the tag blend for a confound")
             doc.add(
-                "The relevance judgments were written while the gallery tags were visible, "
-                "so the tag blend could be rewarded for sharing vocabulary with the tags "
+                "The saved files do not record whether the gallery tags were in view when the "
+                "queries were written, so the tag blend could be rewarded for sharing vocabulary with the tags "
                 "rather than for better retrieval. Rather than note that as a caveat and "
                 "move on, each held-out split's queries were partitioned by whether a query "
                 "shares a content word with any tag of its own relevant paintings:\n"
@@ -1866,7 +1939,7 @@ def part4(doc: Doc) -> None:
                 "calibrated threshold"],
                ["Generate (manual)", "`stylize`",
                 "one style transfer with the weights set in the sidebar; no search, which is "
-                "what makes it useful for exploring weights by eye"],
+                "what makes it useful for exploring weights visually"],
                ["Generate (baseline)", "`generate(mode='baseline')`",
                 "one paint with the frozen baseline"],
                ["Generate (enhanced)", "`generate(mode='enhanced')`",

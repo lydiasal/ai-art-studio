@@ -3,7 +3,11 @@
 Renders Part 2 of the report in memory (nothing is written, nothing is printed but PASS/FAIL)
 and reads §2.3 only. The expected values are recomputed here from style_baseline_grid.json,
 src/build_dev_content.py, the gallery manifest and eval/content20_manifest.json (sizes only).
-Parts B (needs the team's timeline) and C (needs PROVENANCE.json) are not checked.
+Parts B and C (18 December, neutral wording, no team input): §2.3 no longer cites
+data/dev_content/PROVENANCE.json or says no parameter was chosen by looking at the photos; it
+states the three choices the photos influenced (the 5-of-6 painting overlap recomputed here from
+src/run_eval20.py's ASSIGNMENT); the first design's timing and §2.6's "Content" line claim nothing
+about when the photos arrived.
 
     python3 review/checks/fix_R-06.py
 """
@@ -61,5 +65,23 @@ check("a little less high-frequency detail than the evaluation ones.\n" in "\n".
 if runs_opt is not None:
     check(runs_opt <= {"adam", None}, f"the style-weight grid used only {runs_opt} (so 'both optimisers' had no evidence)")
 
-print("\nR-06 (part A):", "PASS" if ok else "FAIL")
+# parts B and C
+import ast
+tree = ast.parse((ROOT / "src/run_eval20.py").read_text())
+assign = next(ast.literal_eval(n.value) for n in tree.body
+              if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "ASSIGNMENT")
+shared = sum(p[1] in set(assign.values()) for p in pairs)
+full = " ".join(text.split())
+check("PROVENANCE" not in full, "C: no PROVENANCE.json citation")
+check("chosen by looking at them" not in sec and "stay untouched" not in sec, "B: the over-strong 'untouched' claim is gone")
+check("no script in this repository trains or tunes a model or setting on them" in sec, "B: neutral 'no script … trains or tunes' sentence")
+check(f"{shared} of the {len(pairs)} development pairs use the same painting as a final photo" in sec,
+      f"B: {shared} of {len(pairs)} development paintings shared with the final pairing (recomputed)")
+check("aspect-ratio cap in `load_tensor`" in sec and f"{cw}×{ch} phone format" in sec, "B: aspect cap stated")
+check("before the evaluation photographs were touched" not in full
+      and "before the final evaluation was run" in full, "B: first-design timing claims only 'before the final evaluation was run'")
+check("never used for training, tuning or development" not in full
+      and "not used to train or tune any model or setting (see §2.3" in full, "B: §2.6 Content line points to §2.3")
+
+print("\nR-06 (parts A, B, C):", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

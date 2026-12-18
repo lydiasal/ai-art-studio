@@ -2,8 +2,8 @@
 
 Protocol (corrected — see the note at the bottom of this docstring)
 -------------------------------------------------------------------
-Three query splits, all judged by hand from the paintings before any model was
-run on them:
+Three query splits, judged from the paintings (eval/feature_b_queries.json: dev and
+test before any model was run, final later, after the first run):
 
   dev   (20)  develop and select; trained candidates are scored by 5-fold CV inside
               this split, parameter-free ones (including each tag weight) by their dev mean
