@@ -166,6 +166,67 @@ def part0(doc: Doc) -> None:
         "metrics in Part 2 are implemented directly rather than taken from "
         "`scikit-image` or `torchmetrics`.\n"
     )
+    reuse_table(doc)
+
+
+def gallery():
+    """The 20 course paintings, from the starter kit's manifest (R-10)."""
+    import re
+    from collections import Counter
+    paintings = json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text())
+
+    def surname(artist: str) -> str:
+        words = artist.split()
+        return " ".join(words[-2:]) if len(words) > 1 and words[-2] == "van" else words[-1]
+
+    counts = Counter(surname(p["artist"]) for p in paintings)
+    years = [int(y) for p in paintings for y in re.findall(r"\d{4}", p["date"])]
+    names = [f"{a} ({n})" if n > 1 else a for a, n in counts.most_common()]
+    by = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 1 else names[0]
+    return len(paintings), by, min(years), max(years)
+
+
+def reuse_table(doc: Doc) -> None:
+    """What we reused and what we built (R-10). One table; §2.1 and §3.1 point back to it."""
+    n_paint = gallery()[0]
+    fb = load("feature_b_results.json") or {}
+    clip_name = fb.get("setup", {}).get("clip_model", "CLIP").split(" /")[0]
+    n_queries = len(json.loads((ROOT / "eval" / "feature_b_queries.json").read_text())["queries"])
+    doc.h(2, "What we reused and what we built")
+    doc.table(
+        ["part", "reused", "built and evaluated in this project"],
+        [["1",
+          "Oxford-IIIT Pet and its official test split (Parkhi et al., 2012); ResNet-18 "
+          "(He et al., 2016) with ImageNet weights (Deng et al., 2009) from torchvision; "
+          "Optuna (Akiba et al., 2019); Weights & Biases (Biewald, 2020); the MSP, max-logit "
+          "and energy scores (Hendrycks & Gimpel, 2017; Hendrycks et al., 2022; Liu et al., "
+          "2020); Places365 (Zhou et al., 2018) and Flowers102 (Nilsback & Zisserman, 2008) "
+          "images as non-pet sets",
+          "the splits with duplicate grouping, the frozen baseline, fine-tuning and its Optuna "
+          "search, the species head, the choice of open-set score and its threshold"],
+         ["2",
+          "Gatys et al.'s method (Gatys, Ecker & Bethge, 2016); VGG-19 (Simonyan & Zisserman, "
+          f"2015) with ImageNet weights from torchvision; the {n_paint} course paintings (Art "
+          "Institute of Chicago open access, CC0); Places365 validation photos for the "
+          "development set; ResNet-18 ImageNet weights and the Part 1 model class for the "
+          "style classifier",
+          "the hook-based style transfer, the baseline tuning, the "
+          f"{n_paint + 1}-way style classifier, the candidate search and its objective, the "
+          "evaluation"],
+         ["3",
+          f"CLIP `{clip_name}` with OpenAI weights (Radford et al., 2021), through `open_clip` "
+          f"(Ilharco et al., 2021), not fine-tuned; the same {n_paint} paintings; the "
+          "gallery's titles, artists and tags (course manifest, unchanged)",
+          f"the {n_queries} queries and relevance grades, the prompt ensemble, the tag blend, "
+          "the trained rankers, the evaluation"],
+         ["App",
+          "the course's `app.py` (unmodified) and the `ArtEngine` method contracts",
+          "`student/engine.py`"]])
+    doc.add(
+        "We used AI assistants (Claude) to help write and review much of the code and of this "
+        "report. Every number in it comes from the code and saved results in this repository, "
+        "and we checked the claims against them.\n"
+    )
 
 
 def species_scores_between(ood: dict) -> bool:
@@ -285,7 +346,8 @@ def part1(doc: Doc) -> None:
 
     doc.h(3, "1.2 Baseline and fine-tuned model")
     doc.add(
-        "Both models share a ResNet-18 backbone pretrained on ImageNet.\n\n"
+        "Both models share a ResNet-18 backbone (He et al., 2016) pretrained on ImageNet "
+        "(Deng et al., 2009).\n\n"
         "* **Baseline** — the backbone is completely frozen and only the classification "
         "head is trained. One detail decides whether the comparison means anything: a frozen "
         "backbone's BatchNorm layers are kept in `eval` mode, so their running statistics "
@@ -619,7 +681,8 @@ def part1(doc: Doc) -> None:
             f"Out-of-distribution: {proto['ood_calibration']} for choosing, "
             f"{proto['ood_heldout']} for reporting. The threshold is set so that "
             f"{pct(proto['target_tpr'], 0)} of *validation* pet photos are accepted. "
-            f"{proto['note']}.\n"
+            f"{proto['note']}. The non-pet images come from Places365 (Zhou et al., 2018) "
+            f"and Flowers102 (Nilsback & Zisserman, 2008).\n"
         )
         doc.add(
             "The threshold file `ood.json` changed after the Part 2 evaluation (between the "
@@ -633,12 +696,14 @@ def part1(doc: Doc) -> None:
             "throws away the overall magnitude of the logits: it is invariant to adding a "
             "constant to all of them and, more importantly, a confidently-wrong input can "
             "produce one large logit relative to the others and so a high maximum "
-            "probability. The quantity that actually distinguishes \"this looks like "
+            "probability (the maximum softmax probability, MSP; Hendrycks & Gimpel, 2017). "
+            "The quantity that actually distinguishes \"this looks like "
             "something I was trained on\" is the *size* of the evidence, not its "
-            "distribution across classes. Max-logit keeps that magnitude directly; the "
-            "negative energy `logsumexp(logits)` keeps it in a smoother form, and is "
-            "proportional to the log of the unnormalised density a softmax classifier "
-            "implicitly assigns to an input, which is why it is a principled "
+            "distribution across classes. Max-logit (Hendrycks et al., 2022) keeps that "
+            "magnitude directly; the negative energy `logsumexp(logits)` keeps it in a "
+            "smoother form: it is the log of the unnormalised density a softmax classifier "
+            "implicitly assigns to the input, so up to a constant (the log normaliser) it "
+            "ranks inputs by that density (Liu et al., 2020). That is why it is a principled "
             "out-of-distribution score rather than a heuristic. The two hierarchy-based "
             "scores are included because the species head gives a second, coarser opinion: "
             "if an image is not even confidently a cat or a dog, the breed prediction "
@@ -737,7 +802,10 @@ def part2(doc: Doc) -> None:
 
     doc.h(3, "2.1 Implementation")
     doc.add(
-        "Gatys, Ecker and Bethge's method, written from scratch.\n\n"
+        "What Part 2 reused and what it built is listed in \"What we reused and what we "
+        "built\" at the start of the report.\n\n"
+        "Gatys, Ecker and Bethge's method (Gatys, Ecker & Bethge, 2016), written from "
+        "scratch, on VGG-19 (Simonyan & Zisserman, 2015).\n\n"
         "* **Activations via hooks.** A frozen VGG-19 is wrapped in a module that "
         "registers a `forward_hook` on each named convolution and collects its output "
         "during a single forward pass, rather than slicing the network into pieces. One "
@@ -1453,12 +1521,22 @@ def part3(doc: Doc) -> None:
         return
     setup = fb["setup"]
     doc.h(3, "3.1 What it does and how it is evaluated")
+    n_paint, by, y0, y1 = gallery()
+    doc.add(
+        "What Part 3 reused and what it built is listed in \"What we reused and what we "
+        "built\" at the start of the report.\n\n"
+        f"**The gallery.** {n_paint} Post-Impressionist and Neo-Impressionist paintings from the "
+        "course starter kit (Art Institute of Chicago open access, CC0) by "
+        f"{by}, {y0}–{y1}; titles, artists and tags from the kit's `manifest.json`, "
+        "unchanged.\n"
+    )
     doc.add(
         "The user describes the look they want — \"short, visible brushstrokes and warm "
         "colours\" — and the application ranks the 20 paintings by how well they match, "
         "so a painting can be found by description instead of by browsing. Retrieval uses "
-        f"a pretrained CLIP dual-encoder, `{setup['clip_model'].split(' /')[0]}` with the "
-        "OpenAI weights, which is never fine-tuned.\n\n"
+        f"a pretrained CLIP dual-encoder (Radford et al., 2021), "
+        f"`{setup['clip_model'].split(' /')[0]}` with the OpenAI weights through `open_clip` "
+        "(Ilharco et al., 2021), which is never fine-tuned.\n\n"
         "**Evaluation data.** Sixty queries, each with graded relevance judgments over the "
         "twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 "
         "otherwise. The judgments were written by hand from the paintings themselves "
@@ -1878,6 +1956,51 @@ def appendix(doc: Doc) -> None:
 
 # ======================================================================
 
+REFERENCES = [
+    "Akiba, T., Sano, S., Yanase, T., Ohta, T. & Koyama, M. (2019). Optuna: a next-generation "
+    "hyperparameter optimization framework. *KDD 2019*.",
+    "Art Institute of Chicago. Open-access images, CC0 1.0. https://www.artic.edu — the source "
+    "of the gallery paintings; each painting's page is listed in "
+    "`materials/styles/manifest.json`.",
+    "Biewald, L. (2020). Experiment tracking with Weights & Biases. https://wandb.ai",
+    "Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. & Fei-Fei, L. (2009). ImageNet: a "
+    "large-scale hierarchical image database. *CVPR 2009*.",
+    "Gatys, L. A., Ecker, A. S. & Bethge, M. (2016). Image style transfer using convolutional "
+    "neural networks. *CVPR 2016*.",
+    "He, K., Zhang, X., Ren, S. & Sun, J. (2016). Deep residual learning for image recognition. "
+    "*CVPR 2016*.",
+    "Hendrycks, D. & Gimpel, K. (2017). A baseline for detecting misclassified and "
+    "out-of-distribution examples in neural networks. *ICLR 2017*.",
+    "Hendrycks, D., Basart, S., Mazeika, M., Zou, A., Kwon, J., Mostajabi, M., Steinhardt, J. & "
+    "Song, D. (2022). Scaling out-of-distribution detection for real-world settings. *ICML 2022*.",
+    "Ilharco, G., Wortsman, M., Wightman, R., Gordon, C., Carlini, N., Taori, R., Dave, A., "
+    "Shankar, V., Namkoong, H., Miller, J., Hajishirzi, H., Farhadi, A. & Schmidt, L. (2021). "
+    "OpenCLIP. Zenodo, doi:10.5281/zenodo.5143773.",
+    "Liu, W., Wang, X., Owens, J. & Li, Y. (2020). Energy-based out-of-distribution detection. "
+    "*NeurIPS 2020*.",
+    "Nilsback, M.-E. & Zisserman, A. (2008). Automated flower classification over a large number "
+    "of classes. *ICVGIP 2008*.",
+    "Parkhi, O. M., Vedaldi, A., Zisserman, A. & Jawahar, C. V. (2012). Cats and dogs. "
+    "*CVPR 2012*.",
+    "Radford, A., Kim, J. W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G., "
+    "Askell, A., Mishkin, P., Clark, J., Krueger, G. & Sutskever, I. (2021). Learning "
+    "transferable visual models from natural language supervision. *ICML 2021*.",
+    "Simonyan, K. & Zisserman, A. (2015). Very deep convolutional networks for large-scale "
+    "image recognition. *ICLR 2015*.",
+    "Zhou, B., Lapedriza, A., Khosla, A., Oliva, A. & Torralba, A. (2018). Places: a 10 million "
+    "image database for scene recognition. *IEEE TPAMI* 40(6). Places365 is also the source of "
+    "the development photos and of the sample photos in `materials/content/`.",
+]
+
+
+def references(doc: Doc) -> None:
+    """The reference list (R-10); the same works are cited inline where first used."""
+    doc.h(2, "References")
+    for ref in REFERENCES:
+        doc.add(f"* {ref}")
+    doc.add()
+
+
 def to_html(markdown: str) -> str:
     """Minimal Markdown to HTML with figures inlined as base64 (self-contained)."""
     import html as html_mod
@@ -1995,6 +2118,7 @@ def main() -> None:
     part3(doc)
     part4(doc)
     appendix(doc)
+    references(doc)
     markdown = "\n".join(doc.parts) + "\n"
     MD.write_text(markdown)
     HTML.write_text(to_html(markdown))
