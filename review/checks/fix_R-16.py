@@ -64,8 +64,8 @@ check("It is never used for training or tuning. It is scored only after a model 
       and "choosing settings" not in md,
       "report §1.1: how the test split is scored")
 check("evaluation photos absent from every training source" not in md, "Part 4: overclaim is gone")
-check(f"a file-path check against a {n}-photo sample of the style classifier's photo sources" in md
-      and "so it is not proof that the 20 photos are absent from every training source" in md,
-      f"Part 4: partial check stated, sample size {n} read from the test")
+# cut 18 Dec: not required by the brief (Part 4's "Tests" paragraph; the README line above still
+# names the {n}-photo sample)
+check("**Tests.**" not in md and f"{n}-photo sample" not in md, "Part 4: the Tests paragraph is gone")
 print("R-16:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

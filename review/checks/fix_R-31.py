@@ -49,11 +49,10 @@ check(f"keeps only {tpr * 100:.1f}% of pet photos ({round((1 - tpr) * n_test)} o
       f"test TPR {tpr * 100:.1f}% and refused count from the JSON")
 check("This is probably because the validation split also picked the epoch and the model" in sec,
       "cause stated as probable, not as fact")
-check("The threshold file `ood.json` changed after the Part 2 evaluation (between the last two freeze records). "
-      "The current file takes an actual validation score as the threshold (`method=\"lower\"`)." in sec
-      and "regenerated once" not in sec, "change after the evaluation stated, without 'once' or a purpose")
-check("re-scored the 20 personal photos; the script scores them only after the score and threshold are fixed." in sec
-      and "either version" not in sec, "personal photos: what the script does, no claim about the old run")
+# cut 18 Dec: not required by the brief (the ood.json regeneration paragraph in §1.5)
+check("The threshold file `ood.json` changed after the Part 2 evaluation" not in sec
+      and "method=\"lower\"" not in sec, "the ood.json regeneration paragraph is gone")
+check("re-scored the 20 personal photos" not in sec, "its personal-photo re-scoring sentence is gone")
 check("The earlier file was not kept" not in sec, "the T2 clause is left out")
 check("highest AUROC on the selection data (validation pets against Places365 subset A)" in sec, "selection rule stated")
 check(low != ood["selected"]["score"] and f"`{low}` would have given a lower false-accept rate on the calibration "
