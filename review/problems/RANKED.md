@@ -322,7 +322,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Fix type:** team only
 - **Area:** report text BR §2.6 (one sentence); the appendix; the zip
 - **The fix:** Lydia confirms the source. Each person shown agrees, or that photo's appendix strip is cropped or blurred (the evaluation does not change). Add to §2.6: "The 20 photos are our own (taken by <who>), used with the consent of everyone shown." Do this before any PDF or zip with the `eval20` figures leaves the team.
-- **Blocked by:** team (H9); input `eval/content20/`
+- **Blocked by:** nothing. **H9 answered 18 December (May):** our own photos, and everyone shown has agreed. What is left is the one §2.6 sentence: "The 20 photos are our own, used with the consent of everyone shown."
 - **Evidence:** the manifest names WhatsApp images from one evening; `run_eval20.py:58–68` comments mention people, a selfie and a person holding a cat.
 
 #### R-28 · Engine display lines: "MSP", "nan%", one paint's time, unlabelled numbers and model names
@@ -628,18 +628,18 @@ Only the three of us can settle these. Each answer unblocks the entries listed.
 
 | # | Question | Unblocks |
 |---|---|---|
-| H1 | Who chose the baseline style weight 1e6, and how? (After the blind rating, each of us also writes down our own pick from the strips.) | R-04 |
-| H2 | Who made the "human" candidate picks? The file says the agent did. | R-03 |
+| H1 | Who chose the baseline style weight 1e6, and how? (After the blind rating, each of us also writes down our own pick from the strips.) **(18 Dec: the team.)** | R-04 |
+| H2 | Who made the "human" candidate picks? The file says the agent did. **(18 Dec: the team; the picks file says otherwise.)** | R-03 |
 | H3 | Who saw the visual observations ("looked less stylised", "a cathedral facade needs a quarter of the baseline weight …")? One more H3 item is in the sealed list. | R-04, R-03 |
 | H4 | Who paired each final photo with a painting, and when? Is "no parameter was chosen by looking at them" true? | R-06, R-16 |
 | H5 | Who was the rater of the first, discarded preference study? Do we have its folder? | R-02 (and the sealed list) |
-| H6 | Who wrote the 60 queries and grades, when, and with what on screen? | R-05 |
+| H6 | Who wrote the 60 queries and grades, when, and with what on screen? **(18 Dec: not pursued; R-05 uses neutral wording.)** | R-05 |
 | H7 | Who chose the Oxford-IIIT Pet dataset, and why (Tutorial 6 used the same one)? | R-33 |
 | H8 | Who checked the breed → ImageNet mapping, and do we stand by its two judgement calls? | R-33, R-18 |
 | H9 | Whose photos are the 20, and does everyone shown agree to appear? | R-27, R-17, R-42 |
-| T1 | What is the real reason the app ships the hierarchical model? | R-11 |
+| T1 | What is the real reason the app ships the hierarchical model? **(18 Dec: not known; the report keeps the neutral sentence.)** | R-11 |
 | T2 | Did `data/dev_content_reserved.json` exist when calibration first ran? Is the old `ood.json` kept anywhere? | R-31, R-44 |
-| T3 | Where is `wandb/`? Were the runs synced, and what is the project link? | R-30 |
+| T3 | Where is `wandb/`? Were the runs synced, and what is the project link? **(18 Dec: not pursued; R-30 keeps neutral wording.)** | R-30 |
 | T4 | How was μ = 16 chosen, by whom, and after seeing what? | R-03 |
 | T5 | The real timeline: photos received → development set built → second design → μ set → freeze → evaluation. Was the development set built after seeing the 20 photos (5 of its 6 paintings match the final pairing)? | R-06, R-16, `review/timeline.md` |
 | T6 | Was `data/places365` present when the style classifier was trained (training log or W&B run `part2-style-classifier`)? | R-14, R-10 |
