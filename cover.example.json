@@ -1,0 +1,10 @@
+{
+  "about": "Copy this file to cover.json (git-ignored) and fill it in. src/build_report.py prints it on the report's cover.",
+  "group": "<group>",
+  "members": [
+    {"name": "<name>", "id": "<ID>"},
+    {"name": "<name>", "id": "<ID>"},
+    {"name": "<name>", "id": "<ID>"}
+  ],
+  "submitted": "<date>"
+}

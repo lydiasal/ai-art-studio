@@ -19,9 +19,11 @@ python -m venv .venv
 ./.venv/bin/python -m streamlit run student/app.py      # http://localhost:8501
 ```
 
-The app needs the checkpoints in `student/checkpoints/` (not committed — see
-*Reproducing everything* below). Without them each tab shows a clear message
-instead of crashing.
+The app needs the trained weights in `student/checkpoints/`. They are in the
+repo, stored with Git LFS: run `git lfs install`, then `git lfs pull`, to get
+them. Without that step the `.pt` files are small pointer files, not the
+weights. The settings files the app also needs (`style_policy.json`,
+`ood.json`) are ordinary JSON files in the same folder.
 
 ## Repository layout
 
@@ -29,7 +31,7 @@ instead of crashing.
 student/
   app.py                   the assignment's UI, unmodified
   engine.py                ArtEngine: all inference, no training
-  checkpoints/             trained weights + frozen settings (git-ignored)
+  checkpoints/             trained weights (Git LFS) + frozen settings (.json)
 src/
   device.py                device selection, seeding, MPS notes
   data_pets.py             Part 1 data: splits, duplicate grouping, EDA record
@@ -47,7 +49,7 @@ src/
   metrics_style.py         Part 2 image metrics (its SSIM is also used inside the search objective)
   run_eval20.py            Part 2 final evaluation on the 20 personal photos
   preference_study.py      Part 2 blinded 2-rater preference study
-  freeze_evidence.py       timestamps + digests of everything the eval depends on
+  freeze_evidence.py       timestamps + digests of 14 files the eval depends on
   curator.py               Part 3 CLIP retrieval, ranking metrics, ranker fitting
   run_feature_b.py         Part 3 experiment: baseline vs improvement
   build_dev_content.py     builds the Part-2 development content set
@@ -59,7 +61,7 @@ src/
 eval/
   content20/               the 20 personal evaluation photos (frozen)
   content20_manifest.json  their sizes and SHA-1 digests
-  feature_b_queries.json   60 hand-written queries with graded relevance
+  feature_b_queries.json   60 queries with graded relevance
 reports/                   every result as JSON, plus figures/
 tests/run_tests.py         unit, contract and headless end-to-end tests
 data/                      datasets (not in the repo; git-ignored)
@@ -104,14 +106,14 @@ python -m src.build_dev_content                           # development photos
 python -m src.compare_optimizers                          # why Adam, not L-BFGS
 python -m src.tune_style grid --metrics                   # visual inspection
 python -m src.tune_style freeze --steps 300 --size 384 \
-        --style-weight 1e6 --optimizer adam               # chosen by eye
+        --style-weight 1e6 --optimizer adam               # chosen by visual inspection of the development sweep
 python -m src.style_classifier --epochs 6 --wandb
 # first design: λ and screening (historical; overwrites a frozen file).
 # tune_enhance refuses to overwrite reports/enhance_tuning.json without --force.
 python -m src.tune_enhance render --style-weight 1e6      # all 9 candidates on dev
 python -m src.validate_screening                          # can screening be cheap? (no)
-python -m src.tune_enhance select                         # by hand; uses human_candidate_picks.json
-# The final objective's SSIM weight μ = 16 is set by hand in tune_style freeze
+python -m src.tune_enhance select                         # picks λ; compares with the reference picks in reports/human_candidate_picks.json
+# The final objective's SSIM weight μ = 16 is a fixed setting of tune_style freeze
 # (--mu-ssim, default 16); no script here tunes it.
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # paints and scores the 20 photos
@@ -147,8 +149,10 @@ improvement is compared "on held-out queries". Concretely:
   classifier's photo sources. The evaluation ran more than once:
   `reports/FREEZE_before_eval_attempt1.json` records a first attempt, and the
   saved results come from a later run that reused its cached paintings. The
-  style-transfer baseline and the enhancement weight μ (`mu_ssim`) were set on
-  the development photos (see report §2.3 and §2.5). With the real weights in
+  style-transfer baseline weight was chosen on the development photos; report
+  §2.5 states what the saved files show about the enhancement weight μ
+  (`mu_ssim`), and §2.3 lists three design choices that took the 20 photos into
+  account. With the real weights in
   place, `python -m src.freeze_evidence --verify` currently reports three files
   changed since `FREEZE.json` (`src/metrics_style.py`,
   `src/run_eval20.py`, `student/checkpoints/ood.json`); all three match the

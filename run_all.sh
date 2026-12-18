@@ -14,7 +14,7 @@
 # run unless you set ALLOW_RETRAIN=1. The sections that are safe to rerun are `report`
 # and `tests`.
 #
-# Two steps need a human, and the script does not wait for them:
+# Two steps are done outside the script, and it does not wait for them:
 #   * choosing the style weight by looking at reports/figures/style_grid/ (part2 stops
 #     only if student/checkpoints/style_policy.json does not exist yet)
 #   * filling in the blinded preference study ballots (part2 builds them; scoring is a
@@ -84,7 +84,7 @@ if [[ "$SECTION" == "all" || "$SECTION" == "part2" ]]; then
           --steps 300 --size 384 --style-weight 1e6 --optimizer adam
 
 NOTE
-  # Manual step (run by hand after looking at the strips):
+  # Separate step (run after looking at the strips):
   #   $PY -m src.tune_style freeze --steps 300 --size 384 --style-weight 1e6 --optimizer adam
   if [[ ! -f student/checkpoints/style_policy.json ]]; then
     echo "  (no frozen baseline yet — stopping here)"; exit 0
@@ -99,9 +99,9 @@ NOTE
   # ALLOW_RETRAIN=1 was set to get here, so it is passed.
   $PY -m src.tune_enhance render --style-weight "$SW" --force
   $PY -m src.validate_screening
-  # Manual step (needs reports/human_candidate_picks.json):
+  # Separate step (needs reports/human_candidate_picks.json):
   #   $PY -m src.tune_enhance select --force
-  # The final objective's SSIM weight μ = 16 is set by hand in tune_style freeze
+  # The final objective's SSIM weight μ = 16 is a fixed setting of tune_style freeze
   # (--mu-ssim, default 16); no script here tunes it.
 
   step "Part 2 — record what is frozen, before the 20 photographs are touched"

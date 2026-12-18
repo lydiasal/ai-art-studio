@@ -50,7 +50,9 @@ check("It is scored only after a model and its settings are fixed: once for each
 
 check("checks them against the development photos and against a 40-photo sample of the style classifier's "
       "photo sources." in readme, "README: the tests line names the 40-photo sample")
-check("were set on the development photos (see report §2.3 and §2.5)." in readme, "README: μ sentence points to §2.3/§2.5")
+check("style-transfer baseline weight was chosen on the development photos; report §2.5 states what the saved "
+      "files show about the enhancement weight μ (`mu_ssim`), and §2.3 lists three design choices that took the "
+      "20 photos into account." in " ".join(readme.split()), "README: μ sentence points to §2.3/§2.5 (neutral, R-03/R-06)")
 check("With the real weights in place, `python -m src.freeze_evidence --verify` currently reports three files" in readme,
       "README: --verify count holds with the real weights")
 m = re.search(r"_photo_sources\(n_pets=(\d+), n_places=(\d+)\)", (ROOT / "tests" / "run_tests.py").read_text())

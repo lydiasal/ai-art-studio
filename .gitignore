@@ -6,6 +6,9 @@ __pycache__/
 wandb/
 *.zip
 
+# The report cover's names and IDs stay off git (R-09); see cover.example.json
+/cover.json
+
 # Datasets and the 20 personal photos never go in git (R-26)
 data/
 eval/content20/
