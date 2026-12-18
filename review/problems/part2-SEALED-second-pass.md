@@ -1,10 +1,10 @@
 **Do not open until you have done the blind rating (see review/blind-rating.md).**
 
-# Part 2 skeptic: verdicts on `review/problems/part2-SEALED.md` (SEALED)
+# Part 2 second pass: verdicts on `review/problems/part2-SEALED.md` (SEALED)
 
-**Stage 2 ("Check"), 15 December 2026.** Skeptic for the Part 2 reviewer. This file contains results on the 20 final photos.
+**Stage 2 ("Check"), 15 December 2026.** Second pass on the Part 2 list. This file contains results on the 20 final photos.
 
-**How I checked.** Everything was read-only. I reran `review/checks/part2_SEALED_eval20_stats.py`, and its output matches the reviewer's block exactly. I recomputed the appendix caption rules from `eval20_results.json`, the SSIM shift for both methods, and two extra quantities from the search traces:
+**How we checked.** Everything was read-only. We reran `review/checks/part2_SEALED_eval20_stats.py`, and its output matches the first-pass block exactly. We recomputed the appendix caption rules from `eval20_results.json`, the SSIM shift for both methods, and two extra quantities from the search traces:
 - whether the baseline output is the `uniformx1` candidate: yes, its target probability equals that trace entry on 20/20;
 - which term the search's pick follows: the pick is the highest-SSIM candidate on 8/20 photos, and the highest-probability candidate on 2/20.
 
@@ -12,7 +12,7 @@
 
 ## 1. Verdict table
 
-| ID | Reviewer severity | Verdict | Final severity | One-line reason |
+| ID | First-pass severity | Verdict | Final severity | One-line reason |
 |---|---|---|---|---|
 | P2S-01 | must fix | holds, fix changed | must fix | The recompute is right: at μ = 16 the development picks are coarse on 5/6, and colour gets worse on all 5. The report itself must already have computed these picks to claim "4 of 6", so "did not surface" is weak. But "five of six" needs a saved source, and the new wording should name the measure. |
 | P2S-02 | must fix | holds | must fix | p = 0.0414 for SSIM and edge IoU, and neither survives correction for 6 tests (Bonferroni or Holm). The primary content measure is 10/20, p = 1. The headline "significantly improves structural fidelity" overstates this. |
