@@ -24,6 +24,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 ### Must fix
 
 #### RS-01 · The headline says the enhancement "significantly improves structural fidelity"
+- **Done 18 December:** introduction and §2.8 rewritten as in the fix; every count, p-value, the cost factor and the corrected threshold (0.05 divided by the number of sign tests) are computed in BR from `eval20_results.json`; "proposes a cause"; §2.1 "is our explanation for".
 - **Covers:** P2S-02; P2S-04 (the `:104` and `:500–503` parts)
 - **Fix type:** mechanical
 - **Area:** report text BR `:100–104` (intro), `:500–503`, `:995–1000` (§2.9)
@@ -36,6 +37,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 - **Evidence:** SSIM and edge IoU both p = 0.0414, neither below 0.05/6 = 0.0083; primary content measure 10/20, p = 1.0; colour 2/20, p = 0.0004 (`part2_SEALED_eval20_stats.py`).
 
 #### RS-02 · §2.9: the development data already showed the colour problem, the cause is presented as proven, and the search's own numbers are misdescribed
+- **Done 18 December:** §2.8 (was §2.9) rewritten with the second-pass wording. The development picks (coarse on 5 of 6, colour worse on all 5) are computed in BR from `enhance_tuning.json` and `style_policy.json`; the TS1 sentence is replaced by a neutral one ("The objective was frozen without a colour term."), with no claim about who looked. Probability figures and profile counts computed from `eval20_results.json`; §2.4 "16-fold" also computed.
 - **Covers:** P2S-01, P2S-04 (the rest), P2S-05, P2S-X1
 - **Fix type:** limitation (the objective is frozen; wording only)
 - **Area:** report text BR `:646–648`, `:882–883`, `:1028–1110`
@@ -49,6 +51,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 - **Evidence:** at μ = 16 the development picks are coarse on 5 of 6, and colour gets worse on all 5 (`part2_SEALED_eval20_stats.py`); the report's own "4 of 6" needs these same picks, so they were computed before the freeze (part2-SEALED-second-pass.md P2S-01).
 
 #### RS-03 · The appendix captions say "visibly" and "over-stylised", but they are templates picked from two numbers
+- **Done 18 December:** no per-pair look and no overrides. The captions keep a short note chosen by the same four rules (plus the fallback), now worded from the numbers only ("better on both primary measures", "the trade-off", "worse on content by more than 0.02", "content within ±0.02, worse on colour"), and the appendix says the note is chosen by a fixed rule, not by looking at the images. §2.7 no longer claims visible speckle (says it was not measured and names pairs 04 and 07, computed); §2.8 "visually convincing" → "covered by unit tests (Part 4)". The talk-through pairs for R-29 are left to the defense work.
 - **Covers:** P2S-03
 - **Fix type:** team only
 - **Area:** report text BR `:1370–1390` (rules at `:1377–1385`), `:971–975`, `:1107`
