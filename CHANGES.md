@@ -42,3 +42,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-23 | §1.1 duplicate text; new src/check_duplicates.py and reports/duplicates_check.json | shortcut and missing test comparison were not stated | – → 0 of 13 trainval pairs missed; 23 test images duplicated; test acc 88.74→88.70, 90.49→90.46, 89.92→89.88; each model 22 of 23 right | May |
 | guide | CODE_GUIDE.md line references redone after the Stage 3 merges | merges left stale line numbers | – | May |
 | R-02b | preference-study caveat without a rater count | May's decision not to state the number of raters | – | May |
+| R-02c | report §2.7 (blinded preference study) removed; §2.8–2.9 renumbered to §2.7–2.8 | optional in the brief; May's decision | – | May |
