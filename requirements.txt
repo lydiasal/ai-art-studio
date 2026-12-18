@@ -1,11 +1,9 @@
 # Packages the starter and a typical solution use.
 #
-# The authoritative course environment is
-# requirements-TAU-Compute-2026-27-with-tools.txt in this folder
-# (TAU Compute 2026-27: CPython 3.14.8 x64, torch==2.14.1, torchvision==0.29.1).
-# Every package below is listed in that file. Install from that file, or use
-# this short list on your own machine. Do not add libraries that are not in
-# the course environment.
+# Every package below is part of the course environment (TAU Compute 2026-27:
+# CPython 3.14.8 x64, torch==2.14.1, torchvision==0.29.1, from the course's
+# requirements-TAU-Compute-2026-27-with-tools.txt, which is not included here).
+# Install with: pip install -r requirements.txt
 
 torch
 torchvision
@@ -16,6 +14,7 @@ pandas
 matplotlib
 tqdm
 scikit-learn
+scipy
 optuna
 wandb
 opencv-python-headless

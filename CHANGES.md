@@ -55,3 +55,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-27 | §2.6: the photos are our own, used with the consent of everyone shown | source and consent were not stated | – | May |
 | R-28 | Models tab: the style classifier's validation accuracy carries the overlap caveat | match report §2.4 | – | May |
 | R-30 | W&B paragraph without a run count or sync claim | neither could be checked | – | May |
+| R-17 | requirements.txt stands alone and lists scipy | it pointed to a file not in the repo; scipy was missing | – | May |
