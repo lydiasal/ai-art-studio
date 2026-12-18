@@ -65,15 +65,6 @@ with tempfile.TemporaryDirectory() as tmp:
     check(res["raters"]["rater1"]["per_question"]["overall"]["baseline_preferred"] == 2,
           "per-rater counts are kept")
 
-    # the report builds with these results, in a temporary copy of the repo
-    copy = tmp / "repo"
-    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "review", "*.pt", "data"))
-    shutil.copy(tmp / "results.json", copy / "reports" / "preference_study_results.json")
-    run = subprocess.run([sys.executable, "-m", "src.build_report"], cwd=copy, capture_output=True, text=True)
-    check(run.returncode == 0, "build_report runs with the new results format" + ("" if run.returncode == 0 else ": " + run.stderr[-400:]))
-    md = (copy / "reports" / "REPORT.md").read_text() if run.returncode == 0 else ""
-    check("items with no majority" in md and "mean over pairs" in md, "the report shows the by-item table and the mean agreement")
-    check("three forced choices" not in md, "the report no longer says 'three forced choices'")
-    check("Not produced yet:** the first, discarded attempt" in md, "a missing first-attempt folder is flagged, not dropped")
+    # Report checks retired: R-02c (18 Dec) removed §2.7 from the report. The scoring code is still checked above.
 
 sys.exit(0 if ok else 1)
