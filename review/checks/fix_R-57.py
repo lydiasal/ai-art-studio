@@ -52,7 +52,9 @@ check(abs(gd["lo"] - lo) < 0.01 and abs(gd["hi"] - hi) < 0.01,
 doc = br.Doc()
 br.part3(doc)
 text = "\n".join(doc.parts)
-sec = text[text.index("3.4 Held-out results"):text.index("3.5 Testing")]
+# 18 Dec: §3.4 now ends at the next heading, §3.5 Successes (the tag-blend confound section that
+# followed it was cut: not required by the brief)
+sec = text[text.index("3.4 Held-out results"):text.index("3.5 Successes")]
 check("-0.0000" not in sec, "no '-0.0000' in §3.4")
 check("overlap each other" not in sec, "the 'intervals overlap' argument is gone")
 nd_incl = all(not p3["splits"][s]["metrics"]["ndcg_at_5"]["bootstrap"]["excludes_zero"] for s in ("test", "final"))

@@ -48,28 +48,21 @@ check(edge["sign_test"]["p_value"] >= alpha, f"edge p = {edge['sign_test']['p_va
 check(colour["sign_test"]["p_value"] < alpha, f"colour p = {colour['sign_test']['p_value']:.4f} is below {alpha:.4f}")
 
 md = build_report()
+# cut 18 Dec: not required by the brief. The introduction ("What was built") and the §2.1 Gram-matrix
+# paragraph are gone; the discussion is now §2.6 (the optimiser section was cut too). The intro checks assert the section is gone.
 intro = section(md, "## What was built", "\n## ")
-disc = section(md, "### 2.8 ", "\n### ")
-check(bool(intro) and bool(disc), "found the introduction and §2.8")
-check("significantly improves structural fidelity" not in md, "intro: 'significantly improves structural fidelity' is gone")
-check("identifies the cause" not in md and "§2.8 proposes a cause" in intro, "intro: 'identifies the cause' -> 'proposes a cause'")
-check(f"keeps slightly more of the photograph's edges (a secondary measure: better on "
-      f"{edge['improved_on_n_images']} of {n}, p = {edge['sign_test']['p_value']:.2f}, not significant "
-      f"after correcting for six tests)" in intro and n_tests == 6, "intro: edges, with count, p and correction")
-check(f"no change on the primary content measure (better on {content['improved_on_n_images']} of {n})" in intro,
-      "intro: no change on the primary content measure")
-check(f"significantly less like the painting's (better on only {colour['improved_on_n_images']} of {n}, "
-      f"p = {colour['sign_test']['p_value']:.4f})" in intro, "intro: colours significantly less like the painting's")
-words = "zero one two three four five six seven eight nine ten eleven twelve".split()
-check(f"at {words[round(ev['compute']['extra_cost_factor'])]} times the computation" in intro,
-      "intro: cost factor read from the JSON")
-check("significantly more faithful to the photograph's structure" not in disc, "§2.8: structure claim is gone")
+disc = section(md, "### 2.6 Discussion", "\n### ")
+check(not intro and "## What was built" not in md, "the introduction is gone")
+check(bool(disc), "found §2.6 (the discussion)")
+check("significantly improves structural fidelity" not in md, "'significantly improves structural fidelity' is gone")
+check("identifies the cause" not in md and "proposes a cause" not in md, "the intro's cause sentence is gone with it")
+check("significantly more faithful to the photograph's structure" not in disc, "§2.6: structure claim is gone")
 check("keeps slightly more of the photograph's edges (not significant after correction)" in disc
-      and "significantly less faithful to the painting" in disc, "§2.8: new opening sentence")
+      and "significantly less faithful to the painting" in disc, "§2.6: opening sentence")
 check(f"0.05 / {n_tests} = {alpha:.4f}, so this is not significant after correction" in disc,
-      "§2.8: corrected threshold stated for the edge measure")
-check("turns out to drive" not in md and "This is our explanation for this project's Part-2 result" in md,
-      "§2.1: 'turns out to drive' -> 'our explanation for'")
+      "§2.6: corrected threshold stated for the edge measure")
+check("turns out to drive" not in md and "This is our explanation for this project's Part-2 result" not in md
+      and "Why a Gram matrix" not in md, "§2.1: the Gram-matrix paragraph is gone")
 src = (ROOT / "src" / "build_report.py").read_text()
 check("better on 15 of" not in src and "0.0083" not in src and "p = 0.04," not in src,
       "no count, p-value or threshold typed into build_report.py")

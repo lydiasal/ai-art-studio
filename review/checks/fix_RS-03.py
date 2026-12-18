@@ -71,9 +71,10 @@ check("The short note at the end of each caption is chosen by a fixed rule from 
 found = dict(re.findall(r"\n\*\d+\. content_(\d+) × [^*\n]* — ([^—*\n]+)\.\*\n", md))
 check(len(found) == len(ev["pairs"]), f"found {len(found)} of {len(ev['pairs'])} captions")
 check(all(found.get(k) == v for k, v in notes.items()), "every caption's note equals the rule applied to the JSON")
-fishing = [r["content"].split("_")[1] for r in ev["pairs"] if r["style"].endswith("vangogh-fishing-in-spring.jpg")]
-check(f"We did not measure this effect; the photographs paired with the Fishing painting are "
-      f"pairs {' and '.join(fishing)} in the appendix." in md, "§2.7: no visual claim, pairs named")
-check("covered by unit tests (Part 4)" in md, "§2.8: 'visually convincing' replaced")
+# cut 18 Dec: not required by the brief (§2.7 "painted frames"; Part 4's Tests paragraph, so §2.6's
+# "What survives" no longer points to Part 4)
+check("Fishing painting" not in md and "painted frames" not in md, "the painted-frames section is gone")
+check("covered by unit tests, the freeze held" in md and "visually convincing" not in md
+      and "(Part 4)" not in md, "§2.6: 'visually convincing' replaced, no pointer to the cut Tests paragraph")
 print("RS-03:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

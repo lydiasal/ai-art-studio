@@ -24,7 +24,8 @@ smooth = re.search(r"label_smoothing=([0-9.]+)", src).group(1)
 doc = br.Doc()
 br.part2(doc)
 text = " ".join("\n".join(doc.parts).split())
-sec = text[text.index("2.4 The classifier"):text.index("**Role in the pipeline.**")]
+# cut 18 Dec: not required by the brief (May): §2.2 'Choosing the optimiser' is gone, so §2.3–2.7 are now §2.2–2.6
+sec = text[text.index("2.3 The classifier"):text.index("**Role in the pipeline.**")]
 check("Part-2 development photos" not in sec and "Places365" not in sec, "no 'development photos' source and no Places365 clause")
 check(f"Random crops of the 20 paintings ({per} per painting)" in sec and "Oxford-IIIT Pet training images" in sec,
       "training data from the code constants")

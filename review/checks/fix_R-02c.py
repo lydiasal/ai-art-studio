@@ -23,9 +23,12 @@ with tempfile.TemporaryDirectory() as tmp:
     md = (copy / "reports" / "REPORT.md").read_text() if run.returncode == 0 else ""
     check(not re.search(r"(?i)preference study|blinded study|ballot|\braters?\b", md), "no preference-study section or wording")
     heads = re.findall(r"^### (2\.\d+) ", md, re.M)
-    check(heads == [f"2.{i}" for i in range(1, 9)], f"Part 2 headings are 2.1–2.8 ({heads})")
+    # cut 18 Dec: not required by the brief (§2.7 "painted frames" removed, so Part 2 runs 2.1–2.7)
+    # and 'Choosing the optimiser' removed too, so 2.1–2.6
+    check(heads == [f"2.{i}" for i in range(1, 7)], f"Part 2 headings are 2.1–2.6 ({heads})")
     titles = dict(re.findall(r"^### (2\.\d+) (.*)$", md, re.M))
-    check(titles.get("2.8", "").startswith("Discussion"), "the discussion is §2.8")
+    check(titles.get("2.6", "").startswith("Discussion"), "the discussion is §2.6")
+    check("painted frames" not in md, "the painted-frames section is gone")
     refs = set(re.findall(r"§(2\.\d+)", md))
     check(refs <= set(heads), f"every §2.x reference exists ({sorted(refs)})")
     check("Not produced yet:** the first, discarded attempt" not in md, "the first-attempt placeholder is gone with the section")

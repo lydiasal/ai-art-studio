@@ -1,5 +1,8 @@
 """Check for R-12: §3.5 no longer concludes that the tag blend's gain is lexical overlap.
 
+(18 Dec: the section itself was cut from the report as not required by the brief; part 2 now
+checks that it is gone.)
+
 1. reports/part3_analysis.json has the per-component partition on `final`
    (`components_by_query_group_on_final`); its numbers are recomputed here, with the standard
    library only, from the saved per-query rows in reports/feature_b_results.json (tag-word groups
@@ -66,30 +69,13 @@ for key, ids in groups.items():
 check(abs(comp["raw_clip_median"] - med) < 1e-12, "median cut, not a typed threshold")
 
 md = build_report()
-sec = md.split("### 3.5")[1].split("### 3.6")[0] if "### 3.5" in md else ""
-check("largely lexical overlap" not in sec and "can be defended" not in sec, "old conclusion is gone")
-for sp in ("final", "test"):
-    for k, v in p3["tag_overlap"][sp].items():
-        check(f"| `{sp}` | {k.replace('_', ' ')} | {v['n_queries']} |" in sec, f"table row: {sp} / {k}")
-ts, tn = comp["tag_word"]["shares_a_tag_word"], comp["tag_word"]["no_shared_tag_word"]
-dh, de = comp["difficulty"]["raw_clip_below_median"], comp["difficulty"]["raw_clip_at_or_above_median"]
-check(f"shows the same pattern on the same queries ({ts['ensembling_minus_raw_clip']:+.4f} against "
-      f"{tn['ensembling_minus_raw_clip']:+.4f})" in sec, "ensembling shows the same pattern")
-check(f"ensembling is {ts['tag_blend_minus_ensembling']:+.4f} on tag-word queries and "
-      f"{tn['tag_blend_minus_ensembling']:+.4f} on the others, which fits the lexical-overlap concern" in sec,
-      "the tag blend's own step, said to fit the overlap concern")
-check(f"ensembling gains {dh['ensembling_minus_raw_clip']:+.4f} against {de['ensembling_minus_raw_clip']:+.4f}, "
-      f"and the tag blend's own step {dh['tag_blend_minus_ensembling']:+.4f} against "
-      f"{de['tag_blend_minus_ensembling']:+.4f}" in sec, "median difficulty split")
-t = p3["tag_overlap"]["test"]
-check("; ".join(f"{v['bootstrap_difference']['mean']:+.4f}, n = {v['n_queries']}" for v in t.values()) in sec,
-      "test split reported")
-check("the data cannot tell a lexical-overlap effect from a difficulty effect" in sec, "conclusion: cannot tell apart")
-cis = [p3["components_on_final_split"][c]["bootstrap_difference"] for c in ("prompt_ensemble", "ensemble_tag_blend")]
-check(not any(c["excludes_zero"] for c in cis)
-      and "for neither component does the 95% interval of its overall gain exclude zero (§3.4)" in sec
-      and "is resolved" not in sec, "overall gains: neither 95% interval excludes zero (from the JSON)")
-check("The saved files do not record whether the gallery tags were in view when the queries were written" in sec,
-      "the 'tags were visible' premise is stated neutrally (R-05, 18 December)")
+# cut 18 Dec: not required by the brief. The tag-blend confound section (old §3.5) is gone from the
+# report; the JSON numbers above are still recomputed, and §3.1 keeps the one-line vocabulary caveat.
+check("Testing the tag blend for a confound" not in md, "the tag-blend confound section is gone")
+check("| `final` | shares a tag word |" not in md and "lexical-overlap" not in md,
+      "its table and its lexical-overlap paragraph are gone")
+check("### 3.5 Successes, failures and limitations" in md, "the next section is renumbered to §3.5")
+check("curator tags may share vocabulary. That matters for one component of the improvement.\n" in md
+      and "measured in §3.5" not in md, "§3.1 keeps the caveat without the dangling §3.5 pointer")
 print("R-12:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)
