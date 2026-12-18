@@ -12,7 +12,7 @@ Improvement candidates (compared in run_feature_b.py)
    of the sensitivity to how the user phrases the request.
 2. `tag blend` — the painting's tag text is mixed into the score with one
    weight; this is the frozen configuration (weight 0.1). Caveat: the queries
-   were written with the tags visible.
+   and the tags may share vocabulary.
 3. two trained rankers — a 4-weight fusion and a 512-weight diagonal head,
    both with a pairwise hinge loss; both were rejected by cross-validation and
    are kept as ablations.
