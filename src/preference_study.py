@@ -185,13 +185,12 @@ def score() -> None:
     results: dict = {"protocol": {
         "questions": QUESTIONS, "answers": list(ANSWERS), "n_items": len(key),
         "blinding": "balanced: exactly half of the items have the baseline on the left, "
-                    "in a seeded random order; raters never saw which method produced "
+                    "in a seeded random order; no rater saw which method produced "
                     "which side",
         "pooling": "by item: for each item and question, the method with more votes "
                    "(ties ignored) wins the item; an equal count drops the item. The sign "
                    "test runs over items, so each item counts once.",
-        "caveat": f"{len(ballots)} raters is a small sample; these results are indicative, "
-                  "not conclusive",
+        "caveat": "a small sample; these results are indicative, not conclusive",
     }, "raters": {}}
 
     for rater, rows in ballots.items():
