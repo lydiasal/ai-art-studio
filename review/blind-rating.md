@@ -22,9 +22,14 @@ So we don't need the 20 original photos or a rebuild for the rating. We still ne
 
 ## Who rates
 
-**May and Adi**, one ballot each (`rater1.csv`, `rater2.csv`). Lydia built the evaluation and has seen its results, so she doesn't rate. With two raters, no `RATERS` change is needed.
+**One rater: May** (`rater1.csv`; decided 18 December). Adi does not rate. Lydia built the evaluation and has seen its results, so she doesn't rate. With one rater the by-item result is simply May's answers, and the report must say there was one rater.
 
-Lydia keeps the key. **Scoring waits until the R-02 scoring fix is merged**, and its commit is written here: ______.
+Before rating, May had read one message from Lydia that mentioned a Part 2 result in general terms. It did not say which side is which on any sheet. The report should say this in one clause.
+
+**Order (so the ballot is provably done before the key is seen):**
+1. May fills in `rater1.csv`. The sheets are unpacked outside the repo, in `project/inputs/preference_study/`.
+2. The finished ballot is committed to `reports/preference_study/ballots/rater1.csv` **before** anyone opens the key.
+3. Then the key is used: Lydia runs `python -m src.preference_study score` on the `review` branch (R-02 is merged, commit `fa7daf9`), or she sends the key file and it is scored on the inputs machine.
 
 ## How to rate (once the sheets exist)
 
