@@ -27,7 +27,7 @@ def cover_of(copy, cover):
     return run.returncode, md[:md.find("## What was built")]
 
 UNI = "Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project"
-MISSING = "Not produced yet:** the team's names and IDs (cover.json)"
+MISSING = "Not produced yet:** the team's names (cover.json)"
 example = ROOT / "cover.example.json"
 check(example.is_file(), "cover.example.json is committed")
 ex = json.loads(example.read_text()) if example.is_file() else {}
