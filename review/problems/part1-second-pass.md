@@ -1,12 +1,12 @@
-# Part 1 problems: skeptic's check
+# Part 1 problems: second-pass check
 
-Stage 2 ("Check"), skeptic for `review/problems/part1.md`, 15 Dec 2026. Branch `review` (`src/build_report.py` and `REPORT.md` are unchanged since tag `draft`). I reran all four `review/checks/part1_*.py` scripts and re-read the cited code, JSON, figures, README, `run_all.sh`, the assignment and notes ch05 §8b. Everything was read-only. No problem was deleted.
+Stage 2 ("Check"), second pass on `review/problems/part1.md`, 15 Dec 2026. Branch `review` (`src/build_report.py` and `REPORT.md` are unchanged since tag `draft`). We reran all four `review/checks/part1_*.py` scripts and re-read the cited code, JSON, figures, README, `run_all.sh`, the assignment and notes ch05 §8b. Everything was read-only. No problem was deleted.
 
-**Inputs still missing here:** the same as the reviewer's (weights and logits, `data/`, `wandb/`, `eval/content20/`). Verdicts that depend on them say so.
+**Inputs still missing here:** the same as for the first pass (weights and logits, `data/`, `wandb/`, `eval/content20/`). Verdicts that depend on them say so.
 
 ## 1. Verdict table
 
-| ID | Reviewer severity | Verdict | Final severity | One-line reason |
+| ID | First-pass severity | Verdict | Final severity | One-line reason |
 |---|---|---|---|---|
 | P1-01 | must fix | holds, fix changed | must fix | `ood.json` uses `maxlogit_breed`, which reads only the breed logits, so the claim is false. But the species scores do beat breed MSP (0.9845 / 0.9885 vs 0.9795), so the new text must not say "the opposite". Read the numbers from the JSON. |
 | P1-02 | must fix | holds | must fix | `build_figures.py:130` loads `analyzer_final_test_logits.pt`. The PNG's bars (Birman ≈ +0.13, Basset −0.06) match the hierarchical model, and the colour bar overlaps the right panel. |
@@ -25,7 +25,7 @@ Stage 2 ("Check"), skeptic for `review/problems/part1.md`, 15 Dec 2026. Branch `
 | P1-15 | should fix | holds, fix changed | should fix | The gaps are real. But `run_all.sh:47` already runs `analysis_part1`, so add only the hierarchical command. Moving `calibrate_ood` into the Part 2 section breaks `./run_all.sh part1`; a comment does the job. |
 | P1-16 | should fix | downgrade | nice to have | The errors are real, but the plan already removes `EXPLAINER.md` before the zip (plan, Stage 1). This is a zip-checklist item, not a report fix. |
 | P1-17 | should fix | team must confirm | should fix | Rank-keyed captions are confirmed (`build_report.py:447-448`). Only the team can say what content_14/19 show and give consent. |
-| P1-18 | nice to have | evidence wrong | nice to have | logsumexp(logits) *is* exactly the log of the unnormalised density exp(−E). The report's "proportional" is loose, not wrong. The reviewer's replacement text is the muddled one. The missing citations still hold. |
+| P1-18 | nice to have | evidence wrong | nice to have | logsumexp(logits) *is* exactly the log of the unnormalised density exp(−E). The report's "proportional" is loose, not wrong. The first-pass replacement text is the muddled one. The missing citations still hold. |
 | P1-19 | nice to have | holds | nice to have | All four labels are confirmed (the OOD tick label wraps to 6 lines). The Optuna title does say "colour = unfrozen stages", but nothing says which colour is 1 and which is 2. |
 | P1-20 | nice to have | holds | nice to have | Every comment is confirmed wrong. None of these files is in any FREEZE record, so editing comments is safe. Mention the >400 bucket skip in the :75 comment as well. |
 | P1-21 | nice to have | holds | nice to have | `engine.py:281-290` picks species and breed independently. Test consistency is 0.991. The ~1% is measured before the open-set filter, so the in-app rate is probably lower. |
@@ -50,7 +50,7 @@ Stage 2 ("Check"), skeptic for `review/problems/part1.md`, 15 Dec 2026. Branch `
 
 Severity stays must fix: the assignment's data-prep requirement and the plan's Stage 2 explicitly call for the cross-split check.
 
-**P1-07 (downgrade to should fix).** The statements are imprecise, and the reviewer agrees none of the uses tuned anything. "Used once" is easily read as "used only for the final scoring". This is a wording risk, not a wrong result. Two fix corrections:
+**P1-07 (downgrade to should fix).** The statements are imprecise, and the first pass agrees none of the uses tuned anything. "Used once" is easily read as "used only for the final scoring". This is a wording risk, not a wrong result. Two fix corrections:
 - **(a)** The proposed README:111-112 text "used for the Part 2 evaluation only by `src/run_eval20.py`" is false. `preference_study.py:76-77` opens each photo to build the blind ballots. `style_classifier.py:53,115` only lists the file names to assert none is a training negative. Say: "read by `src/run_eval20.py` (the evaluation) and `src/preference_study.py` (the ballots, after it); `src/style_classifier.py` lists them only to check none is used for training; `src/calibrate_ood.py` scores them after its threshold is fixed."
 - **(b)** "once more for the open-set report" is also too strong. `calibrate_ood.py:194-196` scores the test split on every run, and it ran at least twice (P1-11). Use: "It is scored only after a model and its settings are fixed: once per saved model, and by the open-set calibration script for §1.5."
 
@@ -79,7 +79,7 @@ Two weak hints the team can use:
 - **(a)** `run_all.sh:47` already runs `python -m src.analysis_part1`. Add only the `--finetuned analyzer_final --out reports/part1_analysis_hierarchical.json` line there, and both lines in README after :81.
 - **(b)** Moving `calibrate_ood` from the `part1` section into `part2`, after `build_dev_content`, changes what `./run_all.sh part1` does. A smaller, sufficient fix is a comment at `run_all.sh:43` and README:81: "the reported run had `data/dev_content_reserved.json` present (built by `src.build_dev_content`); without it a different Places365 subset is drawn." Also link this to P1-11.
 
-The rest stands. The `.gitignore` gap the README text touches (`data/` and `eval/content20/` are *not* ignored, `git check-ignore` returns nothing) is the app reviewer's (`app_zip_manifest.py` §5). Coordinate, because the rebuild PRs run on the machine that holds the photos.
+The rest stands. The `.gitignore` gap the README text touches (`data/` and `eval/content20/` are *not* ignored, `git check-ignore` returns nothing) belongs to the app list (`app_zip_manifest.py` §5). Coordinate, because the rebuild PRs run on the machine that holds the photos.
 
 **P1-16 (downgrade to nice to have).** Every error listed is real. One possible source: "16.2% → 2.0%" may be the old `ood.json` run (see P1-11), so it is stale rather than invented. But the plan already says "Before the zip, `EXPLAINER.md` is removed or replaced by it" (Stage 1). The real risk, that it ends up in the zip, is already covered. Keep it as a Stage 4 checklist line. The "Superseded…" header is optional.
 
@@ -90,7 +90,7 @@ The rest stands. The `.gitignore` gap the README text touches (`data/` and `eval
 
 Whether the captions are true, which breed content_19 received, and consent can only come from the team with `eval/content20/`. The fix (key by file name) stands.
 
-**P1-18 (evidence wrong).** Per Liu et al. (2020), the classifier defines p(x) = exp(−E(x)) / Z, with E(x) = −logsumexp(logits) at temperature 1. The *unnormalised* density is exp(−E(x)), and its log is exactly logsumexp(logits). So the report's "proportional to the log of the unnormalised density" is true (with factor 1). "Equal to" would be more precise. It is the *normalised* log-density that differs by an additive constant (−log Z). The reviewer's replacement, "up to a constant it is the log of the unnormalised density", mixes the two. Corrected fix for :402-405: "…keeps it in a smoother form: it is the log of the unnormalised density a softmax classifier implicitly assigns to the input, so up to a constant (the log normaliser) it ranks inputs by that density (Liu et al., 2020)…". The citations part holds unchanged (MSP: Hendrycks & Gimpel 2017; max-logit: Hendrycks et al. 2022; energy: Liu et al. 2020). The severity stays nice to have, for the citations.
+**P1-18 (evidence wrong).** Per Liu et al. (2020), the classifier defines p(x) = exp(−E(x)) / Z, with E(x) = −logsumexp(logits) at temperature 1. The *unnormalised* density is exp(−E(x)), and its log is exactly logsumexp(logits). So the report's "proportional to the log of the unnormalised density" is true (with factor 1). "Equal to" would be more precise. It is the *normalised* log-density that differs by an additive constant (−log Z). The first-pass replacement, "up to a constant it is the log of the unnormalised density", mixes the two. Corrected fix for :402-405: "…keeps it in a smoother form: it is the log of the unnormalised density a softmax classifier implicitly assigns to the input, so up to a constant (the log normaliser) it ranks inputs by that density (Liu et al., 2020)…". The citations part holds unchanged (MSP: Hendrycks & Gimpel 2017; max-logit: Hendrycks et al. 2022; energy: Liu et al. 2020). The severity stays nice to have, for the citations.
 
 **P1-23 (holds, fix changed).** Bullets 1–3 are right: 238 = only-one-correct; 2942/37 = 79.5; 2483/3669 = 67.7%. Bullet 4 would compute "about 99%" from `hier["hierarchy"]["species_acc_implied_by_breed"]`, a *test* number. In §1.5 that number is the reason given for the extension's design. Compute it from validation instead (`fine["best"]["val_species_acc_from_breed"]` = 99.7%) and say "validation images". See P1-X1.
 

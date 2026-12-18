@@ -6,7 +6,7 @@ Short names used below:
 - `FB` = `reports/feature_b_results.json`
 - `P3` = `reports/part3_analysis.json`
 - `Q` = `eval/feature_b_queries.json`
-- "my count" = a python3 command (no torch) run on the saved per-query rows in `FB`. Commands are summarised under the table.
+- "our count" = a python3 command (no torch) run on the saved per-query rows in `FB`. Commands are summarised under the table.
 
 | # | Claim (short quote) | Where (file:line) | Evidence (file:line, JSON key, or command and output) | Status |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ Short names used below:
 | 3 | "the application ranks the 20 paintings by how well they match" | REPORT.md:517 | `src/curator.py:236-241` (`rank`); `student/engine.py:458-463` (`match_style`) | supported |
 | 4 | "`ViT-B-32-quickgelu` with the OpenAI weights" | REPORT.md:517 | `src/curator.py:41-42`; `FB` `setup.clip_model` | supported |
 | 5 | "which is never fine-tuned" | REPORT.md:517 | `src/curator.py:67` (`.eval()`), `:70,:78` (`no_grad`); the optimisers only get `w` (`:292`) or `head` (`:359`), never CLIP weights | supported |
-| 6 | "Sixty queries" | REPORT.md:519 | `Q` has 60 queries; my count: dev 20, test 20, final 20 | supported |
+| 6 | "Sixty queries" | REPORT.md:519 | `Q` has 60 queries; our count: dev 20, test 20, final 20 | supported |
 | 7 | "graded relevance … 2 … 1 … 0 otherwise" | REPORT.md:519 | `Q` key `grades`; `tests/run_tests.py:565` asserts stored grades are 1 or 2; missing = 0 at `src/curator.py:120` | supported |
 | 8 | "The judgments were written by hand from the paintings themselves" | REPORT.md:519 | only the assertion in `Q` key `about`; no record of who wrote them | human claim, team must confirm |
 | 9 | "*before* any model was run on them" | REPORT.md:519 | only the assertion in `Q` `about` and `src/run_feature_b.py:5-6`; no dated record. `Q` has the same sha256 in every FREEZE file from `FREEZE_before_eval_attempt1.json` (2026-12-08 21:45 UTC), so all 60 queries existed by then, but that says nothing about "before any model" | human claim, team must confirm |
@@ -50,7 +50,7 @@ Short names used below:
 | 38 | "selected by cross-validated nDCG@5 on development queries" | REPORT.md:565 | code does call `cross_validate` (`src/run_feature_b.py:89`), but see row 30: for this config the "CV" score is an in-sample score | supported |
 | 39 | `test` table: all 5 metrics, deltas and 95% CIs | REPORT.md:570-576 | `FB` `heldout.test.baseline/improved/delta`; `P3` `splits.test.metrics.*.bootstrap.lo/hi` all match | supported |
 | 40 | test split "already used once to detect the selection problem" | REPORT.md:568 | same as rows 25 and 28: no saved first-protocol test results | no saved evidence |
-| 41 | `final` table: all 5 metrics, deltas and 95% CIs | REPORT.md:581-587 | `FB` `heldout.final.*`; `P3` `splits.final.metrics.*.bootstrap` all match. My check: nDCG@5 recomputed from the saved `top5` lists and `Q` grades gives 0 mismatches over 80 rows | supported |
+| 41 | `final` table: all 5 metrics, deltas and 95% CIs | REPORT.md:581-587 | `FB` `heldout.final.*`; `P3` `splits.final.metrics.*.bootstrap` all match. Our check: nDCG@5 recomputed from the saved `top5` lists and `Q` grades gives 0 mismatches over 80 rows | supported |
 | 42 | "On the first split the difference is -0.0122 and on the clean split 0.0606" | REPORT.md:594 | `P3` `splits.test/final.metrics.ndcg_at_5.bootstrap.mean` | supported |
 | 43 | "Both bootstrap intervals include zero and overlap each other" | REPORT.md:594 | `P3` `excludes_zero` = false for both; `cross_split.intervals_overlap` = true | supported |
 | 44 | "the two splits differ in baseline difficulty (0.7910 versus 0.7232)" | REPORT.md:594 | `P3` `cross_split.baseline_difficulty` | supported |
@@ -59,11 +59,11 @@ Short names used below:
 | 47 | component table on `final` (0.7535 / 0.7838 / 0.7490 / 0.7154 with deltas and CIs) | REPORT.md:596-601 | `P3` `components_on_final_split.*` all match | supported |
 | 48 | "the clean split's queries were partitioned by whether a query shares a content word with any tag of its own relevant paintings" | REPORT.md:606 | `src/analysis_part3.py:95-104`. Only tags are checked, not the title/artist words that are also in the tag text (row 21) | supported |
 | 49 | partition table: 11 / 0.6552 / 0.7739 / +0.1187; 9 / 0.8063 / 0.7959 / -0.0104 | REPORT.md:608-611 | `P3` `tag_overlap.final.*` | supported |
-| 50 | "The tag blend's apparent benefit is therefore largely lexical overlap" | REPORT.md:613 | The table's delta is the whole improved config (ensembling + tags) vs raw CLIP, so it does not isolate the tag blend. My count, isolating the tag blend (tag blend minus prompt_ensemble, from `FB` `heldout.final_per_query_by_candidate`): +0.0495 on tag-word queries, +0.0068 on the others. That does point the same way. The test split's partition is saved but not reported (`P3` `tag_overlap.test`: 16 queries -0.0074, 4 queries -0.0314) | supported |
-| 51 | "Prompt ensembling, which has no such confound, is the component that can be defended" | REPORT.md:613 | My count from `FB` `heldout.final_per_query_by_candidate`: prompt ensembling alone gains **+0.0691 on the tag-word queries and -0.0172 on the others**. That is the same pattern the report treats as proof of a tag confound. So the partition mostly separates easy and hard queries (baseline 0.806 vs 0.655), not a tag effect. Ensembling's own gain on `final` has a CI of [-0.018, +0.079] (`P3` `components_on_final_split.prompt_ensemble`) | contradicted |
+| 50 | "The tag blend's apparent benefit is therefore largely lexical overlap" | REPORT.md:613 | The table's delta is the whole improved config (ensembling + tags) vs raw CLIP, so it does not isolate the tag blend. Our count, isolating the tag blend (tag blend minus prompt_ensemble, from `FB` `heldout.final_per_query_by_candidate`): +0.0495 on tag-word queries, +0.0068 on the others. That does point the same way. The test split's partition is saved but not reported (`P3` `tag_overlap.test`: 16 queries -0.0074, 4 queries -0.0314) | supported |
+| 51 | "Prompt ensembling, which has no such confound, is the component that can be defended" | REPORT.md:613 | Our count from `FB` `heldout.final_per_query_by_candidate`: prompt ensembling alone gains **+0.0691 on the tag-word queries and -0.0172 on the others**. That is the same pattern the report treats as proof of a tag confound. So the partition mostly separates easy and hard queries (baseline 0.806 vs 0.655), not a tag effect. Ensembling's own gain on `final` has a CI of [-0.018, +0.079] (`P3` `components_on_final_split.prompt_ensemble`) | contradicted |
 | 52 | "The frozen configuration was **not** changed in response to this analysis" | REPORT.md:613 | `FB` `chosen.name` is still `ensemble_tag_blend`; `src/analysis_part3.py` writes only `reports/part3_analysis.json` (`:166`) | supported |
 | 53 | "Raw CLIP is already a strong retriever on this gallery" | REPORT.md:618 | raw CLIP P@1 0.85 (test), 0.60 (final); nDCG@5 0.791 / 0.723 (`FB` `heldout.*.baseline`) | supported |
-| 54 | "prompt ensembling improves it consistently" | REPORT.md:618 | My count on `final` (`FB` `heldout.final_per_query_by_candidate`): better on 7 queries, **worse on 4**, same on 9. CI of the gain includes 0. Dev gain is only +0.007 (0.7745 → 0.7818). Ensembling alone was never scored on `test` | contradicted |
+| 54 | "prompt ensembling improves it consistently" | REPORT.md:618 | Our count on `final` (`FB` `heldout.final_per_query_by_candidate`): better on 7 queries, **worse on 4**, same on 9. CI of the gain includes 0. Dev gain is only +0.007 (0.7745 → 0.7818). Ensembling alone was never scored on `test` | contradicted |
 | 55 | "and for free" | REPORT.md:618 | no trained parameters (row 20); the cost is 6 text encodings per query instead of 1 (`src/curator.py:85`) | supported |
 | 56 | best queries include "a vase of flowers, a beach" | REPORT.md:618-619 | `FB` `heldout.test.per_query`: q04 "flowers arranged in a vase" raw nDCG@5 1.000; q14 "a sandy beach with bathers" 1.000 | supported |
 | 57 | "The queries it handles best are the ones describing concrete subject matter — a nightclub …" | REPORT.md:618 | The "nightclub" query is dev q03, and per-query dev results are not saved (`cross_validate` keeps only means, `src/curator.py:334`). No file groups the queries by type. Some subject queries do badly: q53 "a dark interior lit from one side" 0.307, q57 0.434, q43 0.601 | no saved evidence |
@@ -104,7 +104,7 @@ Short names used below:
 | 92 | "Three query splits, all judged by hand from the paintings before any model was run on them" | src/run_feature_b.py:5-6 | as rows 8–9 | human claim, team must confirm |
 | 93 | query file: "the test split is touched only for the final reported comparison" | eval/feature_b_queries.json `about` | the same paragraph, and `splits.test`, say `test` was scored under the flawed protocol first | contradicted |
 
-How "my count" rows were made (python3, no torch, read-only):
+How "our count" rows were made (python3, no torch, read-only):
 - Row 41: recomputed nDCG@5 for every row of `FB` `heldout.{test,final}.per_query.{baseline,improved}` from its `top5` list and the grades in `Q`. Result: `mismatches 0`.
 - Rows 50, 51, 54: compared `FB` `heldout.final_per_query_by_candidate.{baseline,prompt_ensemble,ensemble_tag_blend}` per query. Output: `shares_a_tag_word 11 ens-base 0.0691 tag-ens 0.0495`, `no_shared_tag_word 9 ens-base -0.0172 tag-ens 0.0068`, `prompt ens vs base final: better 7 worse 4 same 9`. Also, `improved` on `final` equals `ensemble_tag_blend` exactly.
 - Row 30: checked that `FB` `grids.tag_weight."0.00"` is identical to `dev_cv.prompt_ensemble`. `np.array_split` of 20 into 5 folds gives 4 queries each, so the mean of the fold means is the mean over all 20.

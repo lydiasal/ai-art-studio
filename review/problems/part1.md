@@ -1,6 +1,6 @@
 # Part 1 problems: Smart Subject Analyzer
 
-Stage 2 ("Check"), Part 1 reviewer, 15 Dec 2026. Branch `review`, compared with tag `draft`.
+Stage 2 ("Check"), Part 1 list, 15 Dec 2026. Branch `review`, compared with tag `draft`.
 
 **Scope.** Report §1.1–1.5 (`reports/REPORT.md:1-212`, built by `src/build_report.py:84-463`), the Part 1 code (`src/models.py`, `train_analyzer.py`, `tune_analyzer.py`, `calibrate_ood.py`, `data_pets.py`, `analysis_part1.py`, and the Part 1 figures in `build_figures.py`), the Part 1 result JSON, README / `run_all.sh`, and Part 1's share of the assignment and CHECKLIST.
 
@@ -119,7 +119,7 @@ Stage 2 ("Check"), Part 1 reviewer, 15 Dec 2026. Branch `review`, compared with 
 - **Exact fix:**
   - `src/build_report.py:162-163`: "The official `test` split is left exactly as published. It is never used for training, tuning or choosing settings. It is scored once per saved model (baseline, flat and hierarchical fine-tuned) and once more for the open-set report in §1.5."
   - `README.md:118-119`: "**Part 1's test split** (3669 images) is never used for training or tuning. It is scored once for each saved model and once for the open-set report."
-  - `README.md:111-112`: "The 20 photos live in `eval/content20/`. They are used for the Part 2 evaluation only by `src/run_eval20.py`. `src/calibrate_ood.py` also scores them with the Part 1 analyzer, after its score and threshold are fixed, for the qualitative check in §1.5." (Other readers of the folder: see the app reviewer.)
+  - `README.md:111-112`: "The 20 photos live in `eval/content20/`. They are used for the Part 2 evaluation only by `src/run_eval20.py`. `src/calibrate_ood.py` also scores them with the Part 1 analyzer, after its score and threshold are fixed, for the qualitative check in §1.5." (Other readers of the folder: see the app list.)
   - In P1-01's new :230-233 text, the 0.57-point test gap is stated as a cost, not as the reason for the choice.
 - **Status:** checked
 - **Stage 1 claim IDs:** #14, #80, #81
@@ -180,7 +180,7 @@ Stage 2 ("Check"), Part 1 reviewer, 15 Dec 2026. Branch `review`, compared with 
 ### P1-11
 - **Title:** `ood.json` was re-derived after the Part 2 evaluation, so the 20 photos had already been scored, and §1.5 doesn't say so. The old file is lost, and the new keys broke the app's rejection message.
 - **Severity:** should fix
-- **Fix type:** limitation (frozen file; wording only). The engine display fix belongs to the app reviewer.
+- **Fix type:** limitation (frozen file; wording only). The engine display fix belongs to the app list.
 - **Location:** `src/build_report.py:386-393` (§1.5 protocol); `REPORT.md:399` (the only mention, in Part 2 §2.6); `student/engine.py:225, :309-310`
 - **Evidence:**
   - `part1_report_vs_sources.py` §G: `ood.json` has sha256 `1ffd518414d4`, 299 B in `FREEZE.json`, `FREEZE_before_eval*.json` and `FREEZE_after_analysis.json`, but `e34230bdc036`, 332 B in `FREEZE_after_review_fixes.json` and now.
@@ -188,7 +188,7 @@ Stage 2 ("Check"), Part 1 reviewer, 15 Dec 2026. Branch `review`, compared with 
   - `calibrate_ood.py:255-262` scores `eval/content20/` on every run, so the re-run scored the 20 photos again.
   - Since `method="lower"` gives a threshold no higher than the interpolated one, the old threshold was at least 2.9824. So content_14 (2.831) was rejected under both versions. content_19's outcome and whether the score choice changed cannot be shown without the old file.
 - **Why it matters:** A frozen file changed after the evaluation, and Part 1 does not say so. Even if harmless, an examiner who diffs the FREEZE records will ask. The broken display is visible in the UI demo.
-- **Exact fix:** after the protocol paragraph at `src/build_report.py:393`, add: "The threshold file was regenerated once, after the Part 2 evaluation: the quantile rule was changed to take an actual validation score (`method="lower"`), because interpolation had left the validation acceptance rate just under 95%. The score choice rule and the data were unchanged; the earlier file was not kept. The regeneration re-scored the 20 personal photos below, which played no part in either version's choice." Engine: hand to the app reviewer (read the `_on_validation` / `_on_calibration_ood` keys; say "max-logit" instead of "MSP").
+- **Exact fix:** after the protocol paragraph at `src/build_report.py:393`, add: "The threshold file was regenerated once, after the Part 2 evaluation: the quantile rule was changed to take an actual validation score (`method="lower"`), because interpolation had left the validation acceptance rate just under 95%. The score choice rule and the data were unchanged; the earlier file was not kept. The regeneration re-scored the 20 personal photos below, which played no part in either version's choice." Engine: hand to the app list (read the `_on_validation` / `_on_calibration_ood` keys; say "max-logit" instead of "MSP").
 - **Status:** checked (the hashes, keys and display bug in code). Not checked whether the old file chose the same score or gave the same photo outcomes (needs: the old 299-byte `ood.json` from the training machine or a backup). The on-screen nan is not checked (needs: real weights and the app).
 - **Stage 1 claim IDs:** #109 (side finding), app side findings (nan%, "MSP")
 
@@ -253,7 +253,7 @@ Stage 2 ("Check"), Part 1 reviewer, 15 Dec 2026. Branch `review`, compared with 
   - Move the `calibrate_ood` step after `build_dev_content` in both files, with the comment "needs data/dev_content_reserved.json".
   - Note the Flowers102 download in README.
   - Copy `data/pets_splits.json` (indices only, no images) from the inputs machine into the submission, e.g. `reports/pets_splits.json`, and cite it in §1.1.
-  - README:22 and :32: "committed through Git LFS (pointer files); the real weights are shared separately (drive link in the report)". Coordinate this with the app reviewer.
+  - README:22 and :32: "committed through Git LFS (pointer files); the real weights are shared separately (drive link in the report)". Coordinate this with the app list.
 - **Status:** checked (the gaps). Copying the split file is not checked (needs: `data/pets_splits.json`).
 - **Stage 1 claim IDs:** #77, #79
 

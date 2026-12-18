@@ -133,9 +133,9 @@ Status key: **supported** · **contradicted** · **no saved evidence** · **huma
 6. **Near-duplicate grouping is weaker than claimed** (#10, #12, #94, #103). The 4-block bucket trick misses some distance-4 pairs. Test images were never hashed against trainval. The "duplicate" test uses toy hashes only.
 7. **Transforms paragraph** (#15, #16). The final models used "light" augmentation (crop + flip only), and eval resizes to 255, not 256.
 8. **No saved evidence:** #55 ("species loss costs accuracy": one run each), #12 (no pair straddles), #29 (dashboard sync: no link), #64 (energy wording), #84 (Havanese example).
-9. **Reproduction and repo facts:** `part1_analysis_hierarchical.json` has no command in README or run_all.sh (#79). Checkpoints are committed via LFS, not git-ignored (#77). EXPLAINER's architecture statements are wrong for my files (#90–#93).
+9. **Reproduction and repo facts:** `part1_analysis_hierarchical.json` has no command in README or run_all.sh (#79). Checkpoints are committed via LFS, not git-ignored (#77). EXPLAINER's architecture statements are wrong for these files (#90–#93).
 
-## Side findings for the app reviewer (not report claims)
+## Side findings for the app list (not report claims)
 
 - `ood.json` was rewritten after the 20-photo evaluation (#109). Since then, engine.py:309-310 reads the keys `tpr_at_threshold` / `fpr_at_threshold`, which the current file does not have. So a rejected photo shows "TPR nan% … FPR nan%" in the app.
 - engine.py:225 builds the model-card text "rejects non-pets at MSP < 2.982", but the score is max-logit, not MSP.

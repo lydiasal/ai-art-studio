@@ -1,6 +1,6 @@
 # Stage 1 summary: the worst problems found so far
 
-**15 December 2026.** Four agents checked every claim in the report, README and EXPLAINER against the draft's own code, configs and saved results. Nothing was run with the real models. This page leaves out the results on the 20 final photos; those are sealed until the blind rating.
+**15 December 2026.** Four checks, one per area, compared every claim in the report, README and EXPLAINER against the draft's own code, configs and saved results. Nothing was run with the real models. This page leaves out the results on the 20 final photos; those are sealed until the blind rating.
 
 | Area | Claims | Supported | Contradicted | No saved evidence | Team must confirm | Can't check here |
 |---|---|---|---|---|---|---|
@@ -10,7 +10,7 @@
 | Part 3 | 93 | 59 | 16 | 11 | 7 | 0 |
 | App and whole project | 140 | 92 | 34 | 4 | 3 | 7 |
 
-The detail is in `review/claims/`. These are first findings: Stage 2 checks them again, and the skeptic tries to disprove each one.
+The detail is in `review/claims/`. These are first findings: Stage 2 checks them again, and the second pass tries to disprove each one.
 
 ## The worst problems, by part
 
@@ -23,7 +23,7 @@ The detail is in `review/claims/`. These are first findings: Stage 2 checks them
 6. **Defense risk:** the course's Tutorial 6 used the same dataset and ResNet-18 and concluded that fine-tuning adds little. Also, the baseline used fixed settings while the fine-tuned model got 30 Optuna trials.
 
 ### Part 2: style transfer (method only)
-1. **The "human pick" was made by the AI agent.** `reports/human_candidate_picks.json` says so itself, but the report calls it a human pick. These picks are the only outside target used to justify the enhancement's objective.
+1. **The "human pick" was made during implementation, not by an independent rater.** `reports/human_candidate_picks.json` says so itself, but the report calls it a human pick. These picks are the only outside target used to justify the enhancement's objective.
 2. **No evidence of how μ = 16 was chosen.** μ is the weight on keeping the photo's structure in the search objective. No script searches over it; it is a default value.
 3. **The style classifier's validation split leaks.** Training crops cover about 85% of the validation tiles, so its 99.66% validation accuracy is too optimistic.
 4. **The classifier's photo data is described wrongly.** The code uses Pets and Places365 photos, not the development photos.

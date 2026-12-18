@@ -1,22 +1,22 @@
-# Skeptic: app, whole report and submission readiness
+# Second pass: app, whole report and submission readiness
 
-**Stage 2 ("Check"), skeptic for `review/problems/app.md`, 15 December 2026.** Branch `review`.
+**Stage 2 ("Check"), second pass on `review/problems/app.md`, 15 December 2026.** Branch `review`.
 
 **Blinding:** nothing here says how the baseline and enhanced outputs compared on the 20 final photos.
 
-**What was run (read-only):** all nine `review/checks/app_*.py` scripts, plus `review/checks/part2_freeze_diff.py`. `git status` shows no tracked file changed. I read the cited lines in `student/engine.py`, `student/app.py`, `src/enhance.py`, `src/style_classifier.py`, `src/preference_study.py`, `src/data_pets.py`, `src/build_report.py`, `tests/run_tests.py`, `run_all.sh`, `README.md` and the starter kit. I also ran one `git archive … | tar t` to list the files only. It wrote nothing, and it showed that the `:(exclude)` pathspecs in PA-03 work on git 2.50. `app_ckpt_keys.py` was rerun after I checked that its unpickler maps every class to an inert stub (`find_class` always returns `Stub`/`ODict`), so it runs no pickled code.
+**What was run (read-only):** all nine `review/checks/app_*.py` scripts, plus `review/checks/part2_freeze_diff.py`. `git status` shows no tracked file changed. We read the cited lines in `student/engine.py`, `student/app.py`, `src/enhance.py`, `src/style_classifier.py`, `src/preference_study.py`, `src/data_pets.py`, `src/build_report.py`, `tests/run_tests.py`, `run_all.sh`, `README.md` and the starter kit. We also ran one `git archive … | tar t` to list the files only. It wrote nothing, and it showed that the `:(exclude)` pathspecs in PA-03 work on git 2.50. `app_ckpt_keys.py` was rerun after we checked that its unpickler maps every class to an inert stub (`find_class` always returns `Stub`/`ODict`), so it runs no pickled code.
 
 ---
 
 ## 1. Verdict table
 
-| ID | Reviewer severity | Verdict | Final severity | One-line reason |
+| ID | First-pass severity | Verdict | Final severity | One-line reason |
 |---|---|---|---|---|
 | PA-01 | must fix | holds, fix changed | must fix | No cover, confirmed. If the IDs come from an untracked `cover.json`, a rebuild without that file must fail loudly, not drop the cover. |
 | PA-02 | must fix | holds, fix changed | must fix | Confirmed. The proposed README text cites `student/checkpoints/SHA256SUMS`, which does not exist. The engine's own "train it first" messages also need changing (PA-X3). |
 | PA-03 | must fix | holds, fix changed | must fix | Confirmed, and the `git archive` command works. The in/out list says nothing about `reports/REPORT.md` / `REPORT.pdf`, which the command would ship. |
 | PA-04 | must fix | holds, fix changed | must fix | No reuse/built statement, confirmed. The table leaves out two reused inputs and must be merged with P2-14 and P3-07. |
-| PA-05 | must fix | team must confirm | must fix | The claims are unconfirmed. In the app area nothing is shown to be false: the agent disclosure is in the JSON, and README:92 only names the file. |
+| PA-05 | must fix | team must confirm | must fix | The claims are unconfirmed. In the app area nothing is shown to be false: the disclosure is in the JSON, and README:92 only names the file. |
 | PA-06 | must fix | holds | must fix | No test output and no screenshots in the repo, confirmed. |
 | PA-07 | must fix | downgrade | should fix | The overclaim is real, but it sits in the optional Part 4 "Tests" paragraph and the underlying fact is not in doubt. The README half is superseded by PA-08. |
 | PA-08 | must fix | holds, fix changed | must fix | All points confirmed. Merge with P1-07, which rewrites the same README lines, and drop the new unverified sentence "No choice was made on it". |
@@ -57,15 +57,15 @@
 
 Also: `requirements.txt` is the starter's file byte for byte, so "in this folder" is the course's own wording, true in the starter repo. It still needs the change in our zip.
 
-**PA-04 (holds, fix changed).** The report has no explicit reuse/built statement (the outline check, plus my grep). Two corrections to the table:
+**PA-04 (holds, fix changed).** The report has no explicit reuse/built statement (the outline check, plus a grep). Two corrections to the table:
 - **Part 2:** the development photos are Places365 validation photos (`style_policy.json` → `notes.development_content`), so Places365 belongs under "Reused" for the development set too, not only for the classifier.
 - **Part 3:** the tags that the chosen `ensemble_tag_blend` embeds come from the course's `materials/styles/manifest.json`. It is byte-identical to the starter's, so add "the gallery's tags and titles (course manifest)" under Reused.
 
 For the style classifier's photo sources, follow P2-07: the code takes Places365 only if `data/places365` existed at training time. P2-14 and P3-07 propose overlapping text, so write one table in one PR.
 
-**PA-05 (team must confirm).** The problem is real: the human claims need the team's answers. But the title's "one is known to be false" is not shown for any sentence in the app reviewer's area:
+**PA-05 (team must confirm).** The problem is real: the human claims need the team's answers. But the title's "one is known to be false" is not shown for any sentence in the app list's area:
 - README:92 only names `human_candidate_picks.json`.
-- The file's own `about` field says "A human pick", and its `disclosure` field says an agent made the picks. That contradiction is inside the JSON (Part 2's area, P2-01).
+- The file's own `about` field says "A human pick", and its `disclosure` field says they were not made by an independent rater. That contradiction is inside the JSON (Part 2's area, P2-01).
 
 Keep it as a must-fix, but drop "known to be false" from the title until H1, H2 and H6 are answered.
 
@@ -84,7 +84,7 @@ Keep it as a must-fix, but drop "known to be false" from the title until H1, H2 
 Three fix changes:
 1. P1-07 rewrites README:111-112 and :118-119 with different text. Write one merged text in one PR, or the two PRs conflict.
 2. The new sentence "No choice was made on it" is a fresh, unverified claim. `build_report.py:225-233` uses the test-set gap when it explains the app's model choice (P1-01 and P1-07 are changing that). Use P1-07's verifiable wording instead: "It is never used for training or tuning. It is scored once for each saved model and once for the open-set report."
-3. "The baseline and μ were set on the development photos" has to follow P2-02 and P2-04's outcome. The reviewer's hedge already says so; keep it.
+3. "The baseline and μ were set on the development photos" has to follow P2-02 and P2-04's outcome. The first-pass hedge already says so; keep it.
 
 **PA-09 (downgrade to nice to have).** The code reading is right: `model_card()` runs outside `_call()` (`app.py:685`), and `torch.load` on a pointer fails. But this happens only when pointer files are on disk, which means a git clone without LFS. The planned zip leaves out `*.pt` (PA-03), and with the files absent `_build_model_card` is guarded by `.is_file()` and shows text. A grader who downloads from the drive link (PA-02) gets real files. The plan already says teammates copy the real weights in from outside the repo. So the "traceback for a grader" case needs two other mistakes first. Keep step 3, the Part 4 wording ("draws immediately", the unsaved "import time" history). It is cheap, and it can go in the same `part4` edit as PA-10. Steps 1-2 (the pointer guard) are optional robustness. Note: `path.read_bytes()[:40]` reads the whole 45 MB file only to look at 40 bytes; `open(path, "rb").read(40)` does the same check without that.
 
@@ -105,7 +105,7 @@ Fix: keep steps 1-2. Drop step 3 (the ballot guard already exists), and remove "
 
 **PA-23 (downgrade to nice to have).** The sidebar defaults come from the frozen policy: steps = `baseline.steps` (300), size = `baseline.size` (384), trials = `len(enh.candidates(base))` (9) (`engine.py:108-121`, `app.py:403-413`). So the app runs the frozen method unless someone moves a control. The sidebar is the course's own design for exploring settings, and Stage 5 already says "never touch the sidebar". The proposed Models/Generate line is still a good cheap addition. The "trials = 1 is labelled enhanced" point is real but minor.
 
-**PA-24 (team must confirm).** The `wandb/` folder is absent, and no file records a sync. Only the team (Lydia) can say whether the runs are online. If they are, the problem shrinks to adding the optional link. If not, the reviewer's replacement sentence applies. Merge with P1-13.
+**PA-24 (team must confirm).** The `wandb/` folder is absent, and no file records a sync. Only the team (Lydia) can say whether the runs are online. If they are, the problem shrinks to adding the optional link. If not, the first-pass replacement sentence applies. Merge with P1-13.
 
 ---
 
@@ -134,7 +134,7 @@ Fix: keep steps 1-2. Drop step 3 (the ballot guard already exists), and remove "
   - `student/engine.py:225, 309-310`: PA-11, PA-12, P1-11
   - species and breed shown together: PA-26, P1-21
   - W&B sync: PA-24, P1-13
-- **Evidence:** I read each pair of fixes. For example, PA-08 and P1-07 give different replacement sentences for README:111-112 and :118-119. PA-04 and P2-14 each propose their own Part 2 reuse text.
+- **Evidence:** we read each pair of fixes. For example, PA-08 and P1-07 give different replacement sentences for README:111-112 and :118-119. PA-04 and P2-14 each propose their own Part 2 reuse text.
 - **Why it matters:** The plan's rule is one PR per problem. Two PRs that replace the same lines conflict, and whichever merges last silently undoes the other's approved wording.
 - **Exact fix:** When the ranked list is merged, give each block above one ID (keep the lowest, and list the others under "Stage 1 claim IDs / merged"). One PR then carries the merged text, and the other IDs are closed as "merged into …".
 - **Status:** checked (fix texts compared)

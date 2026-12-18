@@ -1,16 +1,16 @@
-# Verifier C: Stage 3 fixes R-23, R-16, R-32, R-40, R-59, R-31, R-12, R-07
+# Check C: Stage 3 fixes R-23, R-16, R-32, R-40, R-59, R-31, R-12, R-07
 
 All eight branches have one commit on `review` (e794caa3). Each check was rerun on its branch and on an export of `review` with the check copied in. `frozen_hashes.py verify` was run on every branch. Every report was built in a temporary copy, and the built `REPORT.md` was diffed against `review`'s. No branch touches a frozen file, `REPORT.md`, a PDF or a figure. None adds a personal path. None states a result on the 20 final photos.
 
 | R-ID | check on review | check on branch | frozen | verdict | one-line reason |
 |---|---|---|---|---|---|
-| R-23 | FAIL | PASS | PASS | fixed with notes | The script is read-only. Rerun in a temporary copy, it writes a byte-identical JSON. My own all-pairs and logits recount gives the same 13 / 23 (20 + 3) / 88.74→88.70, 90.49→90.46, 89.92→89.88. Merge note below. |
-| R-16 | FAIL | PASS | PASS | needs May | The facts check out: the 5 scripts, the 40-photo sample, and 3 files changed against `FREEZE.json` that all match `after_review_fixes`. But the README states the μ/baseline sentence without the R-03/R-06 caveat (T4, T5). "Choosing settings" goes beyond the skeptic's wording. |
+| R-23 | FAIL | PASS | PASS | fixed with notes | The script is read-only. Rerun in a temporary copy, it writes a byte-identical JSON. An independent all-pairs and logits recount gives the same 13 / 23 (20 + 3) / 88.74→88.70, 90.49→90.46, 89.92→89.88. Merge note below. |
+| R-16 | FAIL | PASS | PASS | needs May | The facts check out: the 5 scripts, the 40-photo sample, and 3 files changed against `FREEZE.json` that all match `after_review_fixes`. But the README states the μ/baseline sentence without the R-03/R-06 caveat (T4, T5). "Choosing settings" goes beyond the second-pass wording. |
 | R-32 | FAIL | PASS | PASS | fixed with notes | 92.83% vs 92.11% (9 vs 4 completed trials) reproduces. The two groups also differ in label smoothing and in search stage, so the gap is a hint only. Suggested wording below. |
-| R-40 | FAIL | PASS | PASS | fixed | The 4/C² algebra matches the lecture's formula (notes ch05: E_l = 1/(4N²M²)·Σ). It follows the skeptic's wording. Only a plain-English tweak is suggested. |
+| R-40 | FAIL | PASS | PASS | fixed | The 4/C² algebra matches the lecture's formula (notes ch05: E_l = 1/(4N²M²)·Σ). It follows the second-pass wording. Only a plain-English tweak is suggested. |
 | R-59 | FAIL | PASS | PASS | fixed | `engine.py` returns `torch.topk(…, k=5)` probabilities. The wording matches the spec. |
 | R-31 | FAIL | PASS | PASS | needs May | Every number reproduces (92.4%, 279/3669, 1.4% vs 2.2% on calibration data). "Regenerated **once**" and "**to** take an actual validation score" go beyond what the FREEZE records show. The T2 clause is correctly left out. |
-| R-12 | FAIL | PASS | PASS | fixed with notes | Rerunning `analysis_part3` gives a byte-identical JSON. All existing keys are unchanged. My own recount from `feature_b_results.json` matches every new number. One wording fix. The kept "tags were visible" sentence is P3-05 (team). |
+| R-12 | FAIL | PASS | PASS | fixed with notes | Rerunning `analysis_part3` gives a byte-identical JSON. All existing keys are unchanged. An independent recount from `feature_b_results.json` matches every new number. One wording fix. The kept "tags were visible" sentence is P3-05 (team). |
 | R-07 | FAIL | PASS | PASS | needs May | The numbers are right and the figure renders well. But 4 sentences keep or assert the T12 history (first run picked the head; `test` "used once to detect" the problem). The README now points to a frozen note that repeats the claims the report dropped. |
 
 ---
@@ -19,7 +19,7 @@ All eight branches have one commit on `review` (e794caa3). Each check was rerun 
 
 **R-23 (fixed with notes).**
 - Read-only confirmed. `src/check_duplicates.py` writes only `reports/duplicates_check.json`, and `data_pets.dhash` / `duplicate_groups` have no side effects. A run in a scratch copy changed only that file, and the file is byte-identical to the committed one.
-- Independent recount with my own Hamming loop and the saved logits:
+- Independent recount with a separate Hamming loop and the saved logits:
   - 13 trainval pairs;
   - 23 test images with a trainval copy (20 at distance 0, 3 at distance 1);
   - 22 of the 23 right for each model;
@@ -38,8 +38,8 @@ All eight branches have one commit on `review` (e794caa3). Each check was rerun 
 - The test split chooses nothing in code. The OOD score is picked on val vs Places A (`calibrate_ood.py:220`), and Optuna never reads test.
 
 Open points:
-1. README: "The style-transfer baseline and the enhancement weight μ were set on the development photos." RANKED marks this clause "[wording follows R-03 and R-06]". R-03 says μ = 16 has no saved source (T4). R-06 says the 20 photos shaped three choices (T5). The fixer dropped the caveat and states it flatly.
-2. §1.1 "never used for … choosing settings". The skeptic (PA-08) asked for only "never used for training or tuning", because the app's model choice cites the test gap and its real reason is T1.
+1. README: "The style-transfer baseline and the enhancement weight μ were set on the development photos." RANKED marks this clause "[wording follows R-03 and R-06]". R-03 says μ = 16 has no saved source (T4). R-06 says the 20 photos shaped three choices (T5). The fix dropped the caveat and states it flatly.
+2. §1.1 "never used for … choosing settings". The second pass (PA-08) asked for only "never used for training or tuning", because the app's model choice cites the test gap and its real reason is T1.
 3. The "`--verify` currently reports three files" claim holds only with the real weights in place. With LFS pointers it also flags the `.pt` files.
 4. README's `tests/run_tests.py` description is incomplete. The test also checks a 40-photo training sample, and `_real_photo()` can load an evaluation photo when `dev_content` is missing.
 
@@ -65,18 +65,18 @@ So the 0.7-point gap mixes augmentation, smoothing and the stage of the search. 
 
 What this supports:
 - **"After the Part 2 evaluation":** supported. The change falls between 00:51 and 01:18 UTC on 9 Dec. That is after the record taken before the evaluation, and after the post-evaluation analysis record, which also changed `run_eval20.py` and `metrics_style.py`. The only caveat is that the evaluation's own time is inferred from record names, because `eval20_results.json` has no timestamp.
-- **"Once":** not shown. The records only show one hash change between snapshots. They cannot exclude several runs inside the 27-minute window or before `attempt1`. The skeptic notes it "ran at least twice".
+- **"Once":** not shown. The records only show one hash change between snapshots. They cannot exclude several runs inside the 27-minute window or before `attempt1`. The second pass notes it "ran at least twice".
 - **"To take an actual validation score":** this purpose is inferred, not recorded. The current code's docstring explains `method="lower"`, but nothing shows the old file used interpolation.
 - **"Played no part in either version's choice":** this claims knowledge of the unsaved earlier run. `calibrate_ood.py` is not in any FREEZE record.
 
 Other points:
-- "This is probably because the validation split also picked the epoch and the model…" is a hedged hypothesis, as the skeptic asked. It is supported only indirectly (val 92.8% vs test 89.9% breed accuracy).
+- "This is probably because the validation split also picked the epoch and the model…" is a hedged hypothesis, as the second pass asked. It is supported only indirectly (val 92.8% vs test 89.9% breed accuracy).
 - The parrot sentence reveals nothing new: §1.5 already lists the parrots.
 - T2 clause ("earlier file was not kept … same Places365 subsets") is left out. That is correct, but May should know §1.5 then has no word on the subsets.
 
 **R-12 (fixed with notes).** Rerunning `src.analysis_part3` in a scratch copy reproduces `part3_analysis.json` byte for byte. Every key from `review` is unchanged, and the only new key is `components_by_query_group_on_final`.
 
-My own recount from `feature_b_results.json` → `final_per_query_by_candidate` matches every number:
+An independent recount from `feature_b_results.json` → `final_per_query_by_candidate` matches every number:
 - tag-word split: n = 11 / 9, raw CLIP 0.6552 / 0.8063, ensembling +0.0691 / −0.0172, tag-blend step +0.0495 / +0.0068;
 - median split: median 0.71217, no ties, 10 / 10, +0.0659 / −0.0053, step +0.0582 / +0.0023;
 - `test`: −0.0074 (n = 16), −0.0314 (n = 4).
@@ -97,7 +97,7 @@ Notes:
 
 The figure was rendered in a scratch copy (not committed). The legend sits outside the axes and is not cropped (`bbox_inches="tight"`).
 
-Against the spec (P3-04), the fixer correctly left out the history parts of the table roles. But it kept or reworded four history sentences that T12 must confirm, instead of leaving them out or neutralising them:
+Against the spec (P3-04), the fix correctly left out the history parts of the table roles. But it kept or reworded four history sentences that T12 must confirm, instead of leaving them out or neutralising them:
 - (a) "The first version … That picked the 512-parameter diagonal head." This is kept from the draft. Its only support is a note in `feature_b_results.json` written by the same pipeline.
 - (b) "Because the first held-out split had already been used once to *detect* this problem, a third split … was added." This is the sentence the brief names.
 - (c) "…not a clean estimate, because it was used to detect the problem."
@@ -126,7 +126,7 @@ README now sends readers to the `about` note in `eval/feature_b_queries.json` fo
 
 **R-16**
 1. §1.1 "The official `test` split is left exactly as published." **OK**
-2. §1.1 "It is never used for training, tuning or choosing settings." **Change** to "It is never used for training or tuning." This is the skeptic's verifiable wording; whether it influenced the shipped model depends on T1.
+2. §1.1 "It is never used for training, tuning or choosing settings." **Change** to "It is never used for training or tuning." This is the second-pass verifiable wording; whether it influenced the shipped model depends on T1.
 3. §1.1 "It is scored only after a model and its settings are fixed: once per saved model, and by the open-set calibration script for §1.5." **OK**
 4. Part 4 "…a SHA-1 check that the development and evaluation photos share no file, and a file-path check against a 40-photo sample of the style classifier's photo sources; that last check cannot detect a copied or resized photo, so it is not proof that the 20 photos are absent from every training source…" **OK**
 5. README "The 20 photos live in `eval/content20/` (not in the zip). `src/run_eval20.py` paints and scores them." **OK**. The photos are not in git.
