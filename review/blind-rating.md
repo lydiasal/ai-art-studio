@@ -45,3 +45,7 @@ Before rating, May had read one message from Lydia that mentioned a Part 2 resul
 ## Done
 
 **18 December:** May completed `rater1.csv` (20 items, every answer A, B or tie; sha256 starts `e177470168f562de`). It was committed before anyone opened the key. Next: scoring with the key.
+
+## Dropped (18 December)
+
+May decided to drop the preference study (R-02c): the brief asks only for side-by-side images and a discussion. The report no longer has the study section, the ballot is **not** scored, and the key is not needed. `rater1.csv` stays in the repo as the record of the rating.

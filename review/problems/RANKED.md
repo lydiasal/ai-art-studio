@@ -59,6 +59,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Evidence:** the baseline is one fixed setting (uniform, 1e6, `style_policy.json`), and the strips, optimiser figure and candidate sheets all show it (part2-skeptic.md P2-X2). The app check in the plan includes "Generate in both modes", which labels each output on screen. The engine-run script already strips images (`checks/stage2_engine_run.py`).
 
 #### R-02 · Preference-study scoring: fix it and commit it before anyone scores
+- **Dropped 18 December (R-02c):** May removed the preference study from the report; the ballot is not scored. The scoring fix (R-02, R-02b) stays in `src/preference_study.py`, unused.
 - **Covers:** P2-10; PA-17 (the §2.7 attempt-1 part)
 - **Fix type:** mechanical (code); the ratings are the team's
 - **Area:** `src/preference_study.py`; report text in BR §2.7
@@ -632,7 +633,7 @@ Only the three of us can settle these. Each answer unblocks the entries listed.
 | H2 | Who made the "human" candidate picks? The file says the agent did. **(18 Dec: the team; the picks file says otherwise.)** | R-03 |
 | H3 | Who saw the visual observations ("looked less stylised", "a cathedral facade needs a quarter of the baseline weight …")? One more H3 item is in the sealed list. | R-04, R-03 |
 | H4 | Who paired each final photo with a painting, and when? Is "no parameter was chosen by looking at them" true? | R-06, R-16 |
-| H5 | Who was the rater of the first, discarded preference study? Do we have its folder? | R-02 (and the sealed list) |
+| H5 | ~~Who was the rater of the first, discarded preference study? Do we have its folder? ~~ Dropped with the study (R-02c). | R-02 (and the sealed list) |
 | H6 | Who wrote the 60 queries and grades, when, and with what on screen? **(18 Dec: not pursued; R-05 uses neutral wording.)** | R-05 |
 | H7 | Who chose the Oxford-IIIT Pet dataset, and why (Tutorial 6 used the same one)? | R-33 |
 | H8 | Who checked the breed → ImageNet mapping, and do we stand by its two judgement calls? | R-33, R-18 |
