@@ -24,6 +24,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 ### Must fix
 
 #### RS-01 · The headline says the enhancement "significantly improves structural fidelity"
+- **Done 18 December:** introduction and §2.8 rewritten as in the fix; every count, p-value, the cost factor and the corrected threshold (0.05 divided by the number of sign tests) are computed in BR from `eval20_results.json`; "proposes a cause"; §2.1 "is our explanation for".
 - **Covers:** P2S-02; P2S-04 (the `:104` and `:500–503` parts)
 - **Fix type:** mechanical
 - **Area:** report text BR `:100–104` (intro), `:500–503`, `:995–1000` (§2.9)
