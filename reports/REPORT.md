@@ -1,6 +1,10 @@
 # AI Art Studio — Introduction to Deep Learning, final project
 
-*Report generated 2026-12-17*
+Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project
+
+> **Not produced yet:** the team's names and IDs (cover.json). Run `create cover.json`.
+
+*Built from the code on 2026-12-18*
 
 
 ## What was built
@@ -8,10 +12,22 @@
 Three models behind the AI Art Studio app, plugged into the assignment's unmodified Streamlit UI through the `ArtEngine` class:
 
 1. **Smart Subject Analyzer** — a 37-class cat and dog breed classifier on Oxford-IIIT Pet, compared as a frozen-backbone baseline against an Optuna-tuned fine-tuned model on the same held-out test set. The extension combines hierarchical classification (species → breed) with **open-set rejection**, so an uploaded photo that is not a pet is refused instead of being given a breed.
-2. **Generative Engine** — Gatys neural style transfer implemented from scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual inspection on a separate development set, and a classifier-guided enhancement that searches a fixed candidate set per image. The enhancement turns out to be a **trade-off rather than an improvement**: on the 20 held-out photographs it significantly improves structural fidelity to the photograph and significantly worsens colour fidelity to the painting, at nine times the computation. §2.9 identifies the cause in the objective's own construction.
+2. **Generative Engine** — Gatys neural style transfer implemented from scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual inspection on a separate development set, and a classifier-guided enhancement that searches a fixed candidate set per image. The enhancement turns out to be a **trade-off rather than an improvement**: on the 20 held-out photographs it significantly improves structural fidelity to the photograph and significantly worsens colour fidelity to the painting, at nine times the computation. §2.8 identifies the cause in the objective's own construction.
 3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the 20-painting gallery, with an improvement evaluated against raw CLIP on held-out queries.
 
 Everything was trained and evaluated on a single Apple Silicon laptop using the PyTorch **MPS** backend (mps — Apple M3 Pro (36 GiB unified memory)); there was no CUDA GPU. MPS does not support float64, so all computation is float32. Only packages from the course environment were used, which is why the perceptual metrics in Part 2 are implemented directly rather than taken from `scikit-image` or `torchmetrics`.
+
+
+## What we reused and what we built
+
+| part | reused | built and evaluated in this project |
+| --- | --- | --- |
+| 1 | Oxford-IIIT Pet and its official test split (Parkhi et al., 2012); ResNet-18 (He et al., 2016) with ImageNet weights (Deng et al., 2009) from torchvision; Optuna (Akiba et al., 2019); Weights & Biases (Biewald, 2020); the MSP, max-logit and energy scores (Hendrycks & Gimpel, 2017; Hendrycks et al., 2022; Liu et al., 2020); Places365 (Zhou et al., 2018) and Flowers102 (Nilsback & Zisserman, 2008) images as non-pet sets | the splits with duplicate grouping, the frozen baseline, fine-tuning and its Optuna search, the species head, the choice of open-set score and its threshold |
+| 2 | Gatys et al.'s method (Gatys, Ecker & Bethge, 2016); VGG-19 (Simonyan & Zisserman, 2015) with ImageNet weights from torchvision; the 20 course paintings (Art Institute of Chicago open access, CC0); Places365 validation photos for the development set; ResNet-18 ImageNet weights and the Part 1 model class for the style classifier | the hook-based style transfer, the baseline tuning, the 21-way style classifier, the candidate search and its objective, the evaluation |
+| 3 | CLIP `ViT-B-32-quickgelu` with OpenAI weights (Radford et al., 2021), through `open_clip` (Ilharco et al., 2021), not fine-tuned; the same 20 paintings; the gallery's titles, artists and tags (course manifest, unchanged) | the 60 queries and relevance grades, the prompt ensemble, the tag blend, the trained rankers, the evaluation |
+| App | the course's `app.py` (unmodified) and the `ArtEngine` method contracts | `student/engine.py` |
+
+AI tools were used during the project, as the course allows; all numbers in this report come from the code and saved results in this repository.
 
 
 ## Part 1 — Smart Subject Analyzer
@@ -44,7 +60,7 @@ The split code never compared the test split with trainval. The same all-pairs c
 
 ### 1.2 Baseline and fine-tuned model
 
-Both models share a ResNet-18 backbone pretrained on ImageNet.
+Both models share a ResNet-18 backbone (He et al., 2016) pretrained on ImageNet (Deng et al., 2009).
 
 * **Baseline** — the backbone is completely frozen and only the classification head is trained. One detail decides whether the comparison means anything: a frozen backbone's BatchNorm layers are kept in `eval` mode, so their running statistics cannot keep adapting to the pet images. Without that, the "frozen" baseline quietly keeps learning and the comparison is not a comparison.
 * **Fine-tuned** — the last residual stage (or the last two, which Optuna chose between) is unfrozen and trained together with the head, with a lower learning rate for the backbone than for the head.
@@ -70,12 +86,12 @@ Both models share a ResNet-18 backbone pretrained on ImageNet.
 | fine-tuned, flat 37-way | 93.1% | 90.5% | 90.4% | 99.2% | 3.5 min |
 | fine-tuned + hierarchy (app model, extension) | 92.8% | 89.9% | 89.7% | 99.3% | 3.8 min |
 
-**Weights & Biases.** Every run logs its full configuration and its per-epoch training and validation metrics to the project `ai-art-studio-analyzer`: the frozen baseline, each Optuna trial, both retrained finalists and the Part-2 style classifier. The runs were recorded with `WANDB_MODE=offline` so that no credential was ever handled by the training code, and are synced to the dashboard with `wandb sync wandb/offline-run-*`. The curves below are re-plotted from the same per-epoch records that were logged, so this report does not depend on the dashboard being reachable.
+**Weights & Biases.** The training code logs each run's full configuration and its per-epoch training and validation metrics to the W&B project `ai-art-studio-analyzer` (`wandb.init` in `src/train_analyzer.py` and `src/style_classifier.py`): the frozen baseline, each Optuna trial, both retrained finalists and the Part-2 style classifier. It runs either logged in or with `WANDB_MODE=offline`. The run folders are not part of this repository. The curves below are re-plotted from the per-epoch history saved in each model's result file in `reports/`, so this report does not depend on the W&B dashboard.
 
 
-![Training and validation curves for every Part-1 model: dashed lines are training, solid are validation. Re-plotted from the per-epoch records that were logged to Weights & Biases.](figures/part1_training_curves.png)
+![Training and validation curves for every Part-1 model: dashed lines are training, solid are validation. Re-plotted from the per-epoch history in the saved result files.](figures/part1_training_curves.png)
 
-*Training and validation curves for every Part-1 model: dashed lines are training, solid are validation. Re-plotted from the per-epoch records that were logged to Weights & Biases.*
+*Training and validation curves for every Part-1 model: dashed lines are training, solid are validation. Re-plotted from the per-epoch history in the saved result files.*
 
 
 ![The graded comparison: all models on the same held-out test set of 3669 images.](figures/part1_test_comparison.png)
@@ -101,7 +117,7 @@ The per-class picture matters more than the average. Fine-tuning is not uniforml
 | has imagenet class | 25 | 2483 | 90.8% | 91.4% | +0.6 pt | 7% | 0.203 |
 | no imagenet class | 12 | 1186 | 84.4% | 88.5% | +4.1 pt | 26% | 6.78e-06 |
 
-That is the explanation. Where ImageNet-1k already has the breed as a class, fine-tuning changes nothing that survives a significance test (+0.6 pt, p = 0.203) — the frozen features were already built for that job. Where it does not, fine-tuning gains +4.1 pt (p = 6.78e-06). Most of the benefit comes from the breeds the pretrained network had never been asked to separate: 49 of the 64 net extra correct test images (77%), although 3 of the 5 largest per-class gains are ImageNet breeds. This split rests on a hand-made breed-to-class mapping with 2 judgement calls (American Pit Bull Terrier → 'American Staffordshire terrier', Egyptian Mau → 'Egyptian cat'). Counting those as 'no class' would put all 64 in the no-class group. 68% of the test set (2483 of 3669 images) is made of breeds ImageNet already has, which is why the average gain is modest.
+That is the explanation. Where ImageNet-1k already has the breed as a class, fine-tuning changes nothing that survives a significance test (+0.6 pt, p = 0.203) — the frozen features were already built for that job. Where it does not, fine-tuning gains +4.1 pt (p = 6.78e-06). Most of the benefit comes from the breeds the pretrained network had never been asked to separate: 49 of the 64 net extra correct test images (77%), although 3 of the 5 largest per-class gains are ImageNet breeds. This split rests on our own breed-to-class mapping with 2 judgement calls (American Pit Bull Terrier → 'American Staffordshire terrier', Egyptian Mau → 'Egyptian cat'). Counting those as 'no class' would put all 64 in the no-class group. 68% of the test set (2483 of 3669 images) is made of breeds ImageNet already has, which is why the average gain is modest.
 
 | breed | baseline | fine-tuned | Δ | in ImageNet-1k? |
 | --- | --- | --- | --- | --- |
@@ -189,11 +205,11 @@ The app accepts any photograph. A closed-set classifier must answer "Abyssinian"
 
 The explicit species head barely differs from simply mapping the predicted breed to its parent, which is the finding: on this dataset the second head does not earn its place as a *classifier*. We also tested it as a second opinion for rejection. The two scores that use it beat the softmax score but not max-logit, so the shipped rule uses the breed head only.
 
-**Protocol.** In-distribution: Oxford-IIIT Pet validation (738 images) for choosing, Oxford-IIIT Pet test (3669 images) for reporting. Out-of-distribution: Places365 val subset A (1000 images) for choosing, Places365 val subset B (1000 images) and Flowers102 test (500 images) for reporting. The threshold is set so that 95% of *validation* pet photos are accepted. the 20 personal photos are reported qualitatively only and never influenced the score choice or the threshold.
+**Protocol.** In-distribution: Oxford-IIIT Pet validation (738 images) for choosing, Oxford-IIIT Pet test (3669 images) for reporting. Out-of-distribution: Places365 val subset A (1000 images) for choosing, Places365 val subset B (1000 images) and Flowers102 test (500 images) for reporting. The threshold is set so that 95% of *validation* pet photos are accepted. the 20 personal photos are reported qualitatively only and never influenced the score choice or the threshold. The non-pet images come from Places365 (Zhou et al., 2018) and Flowers102 (Nilsback & Zisserman, 2008).
 
 The threshold file `ood.json` changed after the Part 2 evaluation (between the last two freeze records). The current file takes an actual validation score as the threshold (`method="lower"`). The regeneration also re-scored the 20 personal photos; the script scores them only after the score and threshold are fixed.
 
-*Why these five scores, and why the softmax one is the weakest.* A softmax throws away the overall magnitude of the logits: it is invariant to adding a constant to all of them and, more importantly, a confidently-wrong input can produce one large logit relative to the others and so a high maximum probability. The quantity that actually distinguishes "this looks like something I was trained on" is the *size* of the evidence, not its distribution across classes. Max-logit keeps that magnitude directly; the negative energy `logsumexp(logits)` keeps it in a smoother form, and is proportional to the log of the unnormalised density a softmax classifier implicitly assigns to an input, which is why it is a principled out-of-distribution score rather than a heuristic. The two hierarchy-based scores are included because the species head gives a second, coarser opinion: if an image is not even confidently a cat or a dog, the breed prediction deserves less trust.
+*Why these five scores, and why the softmax one is the weakest.* A softmax throws away the overall magnitude of the logits: it is invariant to adding a constant to all of them and, more importantly, a confidently-wrong input can produce one large logit relative to the others and so a high maximum probability (the maximum softmax probability, MSP; Hendrycks & Gimpel, 2017). The quantity that actually distinguishes "this looks like something I was trained on" is the *size* of the evidence, not its distribution across classes. Max-logit (Hendrycks et al., 2022) keeps that magnitude directly; the negative energy `logsumexp(logits)` keeps it in a smoother form: it is the log of the unnormalised density a softmax classifier implicitly assigns to the input, so up to a constant (the log normaliser) it ranks inputs by that density (Liu et al., 2020). That is why it is a principled out-of-distribution score rather than a heuristic. The two hierarchy-based scores are included because the species head gives a second, coarser opinion: if an image is not even confidently a cat or a dog, the breed prediction deserves less trust.
 
 | rejection score | AUROC (selection) | threshold | TPR | FPR |
 | --- | --- | --- | --- | --- |
@@ -242,20 +258,22 @@ The dog is accepted and classified; the cat is rejected, missing the threshold b
 
 ### 2.1 Implementation
 
-Gatys, Ecker and Bethge's method, written from scratch.
+What Part 2 reused and what it built is listed in "What we reused and what we built" at the start of the report.
+
+Gatys, Ecker and Bethge's method (Gatys, Ecker & Bethge, 2016), written from scratch, on VGG-19 (Simonyan & Zisserman, 2015).
 
 * **Activations via hooks.** A frozen VGG-19 is wrapped in a module that registers a `forward_hook` on each named convolution and collects its output during a single forward pass, rather than slicing the network into pieces. One pass yields every activation the losses need, and the hooks are removable, so the same instance serves different layer configurations.
 * **Content loss.** Mean squared error between the activations of the generated image and the content photo at `conv4_2`.
 * **Style loss.** For each style layer, the Gram matrix `G = F Fᵀ / (C·H·W)` of the activations is compared by mean squared error with the painting's. The mean squared error then averages over the C×C entries of the Gram matrix. Compared with the per-layer loss in Gatys et al. (and the lecture), each layer's term here therefore carries an extra factor 4/C². So, compared with that formula, the two 512-channel layers (`conv4_1`, `conv5_1`) get 64 times less weight than `conv1_1`, which has 64 channels. We did not measure the actual per-layer loss sizes. This is part of the frozen method.
 
-  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the average co-activation of feature maps `i` and `j` over all spatial positions. Averaging over position is the key step: it discards *where* each feature fired and keeps only *how often features fire together*. What survives is a second-order summary of the texture — which strokes, edges and colours co-occur — with the layout thrown away, which is close to what we mean informally by a painter's handling. Matching Gram matrices is matching the second moments of the feature distribution, so this is a moment-matching objective between two distributions of patches rather than a comparison of two pictures. It also explains both of the method's characteristic failures: it cannot tell a painting's composition from its brushwork, so it transfers neither reliably, and because early layers respond mostly to colour and fine strokes while deep layers respond to larger forms, *which* layers are weighted decides what kind of style comes across — a fact that turns out to drive this project's Part-2 result (§2.9).
+  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the average co-activation of feature maps `i` and `j` over all spatial positions. Averaging over position is the key step: it discards *where* each feature fired and keeps only *how often features fire together*. What survives is a second-order summary of the texture — which strokes, edges and colours co-occur — with the layout thrown away, which is close to what we mean informally by a painter's handling. Matching Gram matrices is matching the second moments of the feature distribution, so this is a moment-matching objective between two distributions of patches rather than a comparison of two pictures. It also explains both of the method's characteristic failures: it cannot tell a painting's composition from its brushwork, so it transfers neither reliably, and because early layers respond mostly to colour and fine strokes while deep layers respond to larger forms, *which* layers are weighted decides what kind of style comes across — a fact that turns out to drive this project's Part-2 result (§2.8).
 * **What is optimised.** Only the pixels of the generated image. Every VGG-19 parameter has `requires_grad=False` and the network stays in `eval` mode; a unit test asserts both, and another asserts that gradient reaches the input pixels.
 * **Pooling.** Max-pooling is replaced by average pooling, which Gatys et al. report gives slightly more pleasing results.
 
 
 ### 2.2 Choosing the optimiser — a problem worth reporting
 
-L-BFGS is the usual choice for this method. On the development set it produced something impossible: as the style weight *increased*, the achieved style loss sometimes *increased* too, and images at the largest weight looked **less** stylised than at a smaller one. A larger weight cannot make the objective's own style term worse, so this had to be the optimiser, not the loss.
+L-BFGS is the usual choice for this method. On the development set it did something that should not happen: for some pairs, a *larger* style weight gave a *larger* final style loss. On the beach photo this is easy to see in the figure below: the L-BFGS images at 10⁶ and 10⁸ look almost like the original photo, while the one at 10⁴ has clearly taken on the painting's colours. A larger weight cannot make the objective's own style term worse, so this had to be the optimiser, not the loss.
 
 We did not log the line search, so we cannot say exactly why. The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is on average larger than Adam's (0.337 against 0.301; larger on 2 of the 3 pairs). Two features of our set-up may contribute: we run one L-BFGS iteration per step and clamp the pixels to [0, 1] after each step outside the optimiser, which invalidates L-BFGS's curvature memory. The losses we log are also those of the last loss evaluation, which for L-BFGS may be a line-search trial point rather than the final image. The two optimisers were compared directly on the same pairs, step count and resolution:
 
@@ -293,18 +311,23 @@ Adam is used for the baseline because, in this set-up, its achieved style loss f
 
 ### 2.3 Tuning the baseline by visual inspection
 
-The development set is **6 fixed (photo, painting) pairs**. The photos are Places365 validation scenes (vineyard, river, beach, church, alley, florist), one per category, chosen with a fixed seed by `src/build_dev_content.py` (which builds 14 such photos; the other 8 were never used). They cover 6 of the 20 paintings. Its provenance is recorded in `data/dev_content/PROVENANCE.json`. It exists so that the 20 personal photos stay untouched: no parameter in this project was chosen by looking at them.
+The development set is **6 fixed (photo, painting) pairs**. The photos are Places365 validation scenes (vineyard, river, beach, church, alley, florist), one per category, chosen with a fixed seed by `src/build_dev_content.py` (which builds 14 such photos; the other 8 were never used). They cover 6 of the 20 paintings. The development set exists so that the 20 personal photos are not used for tuning: no script in this repository trains or tunes a model or setting on them. Three choices did take them into account, and they apply equally to the baseline and the enhancement. The development categories were picked to resemble the kinds of scene in the final photos (`src/build_dev_content.py`), and 5 of the 6 development pairs use the same painting as a final photo of a similar subject. The aspect-ratio cap in `load_tensor` (the long side is at most 1.6 times the short side) was set with their 945×2048 phone format in mind (`src/nst.py`). And each final photo is paired with a painting of a related subject (`src/run_eval20.py`).
 
-One limitation of that choice, recorded here: the Places365 validation images are distributed at 256 px, so rendering them at 384 px upsamples them slightly, while the personal photographs are 632 to 1536 px on the short side, which is the side resized to 384 (most are 945×2048 phone images), and are downsampled instead. The development images therefore carry a little less high-frequency detail than the evaluation ones.
+One limitation of using Places365, recorded here: its validation images are distributed at 256 px, so rendering them at 384 px upsamples them slightly, while the personal photographs are 632 to 1536 px on the short side, which is the side resized to 384 (most are 945×2048 phone images), and are downsampled instead. The development images therefore carry a little less high-frequency detail than the evaluation ones.
 
-The style weight was swept over [10000.0, 100000.0, 1000000.0, 10000000.0, 100000000.0] on 6 fixed pairs and the results judged by eye.
+The style weight was swept over 10⁴, 10⁵, 10⁶, 10⁷, 10⁸ on 6 fixed pairs, and 10⁶ was chosen by visual inspection of the development sweep.
 
 
 ![Measured effect of the style weight on the development set: similarity to the photo falls and similarity to the painting rises.](figures/part2_style_weight.png)
 
 *Measured effect of the style weight on the development set: similarity to the photo falls and similarity to the painting rises.*
 
-What the images show: below about 10⁵ the output is a recoloured photograph; around 10⁶ the painting's palette and brush texture appear while the subject stays completely legible; by 10⁸ texture overwhelms the content and edges break up. The comparison strips for every pair are in `reports/figures/style_grid/`.
+What the strips show (one is below; all 6 are in `reports/figures/style_grid/`): at 10⁴ and 10⁵ the photo's colours shift towards the painting's, with only a little brush texture. At 10⁶ the painting's colours and brushstrokes are clearly visible, and the scene is still easy to recognise. At 10⁷ and 10⁸ the texture takes over, and fine details, such as the church's rose window below, start to break up.
+
+
+![One development pair (the church photo and Paul Cezanne's "The Bay of Marseille, Seen from L'Estaque") across the 5 style weights (10⁴ to 10⁸, left to right after the photo and the painting). The chosen weight is 10⁶.](figures/style_grid/strip_dev_church__cezanne-bay-of-marseille_adam.jpg)
+
+*One development pair (the church photo and Paul Cezanne's "The Bay of Marseille, Seen from L'Estaque") across the 5 style weights (10⁴ to 10⁸, left to right after the photo and the painting). The chosen weight is 10⁶.*
 
 | setting | value |
 | --- | --- |
@@ -326,11 +349,13 @@ This is the single shared baseline: it is identical for every content photo and 
 
 **Task.** 21-way: which of the 20 gallery paintings is this patch from, or is it a photograph.
 
-**Training data.** Random crops of the 20 paintings, plus photograph crops as a 21st class. Oxford-IIIT Pet training images + Part-2 development photos; the 20 evaluation photos are excluded by assertion.
+**Training data.** Random crops of the 20 paintings (160 per painting), plus a 21st 'photograph' class made of crops of ordinary photographs, including Oxford-IIIT Pet training images. The development photos and the 20 evaluation photos are excluded; `src/style_classifier.py` asserts this when it builds the crops.
 
-**Splits.** With only 20 paintings, crops of the same painting would leak between train and validation, so each painting is cut into a 4×4 grid of tiles and three tiles per painting are reserved for validation. A crop belongs to the split of the tile its centre falls in, so no validation crop region was ever trained on.
+**Model and training.** The classifier reuses the Part 1 model class: an ImageNet-pretrained ResNet-18 with a new 21-way head, fine-tuned with only its last block (`layer4`) unfrozen. AdamW (learning rate 0.001 for the head, 0.0001 for the backbone), cross-entropy with label smoothing 0.05, batch 48, 6 epochs, 224 px crops with horizontal flips and mild colour jitter; training took about 4 minutes. To score a stylised output, it averages the softmax over 5 fixed crops (the centre and the four corners, each 55% of the image's side).
 
-**Validation performance.** 99.66% accuracy (best of 6 epochs, at epoch 6), with 100.00% recall on the photograph class. This task is easy, and saying so matters: the number is not evidence that the enhancement works, only that the classifier reliably distinguishes these particular paintings from photographs, which is exactly the signal the search needs.
+**Splits.** With only 20 paintings, crops of the same painting would leak between train and validation, so each painting is cut into a 4×4 grid of tiles and 3 tiles per painting are reserved for validation. A crop belongs to the split of the tile its centre falls in. This does not fully separate the splits: a crop can be up to 45% of the painting's side while a tile is 25%, so training crops centred next to a validation tile overlap it, and much of the validation tiles' area is also seen in training. The same split also chose the best epoch. The validation accuracy below is therefore optimistic; we state this as a limitation.
+
+**Validation performance.** 99.66% accuracy (best of 6 epochs, at epoch 6), with 100.00% recall on the photograph class. This task is easy, and saying so matters: the number is not evidence that the enhancement works, only that the classifier distinguishes these particular paintings from photographs, which is exactly the signal the search needs.
 
 **Role in the pipeline.** For a given content photograph and target painting, the enhancement paints a fixed set of nine candidates and scores each with
 
@@ -357,7 +382,7 @@ A known confound, noticed after the policy was frozen and recorded in `tests/run
 
 ### 2.5 Two things that did not work, and what replaced them
 
-The enhancement described above is the second design. The first one was measured on the development set before the evaluation photographs were touched, and two parts of it failed those measurements. Both are reported because the measurements are the reason the final design looks the way it does.
+The enhancement described above is the second design. The first one was measured on the development set before the final evaluation was run, and two parts of it failed those measurements. Both are reported because the measurements are the reason the final design looks the way it does.
 
 **Failure 1: the short screening run did not predict the full run.** To keep the cost down, the first design painted each candidate for 100 of the 300 steps, ranked them, and repainted only the winner in full. That is only sound if the short run ranks candidates the way the full run would, so every candidate was painted at both budgets on all six development pairs and the two rankings compared:
 
@@ -395,16 +420,16 @@ None of the three cheap schemes picks the full run's winner reliably (measured w
 | 4.0 | +0.0430 | -0.0189 | coarsex0.25, finex0.25 |
 | 8.0 | +0.0430 | -0.0189 | coarsex0.25, finex0.25 |
 
-At every λ the search chose one style-weight multiplier for all six pairs: the per-image search had degenerated into a global style-weight setting with extra steps. A human looking at the same nine candidates per pair picks three different multipliers — a cathedral facade needs a quarter of the baseline weight before its tracery survives, while a backlit beach needs four times it before the painting's pointillist dotting appears at all. Agreement between the automatic choice and that human choice was at chance level.
+At 4 of the 7 λ values the search chose one style-weight multiplier for all 6 pairs, and at the other 3 it mixed only 2: the per-image search had nearly degenerated into a global style-weight setting. On the same 9 candidates per pair, the reference picks in `reports/human_candidate_picks.json` use 3 different multipliers. Agreement between the automatic choice (at the chosen λ = 2) and those picks was no better than chance (2 of 6 pairs on the multiplier, with a 1-in-3 chance per pair).
 
-Replacing the relative term with **absolute SSIM** against the content photograph fixes this. We expected SSIM to be comparable across images: a photograph full of fine detail should lose structural similarity faster, and so be penalised earlier. With `J = log p(target) + μ·SSIM` the search produces a genuine spread of per-image choices and agrees with the human pick of the style-weight multiplier on 4 of 6 development pairs against a 1-in-3 chance rate. μ was set to 16, the middle of the range 8–24 over which the selection is non-degenerate; with six development pairs the exact value is only weakly determined, and that is stated rather than presented as a tuned optimum.
+Replacing the relative term with **absolute SSIM** against the content photograph fixes this. We expected SSIM to be comparable across images: a photograph full of fine detail should lose structural similarity faster, and so be penalised earlier. With `J = log p(target) + μ·SSIM` and μ = 16, the search produces a genuine spread of per-image choices (3 different multipliers across the 6 pairs) and agrees with the reference picks on the style-weight multiplier on 4 of 6 development pairs, but never on the exact candidate (0 of 6). That is not significantly above chance (about 1 in 10 by luck, with a 1-in-3 chance per pair), and it comes from the same 6 development pairs, so it is not an independent check of μ. The saved files do not record how μ = 16 was chosen, and no saved script sweeps it. Recomputing the objective on the saved development runs for every whole-number μ from 0 to 32 gives exactly the same picks for μ = 16 to 20, and agreement on the multiplier of at most 2 of 6 (the chance rate) for μ = 2 to 14. With 6 development pairs this is weak support, so we state it as a limitation, not a tuned optimum.
 
 One consequence for the evaluation: SSIM is now **part of the search objective**, so it can no longer serve as evidence of quality. The primary content measure in §2.6 is therefore CLIP image-to-image similarity, computed with a completely different network, and SSIM is reported only as the objective term it has become.
 
 
-![The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses one style-weight multiplier for every image at every λ.](figures/part2_enhancement_failures.png)
+![The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses at most 2 style-weight multipliers across the 6 images, and only one at 4 of the 7 λ values.](figures/part2_enhancement_failures.png)
 
-*The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses one style-weight multiplier for every image at every λ.*
+*The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses at most 2 style-weight multipliers across the 6 images, and only one at 4 of the 7 λ values.*
 
 
 ![Each marker is one of the nine candidates for one development pair. Within a pair, more painting-likeness costs structure; across pairs the whole cloud sits at a different absolute SSIM, which is the signal an absolute content term can use and a relative one divides away.](figures/part2_objective_tradeoff.png)
@@ -414,22 +439,25 @@ One consequence for the evaluation: SSIM is now **part of the search objective**
 
 ### 2.6 Final evaluation on 20 personal photographs
 
-**What was frozen, and when.** The baseline, the style classifier, μ and the candidate set were all fixed before this evaluation ran; `reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact involved, and `python -m src.freeze_evidence --verify` re-checks them. The only thing that varies per image is which candidate the search picks, which is an automatic decision defined during development.
+The 20 photos are our own, used with the consent of everyone shown.
 
-Three freeze records exist, and the differences between them are the point:
+**What was frozen, and when.** The baseline, the style classifier, μ and the candidate set were all fixed before this evaluation ran; `reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact involved, and `python -m src.freeze_evidence --verify` compares today's files with it. Run today, it reports the three files changed after the evaluation, explained below. The only thing that varies per image is which candidate the search picks, which is an automatic decision defined during development.
+
+4 freeze records exist (`FREEZE.json` is a copy of the second), and the differences between them are the point:
 
 * `FREEZE_before_eval_attempt1.json` — the first attempt. It painted all 20 photographs and then crashed in its own summary code on a variable renamed during the redesign in §2.5.
 * `FREEZE_before_eval.json` (also kept as `FREEZE.json`) — after that fix, and the state the reported evaluation actually ran against. Only `src/run_eval20.py` differs from the first record; every model, policy and data artefact has an identical digest.
-* `FREEZE_after_review_fixes.json` — the state now, after an external code review. Three files differ from the evaluation state, and none of them is part of the frozen procedure:
+* `FREEZE_after_analysis.json` — after the first analysis; it records an intermediate version of `src/metrics_style.py` that was changed again in the later fixes.
+* `FREEZE_after_review_fixes.json` — the state now, after later fixes. Three files differ from the evaluation state, and one of them, `src/metrics_style.py`, is part of the frozen procedure, because its `ssim()` is the second term of the search objective:
     * `src/run_eval20.py` — summary code only. The paired win counts were initially computed on raw differences, which scores a lower-is-better metric backwards; the fix added a table of metric directions and used it.
-    * `src/metrics_style.py` — the SSIM convolutions were zero-padded, which biases the local means near the border; reference implementations use a valid convolution. Corrected, and the metrics were recomputed **from the saved output images**, not re-measured from new paintings. The change moves mean SSIM by about 0.005 and moves baseline and enhanced almost identically, so no paired difference and no conclusion changes.
+    * `src/metrics_style.py` — the SSIM convolutions were zero-padded, which biases the local means near the border; reference implementations use a valid convolution. Corrected, and the metrics were recomputed **from the saved output images**, not re-measured from new paintings. The change moves mean SSIM by about 0.005 and moves baseline and enhanced almost identically, so no paired difference and no conclusion changes. Because the objective uses this function, the enhancement as it runs today (in the app, or if rerun) is not byte-for-byte the frozen procedure: its SSIM term now uses the unpadded version. The outputs reported here were painted before the change, with the frozen version. We kept the correction because the old code was not saved, so it could not be restored and checked against its recorded digest. This is a limitation of the freeze.
     * `student/checkpoints/ood.json` — the Part-1 open-set threshold, re-derived because the quantile was interpolating between order statistics and so missed its 95% target by a hair. Part 2 does not use this file.
 
-Diffing the two records confirms that **every artefact the evaluation actually depends on** — the style policy, the style classifier, `src/nst.py`, `src/enhance.py`, the development-set results and the evaluation photo manifest — has an identical digest before and after. The procedure that produced the reported outputs is the one that was frozen.
+The records hash 14 files; they do not cover the gallery paintings, `src/models.py` or the tuning scripts, and they carry no git commit, so they show the state of those 14 files at each moment, not what happened before. Diffing the records confirms that the style policy, the style classifier, `src/nst.py`, `src/enhance.py`, the development-set results and the evaluation photo manifest have identical digests before and after. The outputs reported here were produced by the frozen procedure. Of the code the enhancement itself runs, only `src/metrics_style.py` has changed since (above).
 
 The script now writes each pair's result to `reports/eval20_pairs/` as it finishes, so a failure in aggregation can no longer discard an hour and a half of painting.
 
-**Content.** 20 personal photographs that were never used for training, tuning or development. **Paintings.** 11 different paintings across the set (the assignment asks for at least 5). **Both methods** ran at the same resolution (384 px) and the same final step count (300).
+**Content.** 20 personal photographs that were not used to train or tune any model or setting (see §2.3 for the choices they did influence). **Paintings.** 11 different paintings across the set (the assignment asks for at least 5). **Both methods** ran at the same resolution (384 px) and the same final step count (300).
 
 **Metrics.** The two quantities the search optimises — the classifier probability and SSIM — are **not** used as evidence of quality. They are reported once, labelled as the objective. Quality is measured with quantities the search never sees. Two are treated as primary:
 
@@ -469,7 +497,7 @@ The rest are secondary, and are reported with that status because seven metrics 
 | uniformx4 | 1 |
 | finex1 | 1 |
 
-The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.5 — but it says nothing about whether the choices were *good* ones, which is what §2.6's metrics and §2.9 address. On seventeen of the twenty it picked the same layer profile, and that concentration turns out to be the whole story.
+The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.5 — but it says nothing about whether the choices were *good* ones, which is what §2.6's metrics and §2.8 address. On seventeen of the twenty it picked the same layer profile, and that concentration turns out to be the whole story.
 
 
 ![Which candidate the search chose.](figures/part2_candidate_choices.png)
@@ -477,27 +505,14 @@ The search does vary its answer: it used 6 of the nine candidates across the twe
 *Which candidate the search chose.*
 
 
-### 2.7 Blinded preference study
-
-Quantitative style-transfer metrics are optional in the assignment and the two quantities the search optimises are disqualified as evidence, which leaves human judgement as the most direct measure available. A blinded study was therefore set up: all 20 pairs, the two outputs side by side as **A** and **B** with the method hidden, three questions per pair, each answered A, B or tie (which keeps the photograph better, which looks more like the painting, which is preferred overall), and the key written to a separate file.
-
-> **Not produced yet:** the first, discarded attempt of the preference study (`reports/preference_study_attempt1/results.json` is not in this copy). Run `copy reports/preference_study_attempt1/ from the machine that holds it`.
-
-**The corrected design**, in `reports/preference_study/`, fixes both: the assignment is now balanced by construction — exactly 10 of the 20 items have the baseline on the left, asserted at build time rather than hoped for — and the scorer reports each rater's left/right split next to their answers, with a warning when a rater decides one way more than 85% of the time.
-
-**This study has not been run under the corrected design.** The sheets, the balanced key and the blank ballots are prepared, but the rater who completed the first attempt has since seen its key and so knows which output is which; re-rating would not be blind. Rather than present unblinded judgements as evidence, no preference result is claimed. Two raters who have not seen the key can complete `reports/preference_study/ballots/*.csv` by following `reports/preference_study/INSTRUCTIONS.md`, after which `python -m src.preference_study score` fills in the table above, reports inter-rater agreement, and flags any rater whose answers look like position bias.
-
-This is the clearest gap in the project. Human preference is the one measure that could decide whether the structure-for-colour trade-off in §2.9 is a good trade for a viewer, and the automatic metrics cannot answer that. Until the study is run, the enhancement's assessment rests on the automatic measures alone, and §2.9 reports them as mixed.
-
-
-### 2.8 An artefact the method cannot avoid: painted frames
+### 2.7 An artefact the method cannot avoid: painted frames
 
 One artefact is worth singling out because it is a property of the method rather than of the implementation. A Gram matrix is a global statistic over a layer's activations: it has no notion of where in the picture something happened. Several gallery images include the painting's frame or a painted border in the digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and `seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels contribute to the style statistics exactly as the brushwork does, so stylised outputs acquire red speckle along their own edges, which is visible in the appendix for the two photographs paired with the Fishing painting.
 
 This was left in rather than patched, because the gallery is the one the application ships with and the pipeline was already frozen; the fix for a future version is to crop a small uniform border from every gallery image before computing style statistics, which costs nothing and removes the frame from the statistics without touching the brushwork.
 
 
-### 2.9 Discussion — what the enhancement actually achieved
+### 2.8 Discussion — what the enhancement actually achieved
 
 **The enhancement is a measured trade-off, not an improvement.** It makes outputs significantly more faithful to the photograph's structure and significantly less faithful to the painting's palette, at nine times the computation — and on the two measures nominated in advance to judge it, that nets out to no gain on content and a significant loss on style.
 
@@ -528,7 +543,7 @@ One observation settles the mechanism beyond argument. The colour distance impro
 
 **Extra computation for that result.** 225 s per image against 25 s, a factor of 9.0. Nine full style transfers per image is the price of removing the screening stage once it was found not to predict the full run; a cheaper variant would need a screening scheme that actually transfers, which §2.5 shows none of the obvious ones do.
 
-**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is correct and visually convincing, the optimiser investigation in §2.2 is a real finding, the freeze discipline held, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point — and the reason it can be diagnosed rather than merely regretted is that the development-set measurements in §2.5 had already killed two earlier designs, which is what made it natural to ask *which kind* of candidate kept winning.
+**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is correct and visually convincing, the optimiser investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point — and the reason it can be diagnosed rather than merely regretted is that the development-set measurements in §2.5 had already killed two earlier designs, which is what made it natural to ask *which kind* of candidate kept winning.
 
 
 ## Part 3 — Feature B, the Semantic Curator
@@ -536,9 +551,13 @@ One observation settles the mechanism beyond argument. The colour distance impro
 
 ### 3.1 What it does and how it is evaluated
 
-The user describes the look they want — "short, visible brushstrokes and warm colours" — and the application ranks the 20 paintings by how well they match, so a painting can be found by description instead of by browsing. Retrieval uses a pretrained CLIP dual-encoder, `ViT-B-32-quickgelu` with the OpenAI weights, which is never fine-tuned.
+What Part 3 reused and what it built is listed in "What we reused and what we built" at the start of the report.
 
-**Evaluation data.** Sixty queries, each with graded relevance judgments over the twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 otherwise. The judgments were written by hand from the paintings themselves *before* any model was run on them, which is what keeps the evaluation from being circular — a judgment written after seeing a ranking tends to agree with it. One caveat belongs here rather than buried later: the paintings' curator tags were visible while the queries were written, so queries and tags may share vocabulary. That matters for one component of the improvement and is measured in §3.5.
+**The gallery.** 20 Post-Impressionist and Neo-Impressionist paintings from the course starter kit (Art Institute of Chicago open access, CC0) by van Gogh (7), Cezanne (3), Seurat (2), Gauguin (2), Toulouse-Lautrec (2), Signac, Cross, Redon and Vuillard, 1883–1905; titles, artists and tags from the kit's `manifest.json`, unchanged.
+
+The user describes the look they want — "short, visible brushstrokes and warm colours" — and the application ranks the 20 paintings by how well they match, so a painting can be found by description instead of by browsing. Retrieval uses a pretrained CLIP dual-encoder (Radford et al., 2021), `ViT-B-32-quickgelu` with the OpenAI weights through `open_clip` (Ilharco et al., 2021), which is never fine-tuned.
+
+**Evaluation data.** Sixty queries, each with graded relevance judgments over the twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 otherwise. According to `eval/feature_b_queries.json`, the judgments were written from the paintings themselves: the `dev` and `test` queries before any retrieval model was run, and the 20 `final` queries later, after the first run (see §3.3), with no model output visible. A judgment written after seeing a ranking could be pulled towards it, so the evaluation is only as clean as that record. One caveat belongs here rather than buried later: the queries and the paintings' curator tags may share vocabulary. That matters for one component of the improvement and is measured in §3.5.
 
 | split | queries | role |
 | --- | --- | --- |
@@ -629,7 +648,7 @@ On the `final` split, each candidate against raw CLIP. For discussion only; noth
 
 ### 3.5 Testing the tag blend for a confound
 
-The relevance judgments were written while the gallery tags were visible, so the tag blend could be rewarded for sharing vocabulary with the tags rather than for better retrieval. Rather than note that as a caveat and move on, each held-out split's queries were partitioned by whether a query shares a content word with any tag of its own relevant paintings:
+The saved files do not record whether the gallery tags were in view when the queries were written, so the tag blend could be rewarded for sharing vocabulary with the tags rather than for better retrieval. Rather than note that as a caveat and move on, each held-out split's queries were partitioned by whether a query shares a content word with any tag of its own relevant paintings:
 
 | split | query group | queries | raw CLIP | improved | Δ nDCG@5 |
 | --- | --- | --- | --- | --- | --- |
@@ -659,7 +678,7 @@ The UI is the file supplied with the assignment, unmodified. All inference lives
 | screen | engine method | what happens |
 | --- | --- | --- |
 | Subject | `analyze_subject` | runs the final analyzer, returns the species/breed hierarchy and the five most likely breeds with their probabilities, or a rejection with a reason when the open-set score is below the calibrated threshold |
-| Generate (manual) | `stylize` | one style transfer with the weights set in the sidebar; no search, which is what makes it useful for exploring weights by eye |
+| Generate (manual) | `stylize` | one style transfer with the weights set in the sidebar; no search, which is what makes it useful for exploring weights visually |
 | Generate (baseline) | `generate(mode='baseline')` | one paint with the frozen baseline |
 | Generate (enhanced) | `generate(mode='enhanced')` | the classifier-guided candidate search; if the search fails (for example, the painting is not one the classifier knows, or the classifier cannot be loaded) it paints the frozen baseline instead and sets `fallback_reason`; only if that also fails does the app show the error |
 | Feature panel B | `match_style` | ranks the gallery for a text description; the user picks one and the normal Generate path paints it |
@@ -798,4 +817,23 @@ Positive Δ CLIP content is better; positive Δ colour distance is worse. Both c
 ![20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.](figures/eval20/pair_20.jpg)
 
 *20. content_20 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.029, Δ edge agreement +0.012, Δ colour distance +0.022 — a clear case of the trade-off — visibly more of the photograph survives, at a palette further from the painting.*
+
+
+## References
+
+* Akiba, T., Sano, S., Yanase, T., Ohta, T. & Koyama, M. (2019). Optuna: a next-generation hyperparameter optimization framework. *KDD 2019*.
+* Art Institute of Chicago. Open-access images, CC0 1.0. https://www.artic.edu — the source of the gallery paintings; each painting's page is listed in `materials/styles/manifest.json`.
+* Biewald, L. (2020). Experiment tracking with Weights & Biases. https://wandb.ai
+* Deng, J., Dong, W., Socher, R., Li, L.-J., Li, K. & Fei-Fei, L. (2009). ImageNet: a large-scale hierarchical image database. *CVPR 2009*.
+* Gatys, L. A., Ecker, A. S. & Bethge, M. (2016). Image style transfer using convolutional neural networks. *CVPR 2016*.
+* He, K., Zhang, X., Ren, S. & Sun, J. (2016). Deep residual learning for image recognition. *CVPR 2016*.
+* Hendrycks, D. & Gimpel, K. (2017). A baseline for detecting misclassified and out-of-distribution examples in neural networks. *ICLR 2017*.
+* Hendrycks, D., Basart, S., Mazeika, M., Zou, A., Kwon, J., Mostajabi, M., Steinhardt, J. & Song, D. (2022). Scaling out-of-distribution detection for real-world settings. *ICML 2022*.
+* Ilharco, G., Wortsman, M., Wightman, R., Gordon, C., Carlini, N., Taori, R., Dave, A., Shankar, V., Namkoong, H., Miller, J., Hajishirzi, H., Farhadi, A. & Schmidt, L. (2021). OpenCLIP. Zenodo, doi:10.5281/zenodo.5143773.
+* Liu, W., Wang, X., Owens, J. & Li, Y. (2020). Energy-based out-of-distribution detection. *NeurIPS 2020*.
+* Nilsback, M.-E. & Zisserman, A. (2008). Automated flower classification over a large number of classes. *ICVGIP 2008*.
+* Parkhi, O. M., Vedaldi, A., Zisserman, A. & Jawahar, C. V. (2012). Cats and dogs. *CVPR 2012*.
+* Radford, A., Kim, J. W., Hallacy, C., Ramesh, A., Goh, G., Agarwal, S., Sastry, G., Askell, A., Mishkin, P., Clark, J., Krueger, G. & Sutskever, I. (2021). Learning transferable visual models from natural language supervision. *ICML 2021*.
+* Simonyan, K. & Zisserman, A. (2015). Very deep convolutional networks for large-scale image recognition. *ICLR 2015*.
+* Zhou, B., Lapedriza, A., Khosla, A., Oliva, A. & Torralba, A. (2018). Places: a 10 million image database for scene recognition. *IEEE TPAMI* 40(6). Places365 is also the source of the development photos and of the sample photos in `materials/content/`.
 
