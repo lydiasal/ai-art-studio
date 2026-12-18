@@ -179,7 +179,7 @@ check("run_all.sh Part 2 step renamed to the first design",
 for name, text in (("run_all.sh", ras), ("README", repro)):
     check(f"{name}: calibrate_ood comment on dev_content_reserved.json and Flowers102",
           "data/dev_content_reserved.json present" in text and "Flowers102" in text)
-    check(f"{name}: μ = 16 is set by hand in tune_style freeze", "μ = 16 is set by hand in tune_style freeze" in text)
+    check(f"{name}: μ = 16 is a fixed setting of tune_style freeze", "μ = 16 is a fixed setting of tune_style freeze" in text)
     check(f"{name}: run_feature_b marked never rerun", re.search(r"never rerun.*\n.*src\.run_feature_b|src\.run_feature_b.*never rerun", text) is not None)
 check("README:47 metrics_style line", "Part 2 image metrics (its SSIM is also used inside the search objective)" in readme)
 check("README:56 build_figures line", "15 report figures, from the JSON results and saved test logits" in readme)

@@ -89,7 +89,7 @@ cis = [p3["components_on_final_split"][c]["bootstrap_difference"] for c in ("pro
 check(not any(c["excludes_zero"] for c in cis)
       and "for neither component does the 95% interval of its overall gain exclude zero (§3.4)" in sec
       and "is resolved" not in sec, "overall gains: neither 95% interval excludes zero (from the JSON)")
-check("The relevance judgments were written while the gallery tags were visible" in sec,
-      "the draft's 'tags were visible' sentence is kept (open question H6)")
+check("The saved files do not record whether the gallery tags were in view when the queries were written" in sec,
+      "the 'tags were visible' premise is stated neutrally (R-05, 18 December)")
 print("R-12:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

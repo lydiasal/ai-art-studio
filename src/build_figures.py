@@ -338,8 +338,11 @@ def screening_figure() -> None:
                  label="distinct candidates chosen across 6 pairs")
     axes[1].plot(lams, mults, marker="s", color=ENH_C,
                  label="distinct style-weight multipliers chosen")
-    axes[1].axhline(3, color="black", ls=":", lw=1,
-                    label="what a human picks (3 different multipliers)")
+    ref = (_load("human_candidate_picks.json") or {}).get("picks", {})
+    if ref:  # R-03: the reference picks saved in human_candidate_picks.json
+        n_ref = len({p.split("x")[1] for p in ref.values()})
+        axes[1].axhline(n_ref, color="black", ls=":", lw=1,
+                        label=f"reference picks ({n_ref} different multipliers)")
     axes[1].set(xlabel="λ in the relative-content objective", ylim=(0, 4),
                 yticks=[0, 1, 2, 3, 4],
                 title="Failure 2: a relative content term cannot adapt per image")

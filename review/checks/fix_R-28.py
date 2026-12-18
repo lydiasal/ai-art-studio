@@ -91,6 +91,8 @@ def with_weights(weights: Path, tmp: Path) -> None:
     check(f"frozen procedure: {base['steps']} steps, {base['size']} px, {trials} trials; "
           "other sidebar values run an unevaluated variant" in style,
           "style line states the frozen procedure", style)
+    check("on a split that overlaps the training crops, see report §2.4" in style and "val acc" in style,
+          "style line's val acc carries the R-14 caveat (:241)", style)
     check("CLIP ViT-B-32-quickgelu (OpenAI weights)" in feat and "nDCG@5 on the held-out 'final' split" in feat
           and "nan" not in feat, "Feature B line names the CLIP model and the 'final' split", feat)
 
