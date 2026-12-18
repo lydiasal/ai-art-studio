@@ -120,7 +120,7 @@ def part0(doc: Doc) -> None:
         "turns out to be a **trade-off rather than an improvement**: on the 20 held-out "
         "photographs it significantly improves structural fidelity to the photograph and "
         "significantly worsens colour fidelity to the painting, at nine times the "
-        "computation. §2.9 identifies the cause in the objective's own construction.\n"
+        "computation. §2.8 identifies the cause in the objective's own construction.\n"
         "3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the "
         "20-painting gallery, with an improvement evaluated against raw CLIP on "
         "held-out queries.\n"
@@ -701,7 +701,6 @@ def part2(doc: Doc) -> None:
     clf = load("style_classifier.json")
     tuning = load("enhance_tuning.json")
     ev = load("eval20_results.json")
-    pref = load("preference_study_results.json")
     policy_file = ROOT / "student" / "checkpoints" / "style_policy.json"
     policy = json.loads(policy_file.read_text()) if policy_file.is_file() else None
 
@@ -736,7 +735,7 @@ def part2(doc: Doc) -> None:
         "composition from its brushwork, so it transfers neither reliably, and because "
         "early layers respond mostly to colour and fine strokes while deep layers respond "
         "to larger forms, *which* layers are weighted decides what kind of style comes "
-        "across — a fact that turns out to drive this project's Part-2 result (§2.9).\n"
+        "across — a fact that turns out to drive this project's Part-2 result (§2.8).\n"
         "* **What is optimised.** Only the pixels of the generated image. Every VGG-19 "
         "parameter has `requires_grad=False` and the network stays in `eval` mode; a unit "
         "test asserts both, and another asserts that gradient reaches the input pixels.\n"
@@ -1159,96 +1158,12 @@ def part2(doc: Doc) -> None:
         f"rules out the failure mode where a per-image search collapses to one fixed "
         f"setting — the thing that killed the first objective in §2.5 — but it says nothing "
         f"about whether the choices were *good* ones, which is what §2.6's metrics and "
-        f"§2.9 address. On seventeen of the twenty it picked the same layer profile, and "
+        f"§2.8 address. On seventeen of the twenty it picked the same layer profile, and "
         f"that concentration turns out to be the whole story.\n"
     )
     doc.figure("part2_candidate_choices.png", "Which candidate the search chose.")
 
-    doc.h(3, "2.7 Blinded preference study")
-    attempt1 = load("preference_study_attempt1/results.json")
-    doc.add(
-        "Quantitative style-transfer metrics are optional in the assignment and the two "
-        "quantities the search optimises are disqualified as evidence, which leaves human "
-        "judgement as the most direct measure available. A blinded study was therefore "
-        "set up: all 20 pairs, the two outputs side by side as **A** and **B** with the "
-        "method hidden, three questions per pair, each answered A, B or tie (which keeps the photograph better, "
-        "which looks more like the painting, which is preferred overall), and the key "
-        "written to a separate file.\n"
-    )
-    if attempt1:
-        pooled = attempt1.get("pooled", {})
-        doc.add(
-            "**The first attempt is reported and discarded, for two reasons.** It produced "
-            "an apparently decisive result — the baseline preferred for content "
-            f"preservation {pooled.get('content', {}).get('baseline_preferred', '?')} to "
-            f"{pooled.get('content', {}).get('enhanced_preferred', '?')}, sign-test "
-            f"p = {pooled.get('content', {}).get('p_value_sign_test', float('nan')):.4f} — "
-            "and that result is not trustworthy:\n\n"
-            "1. **The randomisation failed.** Left and right were assigned by an "
-            "independent coin flip per item, and the draw put the baseline on the left in "
-            "**17 of 20** items. Under a fair coin that is about a one-in-a-thousand "
-            "outcome, and it means the design no longer separates \"prefers the enhanced "
-            "image\" from \"prefers the left-hand image\".\n"
-            "2. **The rater showed exactly the bias that design cannot absorb.** The single "
-            "rater was not independent of the implementation — they already knew what the "
-            "two methods were and what each tends to do — and on the content question they "
-            "chose the left-hand image in all 12 items they were willing to decide, and the "
-            "right-hand image in none. A rater who never picks one side is reporting the "
-            "layout, not the images.\n\n"
-            "Neither problem is visible in the summary numbers, which is the point of "
-            "writing them down. The raw ballots and key of that attempt are kept in "
-            "`reports/preference_study_attempt1/` so the claim can be checked.\n"
-        )
-    else:
-        # The first attempt's folder is not in the repo. Say so instead of silently
-        # dropping the paragraph (R-02); what the paragraph says is settled after the rating.
-        doc.missing("the first, discarded attempt of the preference study "
-                    "(`reports/preference_study_attempt1/results.json` is not in this copy)",
-                    "copy reports/preference_study_attempt1/ from the machine that holds it")
-    doc.add(
-        "**The corrected design**, in `reports/preference_study/`, fixes both: the "
-        "assignment is now balanced by construction — exactly 10 of the 20 items have the "
-        "baseline on the left, asserted at build time rather than hoped for — and the "
-        "scorer reports each rater's left/right split next to their answers, with a warning "
-        "when a rater decides one way more than 85% of the time.\n"
-    )
-    if pref:
-        p = pref["protocol"]
-        doc.add(f"Results, collected under that design ({p['caveat']}):\n")
-        doc.add(f"Pooled by item ({p['pooling']})\n")
-        doc.table(["question", "items: enhanced preferred", "items: baseline preferred",
-                   "items with no majority", "sign-test p (over items)"],
-                  [[p["questions"][q], v["enhanced_preferred"], v["baseline_preferred"],
-                    v["no_majority"], f"{v['p_value_sign_test']:.3f}"]
-                   for q, v in pref["pooled"].items()])
-        agree = pref.get("inter_rater_agreement")
-        if agree:
-            doc.table(["question", "raw agreement between raters (mean over pairs)"],
-                      [[q, pct(v["raw_agreement"], 0)] for q, v in agree.items()])
-        for rater, row in pref.get("raters", {}).items():
-            bias = row.get("position_bias_check", {})
-            if bias.get("warning"):
-                doc.add(f"> **{rater}:** {bias['warning']}\n")
-    else:
-        doc.add(
-            "**This study has not been run under the corrected design.** The sheets, the "
-            "balanced key and the blank ballots are prepared, but the rater who completed "
-            "the first attempt has since seen its key and so knows which output is which; "
-            "re-rating would not be blind. Rather than present unblinded judgements as "
-            "evidence, no preference result is claimed. Two raters who have not seen the "
-            "key can complete `reports/preference_study/ballots/*.csv` by following "
-            "`reports/preference_study/INSTRUCTIONS.md`, after which "
-            "`python -m src.preference_study score` fills in the table above, reports "
-            "inter-rater agreement, and flags any rater whose answers look like position "
-            "bias.\n\n"
-            "This is the clearest gap in the project. Human preference is the one measure "
-            "that could decide whether the structure-for-colour trade-off in §2.9 is a good "
-            "trade for a viewer, and the automatic metrics cannot answer that. Until the "
-            "study is run, the enhancement's assessment rests on the automatic measures "
-            "alone, and §2.9 reports them as mixed.\n"
-        )
-
-    doc.h(3, "2.8 An artefact the method cannot avoid: painted frames")
+    doc.h(3, "2.7 An artefact the method cannot avoid: painted frames")
     doc.add(
         "One artefact is worth singling out because it is a property of the method rather "
         "than of the implementation. A Gram matrix is a global statistic over a layer's "
@@ -1267,7 +1182,7 @@ def part2(doc: Doc) -> None:
         "statistics without touching the brushwork.\n"
     )
 
-    doc.h(3, "2.9 Discussion — what the enhancement actually achieved")
+    doc.h(3, "2.8 Discussion — what the enhancement actually achieved")
     summary = ev["summary"]
     comp = ev["compute"]
 
