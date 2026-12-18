@@ -61,3 +61,5 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | RS-03 | appendix caption notes from a stated rule, numbers only; §2.7 speckle and §2.8 "visually convincing" removed | the notes were visual judgements picked by a rule on two numbers | – | May |
 | R-09 | cover: IDs optional | the team's names are enough for the cover | – | May |
 | notes-1 | cover: 'Team 005: …'; the 'Submitted' and 'Built from the code on' lines removed | May's notes on the report | – | May |
+| trim-2 | §2.2 optimiser choice cut; §2.5 shortened | May's decision | – | May |
+| trim | report trimmed to what the brief requires: What was built; §1.1 licence; §1.2 test-comparison figure; §1.3 per-class figure, confusion figure and table; §1.5 ood.json paragraph, personal-photo figure; §2.1 Gram-matrix paragraph; §2.3 Places365 resolution paragraph, style-weight plot; §2.6 freeze-record history, metrics figure, candidate-choice figure; §2.7 painted frames; §3.4 held-out figure; §3.5 tag-blend confound; Part 4 Tests; appendix table | May's decision | – | May |
