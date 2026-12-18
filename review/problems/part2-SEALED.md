@@ -2,7 +2,7 @@
 
 # Part 2 problems about the 20 final photos (SEALED)
 
-**Stage 2 ("Check"), 15 December 2026.** Reviewer: Part 2. This file holds every Part 2 problem that depends on the results on the 20 final photos, or that would tell a rater which output is which. It includes one finding computed on the development pairs, because it reveals which kind of candidate the search tends to pick. The method, development, classifier, freeze and code problems are in `review/problems/part2.md`.
+**Stage 2 ("Check"), 15 December 2026.** First pass: Part 2. This file holds every Part 2 problem that depends on the results on the 20 final photos, or that would tell a rater which output is which. It includes one finding computed on the development pairs, because it reveals which kind of candidate the search tends to pick. The method, development, classifier, freeze and code problems are in `review/problems/part2.md`.
 
 **Check script:** `review/checks/part2_SEALED_eval20_stats.py` (same blinding warning at its top). Run as `python3 review/checks/part2_SEALED_eval20_stats.py "<repo root>"`. It recomputes every sign test from `reports/eval20_results.json` and the objective's development picks from `reports/enhance_tuning.json`. Its output today:
 

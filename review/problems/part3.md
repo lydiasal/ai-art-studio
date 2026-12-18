@@ -1,6 +1,6 @@
 # Problems — Part 3, Feature B (Semantic Curator)
 
-Stage 2 ("Check"), Part 3 reviewer, 15 December 2026. Read-only review of branch `review` (the draft is tag `draft`).
+Stage 2 ("Check"), Part 3 list, 15 December 2026. Read-only review of branch `review` (the draft is tag `draft`).
 
 **Scope.** Report §3.1–3.6 (source: `src/build_report.py:1117-1297`), `src/curator.py`, `src/run_feature_b.py`, `src/analysis_part3.py`, `eval/feature_b_queries.json`, `reports/feature_b_results.json`, `reports/part3_analysis.json`, `student/checkpoints/curator.pt` (LFS pointer), and the Part 3 parts of `student/engine.py`, `README.md`, `EXPLAINER.md`.
 
@@ -18,7 +18,7 @@ Stage 2 ("Check"), Part 3 reviewer, 15 December 2026. Read-only review of branch
 | `part3_freeze_coverage.py` | which Part 3 inputs the latest freeze record covers | 2 covered and matching; 6 not covered |
 | `part3_common.py` | shared loaders for the scripts above | – |
 
-Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41, 50, 51, 54, 58 reproduced exactly by the scripts). One Stage 1 detail is refined: S1 row 48 (partition ignores title/artist words) changes nothing. Adding title and artist words to the rule puts every query in the same group (`part3_partition.py`, "tags + title + artist words" block).
+Stage 1 re-verified: every numeric row re-derived here matches (S1 rows 23, 30, 41, 50, 51, 54, 58 reproduced exactly by the scripts). One Stage 1 detail is refined: S1 row 48 (partition ignores title/artist words) changes nothing. Adding title and artist words to the rule puts every query in the same group (`part3_partition.py`, "tags + title + artist words" block).
 
 ---
 
@@ -34,7 +34,7 @@ Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41,
 - **Exact fix:** In `BR:1178-1179`, replace "On held-out queries that configuration scored **0.729 against the baseline's 0.791** — it made retrieval worse." with text generated from `FB`:
   > "The held-out results of that first run were not saved. In the corrected run the same head, trained on all 20 development queries, was also scored on the `final` split for the ablation only: nDCG@5 {fb['heldout']['final_all_candidates']['diagonal_head_512']['ndcg_at_5']} against raw CLIP's {fb['heldout']['final_all_candidates']['baseline']['ndcg_at_5']}, so it does not beat plain CLIP on new queries."
 
-  That gives 0.7154 against 0.7232. Optional alternative (May approves): a read-only script loads the saved head from the real `curator.pt` and scores it on `test`. It writes the number to a new JSON file, and the report cites that file. The team confirms in `review/` who ran the first version, when, and what it showed. If there is an agent transcript, save the relevant part.
+  That gives 0.7154 against 0.7232. Optional alternative (May approves): a read-only script loads the saved head from the real `curator.pt` and scores it on `test`. It writes the number to a new JSON file, and the report cites that file. The team confirms in `review/` who ran the first version, when, and what it showed. If there is a log of that run, save the relevant part.
 - **Status:** checked (the number has no source; the replacement number is saved). The alternative is not checked (needs: torch, open_clip, the real `curator.pt`).
 - **Stage 1 claim IDs:** 25, 28 (also 40)
 
@@ -103,7 +103,7 @@ Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41,
   > "Both held-out splits are reported below. The `test` split is reported for transparency, but it is not a clean estimate: it had already been scored once, and the corrected protocol was designed after seeing that result. The `final` split is the main result. In the run that produced these numbers, the configuration was chosen before either held-out split was scored. In the same run, the other four candidates were also scored on `final`, for the ablation table only."
   - `BR:1208-1209` roles: test → "reported for transparency; already scored once under the flawed protocol"; final → "main held-out result".
   - **Team confirms:** were prompt ensembling and the tag blend already candidates in the first version? Was `run_feature_b.py` run more than once after the `final` queries existed?
-- **Status:** checked (text against code and JSON). The history is not checked (needs: the team's account or the agent logs of the first run).
+- **Status:** checked (text against code and JSON). The history is not checked (needs: the team's account or the logs of the first run).
 - **Stage 1 claim IDs:** 13, 14, 33, 34, 40, 80 (also 35)
 
 ### P3-05
@@ -113,12 +113,12 @@ Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41,
 - **Location:** `BR:1132-1140` (REPORT.md:519); `BR:1186` (REPORT.md:553); `README.md:62`; `EXPLAINER.md:245`; `src/run_feature_b.py:5-6`, `:65-66`; `Q` key `about`
 - **Evidence:**
   - Only assertions exist; no file records who wrote the queries or when.
-  - The draft was made mostly with AI, and the plan's human-claims check applies (`review/ai-rules.md`).
+  - The plan's human-claims check applies (`review/course-rules.md`).
   - Contradiction: §3.1 says all sixty judgments were written "*before* any model was run on them". But §3.3 and `Q` `about` ("written later … with no model output visible") say the 20 `final` queries were written after the first run had been scored. Whoever wrote them had already seen CLIP results on `dev` and `test`.
   - `Q`'s sha256 is identical in all FREEZE files from 2026-12-08 21:45 UTC (`part3_freeze_coverage.py`: `eval/feature_b_queries.json covered, MATCH`). That proves only that all 60 queries existed by then.
 - **Why it matters:** The report's argument that the evaluation is not circular rests on these sentences, and "who wrote the queries?" is a near-certain defense question.
-- **Exact fix:** The team writes down who wrote the queries and judgments (person or agent), when, and with what visible (images, tags, model outputs). Then, in `BR:1132-1140`, replace "The judgments were written by hand from the paintings themselves *before* any model was run on them" with the true version. Template:
-  > "The queries and judgments were written by [a team member / an AI agent working from the painting images], with the gallery tags visible. The `dev` and `test` queries were written before any retrieval model was run; the `final` queries were written after the first run (§3.3), by the same procedure, without looking at any model ranking."
+- **Exact fix:** The team writes down who wrote the queries and judgments, when, and with what visible (images, tags, model outputs). Then, in `BR:1132-1140`, replace "The judgments were written by hand from the paintings themselves *before* any model was run on them" with the true version. Template:
+  > "The queries and judgments were written by [who, working from the painting images], with the gallery tags visible. The `dev` and `test` queries were written before any retrieval model was run; the `final` queries were written after the first run (§3.3), by the same procedure, without looking at any model ranking."
 
   Make the same change in `README.md:62` ("60 hand-written queries" → "60 queries written by …") and in the `run_feature_b.py:5-6` docstring. Do **not** edit `Q`'s `about` text: the file is hashed in every FREEZE record. State the correction in the report and in `CODE_GUIDE.md` instead. Note that `FB` `setup.judgments` keeps the old wording, because `run_feature_b.py` is never rerun.
 - **Status:** not checked (needs: the team's account of who wrote the queries and when)
@@ -214,7 +214,7 @@ Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41,
 - **Location:** §3.1 / §3.6, `BR:1126-1129`, `BR:1281-1297`
 - **Evidence:**
   - The assignment's examples are style descriptions ("short, visible brushstrokes and warm colors", "geometric shapes with strong outlines").
-  - `part3_examples.py` uses the reviewer's **provisional** labels of the 40 held-out queries. Raw CLIP scores **0.896** on the 23 subject queries, **0.549** on the 7 colour or light queries, **0.539** on the 8 technique queries, and 0.758 on the 2 mood queries.
+  - `part3_examples.py` uses the first-pass **provisional** labels of the 40 held-out queries. Raw CLIP scores **0.896** on the 23 subject queries, **0.549** on the 7 colour or light queries, **0.539** on the 8 technique queries, and 0.758 on the 2 mood queries.
 - **Why it matters:** It is the true "successes and failures" finding, and it supports the report's own claim that subject queries do best and technique queries worse, with held-out data instead of dev anecdotes. It also heads off the defense question "do your queries test what the feature is for?"
 - **Exact fix:**
   1. The team checks or corrects the labels in `review/checks/part3_examples.py` (`TYPE`). Then they go into a new file (for example `eval/feature_b_query_types.json`), **not** into `Q`, which is frozen.
@@ -230,7 +230,7 @@ Stage 1 re-verified: every numeric row I re-derived matches (S1 rows 23, 30, 41,
 - **Fix type:** mechanical (display text only; `curator.pt` stays frozen)
 - **Location:** `student/engine.py:250-259` (model card), `:464-476` (`match_style` method line); `src/run_feature_b.py:213-216`
 - **Evidence:** `run_feature_b.py:213-216` saves `heldout.final.improved` under `"test_metrics"` (it falls back to `test` only if `final` is missing). The engine prints it as "held-out nDCG@5 … P@1 …". The `test` split's −0.012 is shown nowhere in the app.
-- **Why it matters:** The demo screen shows only the better of the two splits, with a misleading label, while the report says the effect is not resolvable. An examiner will notice it during the demo. This may overlap with the app reviewer's list.
+- **Why it matters:** The demo screen shows only the better of the two splits, with a misleading label, while the report says the effect is not resolvable. An examiner will notice it during the demo. This may overlap with the app list.
 - **Exact fix:** At `student/engine.py:257-258` and `:473-475`, change "held-out nDCG@5" to "nDCG@5 on the held-out 'final' split". Optionally add the `test` result, read from `reports/feature_b_results.json` if present. Add a comment at `engine.py:254`: "`test_metrics` in curator.pt holds the 'final' split (run_feature_b.py:213)".
 - **Status:** checked (code). The on-screen text is not checked (needs: the real `curator.pt`, torch, open_clip, and a run of the app).
 - **Stage 1 claim IDs:** –

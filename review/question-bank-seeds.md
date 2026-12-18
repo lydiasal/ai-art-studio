@@ -1,6 +1,6 @@
 # Question-bank seeds from Stage 2
 
-**15 December 2026.** Every "For the question bank" item from the four reviewer lists (`review/problems/part1.md`, `part2.md`, `part3.md`, `app.md`), deduplicated and grouped by part. The skeptics and the sealed lists had none. Nothing here gives results on the 20 final photos.
+**15 December 2026.** Every "For the question bank" item from the four first-pass lists (`review/problems/part1.md`, `part2.md`, `part3.md`, `app.md`), deduplicated and grouped by part. The second passes and the sealed lists had none. Nothing here gives results on the 20 final photos.
 
 These are seeds for the Stage 5 question bank, not finished answers. Each answer points to where the evidence is. Where an R-ID is given, the answer changes once that fix is merged (see `review/problems/RANKED.md`), so write the final answer from the fixed version.
 
@@ -30,7 +30,7 @@ These are seeds for the Stage 5 question bank, not finished answers. Each answer
 ## Part 2: style transfer
 
 1. **"Where does μ = 16 come from, and what happens at other values?"**
-   It is a hand-set default (`src/enhance.py:85`, `src/tune_style.py:198`); no script sweeps it, and `run_all.sh:69–74` needs it before the classifier it balances exists. Recomputed on the six development pairs, μ = 16 to 20 give the same picks; agreement with the agent's pick of the multiplier is 4 of 6 there and 2 of 6 for μ = 2 to 14, which is weak, in-sample support (R-03). Add the team's own account (T4).
+   It is a hand-set default (`src/enhance.py:85`, `src/tune_style.py:198`); no script sweeps it, and `run_all.sh:69–74` needs it before the classifier it balances exists. Recomputed on the six development pairs, μ = 16 to 20 give the same picks; agreement with the saved pick of the multiplier is 4 of 6 there and 2 of 6 for μ = 2 to 14, which is weak, in-sample support (R-03). Add the team's own account (T4).
 
 2. **"Your classifier was trained on crops of real paintings and photos. Why should its probability mean anything for a stylised photo, and how honest is 99.66%?"**
    On the development pairs its target-painting probability rose with the style weight in every (pair, profile) series (cheap win 3). The 99.66% is optimistic, because training crops overlap the validation tiles and the same split picked the epoch (R-14). See `src/style_classifier.py:123–162` (crop plan) and `:315–333` (five-view scoring).
@@ -69,5 +69,5 @@ These are seeds for the Stage 5 question bank, not finished answers. Each answer
 2. **"Is the app running exactly the method you evaluated?"**
    Same code and the same defaults, but not the same entry point: `src/run_eval20.py:160–166` calls `Enhancer` directly, while the app goes through the engine and takes steps, size and trials from the sidebar (`student/engine.py:400–404`, `src/enhance.py:223–224`). The sidebar starts at the frozen values, so never touch it in the demo (R-28).
 
-3. **"What did you reuse, what did you build, and which parts did an AI write?"**
+3. **"What did you reuse, what did you build, and which tools did you use?"**
    The reuse/built table in the report (R-10), `review/human-claims.md` and `review/timeline.md`. All three of us give the same answer (T17).

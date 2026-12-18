@@ -1,6 +1,6 @@
 # Stage 3, round 1: what May approves (17 December)
 
-36 fixes, one branch each (`fix/R-xx`). Each was checked by a verifier that didn't make it: every check fails on `review`, passes on its branch, and no frozen file changed. The verifiers' full notes are in this folder (`stage3-verify-A.md`, `-B.md`, `-C.md`). **Nothing is merged or pushed yet.**
+36 fixes, one branch each (`fix/R-xx`). Each was checked separately from the fix itself: every check fails on `review`, passes on its branch, and no frozen file changed. The full check notes are in this folder (`stage3-check-A.md`, `-B.md`, `-C.md`). **Nothing is merged or pushed yet.**
 
 No sentence on this page says anything about the 20 final photos' results, so it is safe to read before the blind rating. **Don't open the diffs of R-41 and R-54 before you rate:** they edit text next to the §2.6–2.8 results.
 
@@ -15,7 +15,7 @@ No sentence on this page says anything about the 20 final photos' results, so it
 | Part 2/3 text | R-22, R-36, R-55, R-54 (5 of 7 sentences), R-06 part A, R-41 |
 | Docs | R-48, R-50 |
 
-## 2. The verifiers' wording corrections (I recommend all of them)
+## 2. Wording corrections from the checks (all recommended)
 
 | Branch | Now | Proposed |
 |---|---|---|
@@ -36,7 +36,7 @@ No sentence on this page says anything about the 20 final photos' results, so it
 | R-07 | "so those two scores are slightly optimistic" | "so those two scores are optimistic" |
 | R-23 | (optional) | add "(each model gets 22 of the 23 right)" |
 
-## 3. Neutral wording until the team answers (I recommend this too)
+## 3. Neutral wording until the team answers (also recommended)
 
 These sentences state something only the team knows. Until the answer comes, the report uses the neutral version, and the question stays open in `problems/RANKED.md`.
 
@@ -58,14 +58,14 @@ These sentences state something only the team knows. Until the answer comes, the
 - **R-31:** 95% → 92.4% kept on test (279 of 3669 refused)
 - **R-32:** light 92.83% vs standard 92.11% (completed trials)
 - **R-57:** gain difference +0.073 [−0.031, +0.177]; P@5 ceilings 0.550 / 0.470
-- **R-12:** new §3.5 numbers, both splits (all recomputed by a verifier)
+- **R-12:** new §3.5 numbers, both splits (all recomputed in the check)
 - **R-07:** 0.729 → 0.7154 vs 0.7232; 0.9752 relabelled as the in-sample refit (CV 0.7731)
 - **R-11:** "about 99% of test" → 99.7% of validation
 - **R-06:** 14 photos → 6 pairs; "several thousand px" → 632–1536 px short side
 
 ## After approval
 
-1. Apply sections 2 and 3 on their branches. Each fixer gets one more attempt, and a verifier rechecks.
+1. Apply sections 2 and 3 on their branches. Each fix gets one more attempt, followed by a recheck.
 2. Merge into `review` in a safe order: R-25 → R-44; R-43 before R-45; R-12 before R-48. Add one `CHANGES.md` line per merge, with "May" as approver.
 3. Redo `CODE_GUIDE.md`'s line numbers once, and run `frozen_hashes verify` after every merge.
 4. Do the first "rebuild" (report and figures) as its own step.

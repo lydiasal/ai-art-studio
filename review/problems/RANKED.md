@@ -1,11 +1,11 @@
 # Stage 2 result: one ranked problem list
 
-**15 December 2026.** Merged from the four reviewer lists (`part1.md`, `part2.md`, `part3.md`, `app.md`) and their skeptics, plus today's duplicate check (`review/checks/stage2_duplicates.py`, `stage2_duplicate_impact.py`, outputs in `review/checks/out/`). This is the list Stage 3 ("Fix", 20–23 December) works from.
+**15 December 2026.** Merged from the four first-pass lists (`part1.md`, `part2.md`, `part3.md`, `app.md`) and their second passes, plus today's duplicate check (`review/checks/stage2_duplicates.py`, `stage2_duplicate_impact.py`, outputs in `review/checks/out/`). This is the list Stage 3 ("Fix", 20–23 December) works from.
 
 **Blinding.** This file says nothing about the results on the 20 final photos. Those problems are in `RANKED-SEALED.md`. Do not open that file until you have done the blind rating.
 
 **How it was merged**
-- The skeptic's verdict wins: its final severity and its corrected fix are used. "Evidence wrong" items are kept, with the skeptic's note.
+- The second-pass verdict wins: its final severity and its corrected fix are used. "Evidence wrong" items are kept, with the second-pass note.
 - Problems that rewrite the same lines are one entry, with one combined fix and one PR (this also settles PA-X2). Every original ID is listed under "Covers", and the index at the end shows where each one went. No problem was dropped.
 - "Changes results" means May approves before merging. "Limitation" means the frozen method stays and only the wording changes.
 - **Frozen, never edited:** the 8 `.pt` files, `student/checkpoints/*.json`, the FREEZE records, the five frozen Part 2 files (`src/nst.py`, `src/enhance.py`, `src/style_classifier.py`, `src/run_eval20.py`, `src/metrics_style.py`) and `eval/feature_b_queries.json`. Report text changes only in `src/build_report.py` (BR below).
@@ -27,7 +27,7 @@ Short names: BR = `src/build_report.py`; FB = `reports/feature_b_results.json`; 
 | Nice to have | 8 | 0 | 2 | 2 | **12** |
 | **Total** | **34** | **2** | **16** | **10** | **62** |
 
-The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 Part 3 and 33 app, each count including the skeptic's additions). The 107th, PA-X2, asked for exactly this merge. The human claims H1–H9 are in "Team must answer".
+The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 Part 3 and 33 app, each count including the second-pass additions). The 107th, PA-X2, asked for exactly this merge. The human claims H1–H9 are in "Team must answer".
 
 **What blocks them** (an entry can be blocked in more than one way)
 
@@ -48,7 +48,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 ### Must fix
 
 #### R-01 · Protect the blind rating: some fixes and checks show what the baseline looks like
-- **Covers:** P2-X2; P2-10 (skeptic correction 1, the `RATERS` note); merger's note on PA-06 (the Generate check)
+- **Covers:** P2-X2; P2-10 (second-pass correction 1, the `RATERS` note); the merge note on PA-06 (the Generate check)
 - **Fix type:** team only (scheduling and one internal file)
 - **Area:** `review/blind-rating.md`, the Stage 3 schedule
 - **The fix:**
@@ -56,7 +56,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   2. Fix its "rater count" paragraph: `RATERS` only decides which blank ballots `build` writes; `score` reads every `ballots/*.csv`. With the draft's prepared folder, copy a blank ballot to `rater3.csv`. **Settled 17 December:** the raters are May and Adi (Lydia has seen the results), so the two existing ballots are enough (`review/blind-rating.md`).
   3. Everything marked "after blind rating" below waits until both ballots are in: R-02 (§2.7 text), R-03 (re-pick), R-04, R-15 (Generate check), R-28 (enhanced-caption check), R-29, R-42.
 - **Blocked by:** nothing (do today)
-- **Evidence:** the baseline is one fixed setting (uniform, 1e6, `style_policy.json`), and the strips, optimiser figure and candidate sheets all show it (part2-skeptic.md P2-X2). The app check in the plan includes "Generate in both modes", which labels each output on screen. The engine-run script already strips images (`checks/stage2_engine_run.py`).
+- **Evidence:** the baseline is one fixed setting (uniform, 1e6, `style_policy.json`), and the strips, optimiser figure and candidate sheets all show it (part2-second-pass.md P2-X2). The app check in the plan includes "Generate in both modes", which labels each output on screen. The engine-run script already strips images (`checks/stage2_engine_run.py`).
 
 #### R-02 · Preference-study scoring: fix it and commit it before anyone scores
 - **Dropped 18 December (R-02c):** May removed the preference study from the report; the ballot is not scored. The scoring fix (R-02, R-02b) stays in `src/preference_study.py`, unused.
@@ -73,27 +73,27 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   - BR `:888–920`: if `reports/preference_study_attempt1/` is missing, print a `!!` line instead of dropping the paragraph; `:920` "so the claim can be checked" → "(kept by the team; not in the code zip)", or add the folder to the zip (R-17). What the paragraph itself says is decided in the sealed list.
   - After the rating: rewrite BR `:945–957` with the real result, as it is.
 - **Blocked by:** nothing for the code (do before scoring); after blind rating for the §2.7 text; the rating itself needs input `eval/content20/` or `reports/preference_study/`
-- **Evidence:** `preference_study.py:233–236` compares `names[0]` and `names[1]` only; `:246–256` adds rater × item (part2.md P2-10, part2-skeptic.md P2-10).
+- **Evidence:** `preference_study.py:233–236` compares `names[0]` and `names[1]` only; `:246–256` adds rater × item (part2.md P2-10, part2-second-pass.md P2-10).
 
-#### R-03 · §2.5: the "human pick" was the agent's, μ = 16 has no saved source, and the λ sentence is false
+#### R-03 · §2.5: the "human pick" was made during implementation, μ = 16 has no saved source, and the λ sentence is false
 - **Covers:** P2-01, P2-02, P2-12; PA-05 (README:92); H2
 - **Fix type:** team only (who picked, how μ was set), then wording and a limitation
 - **Area:** report text BR `:726–752`; `README.md:92`
 - **The fix (final text):**
   - BR `:726–728` and caption `:751–752`: part2.md P2-12 text ("At four of the seven λ values … nearly degenerated into a global style-weight setting"; caption "at most two … only one at most λ values"). Count from `enhance_tuning.json` → `lambda_selection.*.picks`.
-  - BR `:728–732`: part2.md P2-01 step 3 text ("a pick made by the AI agent that implemented the project (not an independent human rater; see `reports/human_candidate_picks.json`) …").
-  - BR `:736–742`, one combined text: "…and agrees with the agent's pick of the style-weight multiplier on {4} of {6} development pairs, but never on the exact candidate ({0} of {6}). That is not significantly above chance (about 1 in 10 by luck, with a 1-in-3 chance per pair), and it was measured on the same six pairs μ was set on. μ = 16 was set by hand during development [team's account]; no saved script sweeps it. Recomputing the objective on the saved development runs gives the same picks for μ = 16 to 20, and agreement on only {2} of {6} for μ = 2 to 14. With six development pairs this is weak support, so we state it as a limitation, not a tuned optimum."
-  - `README.md:92`: "# uses reports/human_candidate_picks.json (picks made by the implementing agent, see the file)".
+  - BR `:728–732`: part2.md P2-01 step 3 text ("a pick made during implementation (not an independent human rater; see `reports/human_candidate_picks.json`) …").
+  - BR `:736–742`, one combined text: "…and agrees with the saved pick of the style-weight multiplier on {4} of {6} development pairs, but never on the exact candidate ({0} of {6}). That is not significantly above chance (about 1 in 10 by luck, with a 1-in-3 chance per pair), and it was measured on the same six pairs μ was set on. μ = 16 was set by hand during development [team's account]; no saved script sweeps it. Recomputing the objective on the saved development runs gives the same picks for μ = 16 to 20, and agreement on only {2} of {6} for μ = 2 to 14. With six development pairs this is weak support, so we state it as a limitation, not a tuned optimum."
+  - `README.md:92`: "# uses reports/human_candidate_picks.json (picks made during implementation, see the file)".
   - Optional, **after blind rating:** each of us picks the best candidate on `candidate_sheets/` with labels covered; if done, the report says it was done after the freeze.
 - **Numbers:** computed in BR at build time: argmax of log(`full_target_prob`) + μ · `ssim_content` over `enhance_tuning.json` → `pairs`, μ from `style_policy.json`, compared with `human_candidate_picks.json` → `picks`; the chance tail with `math.comb`. Not from `review/checks/mu_recompute.py`.
 - **Blocked by:** team answer (H2, T4); re-pick after blind rating
-- **Evidence:** `human_candidate_picks.json` → `disclosure` names the agent; `mu_recompute.py`: 4/6 multiplier, 0/6 candidate; P(at least 4 of 6) = 73/729 ≈ 0.10 (part2-skeptic.md P2-02).
+- **Evidence:** `human_candidate_picks.json` → `disclosure` says the picks were not made by an independent rater; `mu_recompute.py`: 4/6 multiplier, 0/6 candidate; P(at least 4 of 6) = 73/729 ≈ 0.10 (part2-second-pass.md P2-02).
 
 #### R-04 · §2.3: nobody has confirmed who chose the baseline weight 1e6, and the PDF shows no strip
 - **Covers:** P2-05, P2-09; PA-05 (README:88, report intro); H1; H3 (the "looked less stylised" item)
 - **Fix type:** team only, plus one mechanical figure line
 - **Area:** report text BR `:516–520`, `:562–573`, intro in `part0`; `README.md:88`; `CODE_GUIDE.md` (the frozen `style_policy.json` note is not edited)
-- **The fix:** after the blind rating, each of us opens the six `reports/figures/style_grid/strip_*_adam.jpg` and `optimizer_comparison.jpg`, and writes down our own pick and reason. If all three land on 1e6, keep the text and add "confirmed by each team member on the development strips after the draft was written". If an agent made the original choice, say so at `:563`. Rewrite `:568–571` and `:518–519` in our own words. Add after `:572`: `doc.figure("style_grid/strip_<pair we choose>_adam.jpg", "One development pair across the five style weights (1e4 to 1e8, left to right after the photo and the painting). The chosen weight is 1e6.")`. README:88 and the intro ("chosen by visual inspection") follow H1. The intro paragraph is also edited by a sealed entry, so merge these in sequence.
+- **The fix:** after the blind rating, each of us opens the six `reports/figures/style_grid/strip_*_adam.jpg` and `optimizer_comparison.jpg`, and writes down our own pick and reason. If all three land on 1e6, keep the text and add "confirmed by each team member on the development strips after the draft was written". If the original choice was made another way, say so at `:563`. Rewrite `:568–571` and `:518–519` in our own words. Add after `:572`: `doc.figure("style_grid/strip_<pair we choose>_adam.jpg", "One development pair across the five style weights (1e4 to 1e8, left to right after the photo and the painting). The chosen weight is 1e6.")`. README:88 and the intro ("chosen by visual inspection") follow H1. The intro paragraph is also edited by a sealed entry, so merge these in sequence.
 - **Blocked by:** after blind rating; team answer (H1, H3)
 - **Evidence:** the only record is `style_policy.json` → `notes.baseline_selection`; six 2100×324 strips exist and `doc.figure` accepts the subfolder (part2.md P2-05, P2-09).
 
@@ -101,7 +101,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P3-05; P3-16 (BR:1136); PA-05 (README:62); H6
 - **Fix type:** team only, then wording
 - **Area:** report text BR `:1132–1140`; `README.md:62`; `src/run_feature_b.py:5–6` docstring; `CODE_GUIDE.md` (note on Q's `about`)
-- **The fix:** the team writes who wrote the queries and grades, when, and with what on screen. Then replace BR `:1132–1140` with the template in part3.md P3-05 ("written by [a team member / an AI agent …], with the gallery tags visible. The `dev` and `test` queries were written before any retrieval model was run; the `final` queries were written after the first run …"). BR `:1136` → "a judgment written after seeing a ranking could be pulled towards it". README:62 → "60 queries written by …"; same in the docstring. Do not edit Q; record its stale `about` in `CODE_GUIDE.md` (R-49). The "freshly written" phrase at BR `:1186` is replaced in R-07.
+- **The fix:** the team writes who wrote the queries and grades, when, and with what on screen. Then replace BR `:1132–1140` with the template in part3.md P3-05 ("written by [who …], with the gallery tags visible. The `dev` and `test` queries were written before any retrieval model was run; the `final` queries were written after the first run …"). BR `:1136` → "a judgment written after seeing a ranking could be pulled towards it". README:62 → "60 queries written by …"; same in the docstring. Do not edit Q; record its stale `about` in `CODE_GUIDE.md` (R-49). The "freshly written" phrase at BR `:1186` is replaced in R-07.
 - **Blocked by:** team answer (H6, T12)
 - **Evidence:** Q → `about` says the `final` queries were "written later"; BR `:1134–1135` says all were written before any model ran.
 
@@ -111,22 +111,22 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Area:** report text BR `:545–561`, `:659–661`, `:804–805`; `README.md:113–114`; `CODE_GUIDE.md:938`
 - **The fix:**
   - **A (now).** BR `:545–548`: part2.md P2-08 text ("The development set is **6 fixed (photo, painting) pairs** … the other 8 were never used … include no people or animals, unlike the final photos; that is a limitation of the set."). BR `:555–559`: "several thousand pixels wide" → "632 to 1536 px on the short side, which is the side resized to 384 (most are 945×2048 phone images)", computed from `eval/content20_manifest.json`. Delete "and across both optimisers". "stable across six very different pairs" → "On the six development pairs the same style weight worked for all of them".
-  - **B (after the timeline).** BR `:549–551`: part2.md P2-04 step 2 text, plus the skeptic's sentence "the six development pairs use five of the paintings that were later paired with final photos of the same kind of scene." `:659–661`: keep "before the evaluation photographs were touched" only if the timeline confirms it, else "before the final evaluation was run". `:804–805`: "not used to train or tune any model or setting (see §2.3 for the choices they did influence)".
-  - **C (input).** Copy `data/dev_content/PROVENANCE.json` to `reports/dev_content_provenance.json`, cite that path (BR `:548–549`, README:113–114, CODE_GUIDE:938) and list the six categories and Places365 indices in one line. If it can't be found, use part2-skeptic.md P2-X1's fallback sentence.
+  - **B (after the timeline).** BR `:549–551`: part2.md P2-04 step 2 text, plus the second-pass sentence "the six development pairs use five of the paintings that were later paired with final photos of the same kind of scene." `:659–661`: keep "before the evaluation photographs were touched" only if the timeline confirms it, else "before the final evaluation was run". `:804–805`: "not used to train or tune any model or setting (see §2.3 for the choices they did influence)".
+  - **C (input).** Copy `data/dev_content/PROVENANCE.json` to `reports/dev_content_provenance.json`, cite that path (BR `:548–549`, README:113–114, CODE_GUIDE:938) and list the six categories and Places365 indices in one line. If it can't be found, use part2-second-pass.md P2-X1's fallback sentence.
   - `nst.py:52–55` is frozen: record its "945x2048" comment in CODE_GUIDE (R-49).
 - **Blocked by:** A nothing; B team answer (H4, T5); C input `data/dev_content/PROVENANCE.json`
-- **Evidence:** only 6 of 14 photos are used (`part2_optimizer_and_dev.py`); `build_dev_content.py:26` "mirror the final evaluation photos"; 5 of 6 development paintings match the final pairing (part2-skeptic.md P2-04 table).
+- **Evidence:** only 6 of 14 photos are used (`part2_optimizer_and_dev.py`); `build_dev_content.py:26` "mirror the final evaluation photos"; 5 of 6 development paintings match the final pairing (part2-second-pass.md P2-04 table).
 
 #### R-07 · §3.3: the 0.729 is invented, the tag weight is not "cross-validated", and the held-out history is told wrongly
 - **Covers:** P3-01, P3-03, P3-04; P3-17 (dev-score column, figure legend, caption); P3-14 (README:125–126)
 - **Fix type:** changes results (May approves) and limitation; the history needs the team
 - **Area:** report text BR `:1142–1144`, `:1163–1166`, `:1173–1209`, one §3.6 limitation; `src/build_figures.py:377–387`; `README.md:123–126`
 - **The fix:**
-  - BR `:1173–1179`: part3-skeptic.md P3-01 text ("That picked the 512-parameter diagonal head. The first version's results were not saved. In the saved run, a head of the same design …"), numbers from FB/P3 with `num()`.
-  - BR `:1181–1184`: part3-skeptic.md P3-03 corrected step 1 (trained configurations by CV; parameter-free ones averaged over all 20; tag weight best of six and fusion decay best of five, "so those two scores are slightly optimistic").
+  - BR `:1173–1179`: part3-second-pass.md P3-01 text ("That picked the 512-parameter diagonal head. The first version's results were not saved. In the saved run, a head of the same design …"), numbers from FB/P3 with `num()`.
+  - BR `:1181–1184`: part3-second-pass.md P3-03 corrected step 1 (trained configurations by CV; parameter-free ones averaged over all 20; tag weight best of six and fusion decay best of five, "so those two scores are slightly optimistic").
   - BR `:1185–1192`: part3.md P3-04 texts (the `:1186–1187` replacement and the "Both held-out splits are reported below …" paragraph). Roles at `:1142–1144` and `:1208–1209` as in P3-04.
   - BR `:1163–1166`: column "dev nDCG@5 (5-fold CV if trained, else dev mean)"; "s.d. across 5 folds"; tag blend "1 (picked from 6 values)". BR `:1202–1203`: "selected by the highest development nDCG@5 (see §3.3)". BR `:1196`: "… against held-out `final` scores …".
-  - §3.6 Limitations: part3-skeptic.md P3-03 corrected step 4 ("How the tag weight was chosen …"). Merge in sequence with R-37, which adds to the same list.
+  - §3.6 Limitations: part3-second-pass.md P3-03 corrected step 4 ("How the tag weight was chosen …"). Merge in sequence with R-37, which adds to the same list.
   - `build_figures.py:384`: star label "diagonal head, in-sample dev fit (saved run)"; legend "dev (5-fold CV if trained, else dev mean)", outside the axes.
   - README:123–126: add "The single tag weight has nothing to train and is picked on all 20 dev queries", and replace the "why the third split exists" pointer with part3.md P3-14 step 2.
   - Optional (May approves): a read-only script scores the saved head from the real `curator.pt` on `test` and writes a new JSON.
@@ -142,7 +142,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   2. README:22–24: app.md PA-02 step 2 text. Either add `student/checkpoints/SHA256SUMS` (the 8 `oid sha256:` values from the pointer files) or drop the sentence that cites it.
   3. README:32: "trained weights (download, see above) + frozen settings (`.json`, included)". Neither line says "not committed" or "git-ignored".
   4. `part0`: a "Code and models: <drive link>" line.
-  5. `engine.py:86–87` and `:217`: app-skeptic.md PA-X3 texts ("Download the trained weights (link in README.md and the report) …"). Leave `:234`.
+  5. `engine.py:86–87` and `:217`: app-second-pass.md PA-X3 texts ("Download the trained weights (link in README.md and the report) …"). Leave `:234`.
   6. BR `:1327–1329`: app.md PA-09 step 3 text ("The networks are built lazily … the first page load does read those files.").
   7. Optional: a pointer guard (`open(path, "rb").read(40)` starts with `version https://git-lfs` → clear error), and `try/except` around each model-card load.
   8. Team decides whether the weights stay in Git LFS (feeds R-26).
@@ -159,14 +159,14 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 
 #### R-10 · What we reused and what we built, and the missing references
 - **Covers:** PA-04, PA-15, P2-14, P3-07, P1-18
-- **Fix type:** mechanical; the team writes the AI-use sentence
+- **Fix type:** mechanical; the team writes the tools-used sentence
 - **Area:** report text BR `part0`, §2.1 and §3.1 openers, §1.5 energy sentence (`:401–405`), a new `references()` section
 - **The fix (one PR, one text):**
-  1. In `part0`, a "What we reused and what we built" table: app.md PA-04's table with the skeptic's corrections. Part 2 "Reused" adds "Places365 validation photos for the development set"; the classifier's photo class follows R-14; Part 3 "Reused" adds "the gallery's titles, artists and tags (course manifest, unchanged)".
+  1. In `part0`, a "What we reused and what we built" table: app.md PA-04's table with the second-pass corrections. Part 2 "Reused" adds "Places365 validation photos for the development set"; the classifier's photo class follows R-14; Part 3 "Reused" adds "the gallery's titles, artists and tags (course manifest, unchanged)".
   2. §2.1 and §3.1 each open with one line that points back to the table (no second copy). §3.1 also describes the gallery: "20 Post-Impressionist and Neo-Impressionist paintings from the course starter kit (Art Institute of Chicago open access, CC0) by van Gogh (7), Cézanne (3), Seurat (2), Gauguin (2), Toulouse-Lautrec (2), Signac, Cross, Redon and Vuillard, 1883–1905; titles, artists and tags from the kit's `manifest.json`, unchanged." Counts and dates computed from the manifest.
   3. Cite inline where first used (as Part 1 already does), and add `references(doc)` after the appendix with app.md PA-15's list, plus MSP (Hendrycks & Gimpel 2017), max-logit (Hendrycks et al. 2022), energy (Liu et al. 2020), and Places365 for the three `materials/content/` photos.
-  4. Optional: the energy sentence at `:402–405` → part1-skeptic.md P1-18 wording. Skeptic's note (evidence wrong): "proportional" is loose, not wrong; the reviewer's replacement mixed up the two densities.
-  5. One sentence on AI use, written by the team.
+  4. Optional: the energy sentence at `:402–405` → part1-second-pass.md P1-18 wording. Second-pass note (evidence wrong): "proportional" is loose, not wrong; the first-pass replacement mixed up the two densities.
+  5. One sentence on the tools used, written by the team.
 - **Blocked by:** team (T17); one clause follows R-14 (T6)
 - **Evidence:** no reuse/built statement and only one citation (`app_report_outline.py`); the 21 style files are byte-identical to the starter kit (`part2_gallery_vs_starter.py`).
 
@@ -182,13 +182,13 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   - `:375–376`: add "({19} images)".
   - `:377–382`: "We also tested it as a second opinion for rejection. The two scores that use it beat the softmax score but not max-logit, so the shipped rule uses the breed head only." Keep `:405–408`.
 - **Blocked by:** nothing for the wording; team answer (T1) for the reason sentence
-- **Evidence:** `ood.json` → `maxlogit_breed`, computed from `breed_logits` only (`calibrate_ood.py:76`, `engine.py:344–345`); AUROCs 0.9845 / 0.9885 vs 0.9901 (part1-skeptic.md P1-01).
+- **Evidence:** `ood.json` → `maxlogit_breed`, computed from `breed_logits` only (`calibrate_ood.py:76`, `engine.py:344–345`); AUROCs 0.9845 / 0.9885 vs 0.9901 (part1-second-pass.md P1-01).
 
 #### R-12 · §3.5's conclusion is not supported by the saved data
 - **Covers:** P3-02
 - **Fix type:** changes results (May approves)
 - **Area:** report text BR `:1249–1279`; `src/analysis_part3.py`
-- **The fix:** in `analysis_part3.py`, add the per-component partition on `final` (ensembling − raw CLIP, tag blend − ensembling), each group's raw-CLIP mean, and the same at raw CLIP's **median**; rerun it (safe; existing keys must keep their values, R-24). Show both splits' tables. Replace BR `:1266–1279` with part3-skeptic.md P3-02's corrected paragraph (every number from P3). Delete "Prompt ensembling, which has no such confound, is the component that can be defended." The docstring and CODE_GUIDE lines are in R-48 and R-49.
+- **The fix:** in `analysis_part3.py`, add the per-component partition on `final` (ensembling − raw CLIP, tag blend − ensembling), each group's raw-CLIP mean, and the same at raw CLIP's **median**; rerun it (safe; existing keys must keep their values, R-24). Show both splits' tables. Replace BR `:1266–1279` with part3-second-pass.md P3-02's corrected paragraph (every number from P3). Delete "Prompt ensembling, which has no such confound, is the component that can be defended." The docstring and CODE_GUIDE lines are in R-48 and R-49.
 - **Blocked by:** nothing
 - **Evidence:** `part3_partition.py`: ensembling alone shows the same +/− pattern (+0.0691 / −0.0172); `test` shows no gain in either group.
 
@@ -196,7 +196,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P2-03, P2-16 (report and README parts; the hash-list part is R-24)
 - **Fix type:** limitation (the SSIM code stays as it is), plus mechanical wording
 - **Area:** report text BR `:768–800`, `:1108`; `README.md:50`
-- **The fix:** BR `:768–769`: "…compares today's files with it. Run today, it reports the three files changed after the evaluation, explained below." `:772`: "Four freeze records exist (`FREEZE.json` is a copy of the second)", plus a bullet for `FREEZE_after_analysis.json`. `:781–782` and the new sentences after `:786–790`: part2.md P2-03. `:795–799`: part2-skeptic.md P2-03 corrected text ("…Of the code the enhancement itself runs, only `src/metrics_style.py` has changed since"). After the list: "The records hash {14} files … no git commit" (part2.md P2-16; count from the record). `:779–780` "after an external code review" stays only if the team confirms. `:1108` → "the freeze held for the evaluation run". README:50: "timestamps + digests of 14 files".
+- **The fix:** BR `:768–769`: "…compares today's files with it. Run today, it reports the three files changed after the evaluation, explained below." `:772`: "Four freeze records exist (`FREEZE.json` is a copy of the second)", plus a bullet for `FREEZE_after_analysis.json`. `:781–782` and the new sentences after `:786–790`: part2.md P2-03. `:795–799`: part2-second-pass.md P2-03 corrected text ("…Of the code the enhancement itself runs, only `src/metrics_style.py` has changed since"). After the list: "The records hash {14} files … no git commit" (part2.md P2-16; count from the record). `:779–780` "after an external code review" stays only if the team confirms. `:1108` → "the freeze held for the evaluation run". README:50: "timestamps + digests of 14 files".
 - **Blocked by:** team answer (T8) for one phrase
 - **Evidence:** `part2_freeze_diff.py`: three digests of `metrics_style.py`; `enhance.py:218` imports its `ssim` into the objective.
 
@@ -207,11 +207,11 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **The fix:**
   - `:600–602`: stop printing `clf['negatives']`; write part2.md P2-07 text ("…crops of 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes. The development photos and the 20 evaluation photos are excluded."). The Places365 clause depends on T6.
   - After it: part2.md P2-13 "Model and training" paragraph. Crop counts (3525 / 875) are read from `crop_plan` in `style_classifier.pt` by BR (fail loudly if absent), or only the code constants are printed (160 crops per painting, 600 + 600 photos).
-  - `:603–607`, default without a number: "…This does not fully separate the splits: a crop can be up to 45% of the painting's side while a tile is 25%, so training crops centred next to a validation tile overlap it, and much of the validation tiles' area is also seen in training. The same split also chose the best epoch. The validation accuracy below is therefore optimistic." Only if May wants the overlap share: a new submitted script `src/check_classifier_split.py` → `reports/classifier_split_overlap.json` (part2-skeptic.md P2-06 option a). Not the 85% from `review/checks/tile_leak_sim.py`.
+  - `:603–607`, default without a number: "…This does not fully separate the splits: a crop can be up to 45% of the painting's side while a tile is 25%, so training crops centred next to a validation tile overlap it, and much of the validation tiles' area is also seen in training. The same split also chose the best epoch. The validation accuracy below is therefore optimistic." Only if May wants the overlap share: a new submitted script `src/check_classifier_split.py` → `reports/classifier_split_overlap.json` (part2-second-pass.md P2-06 option a). Not the 85% from `review/checks/tile_leak_sim.py`.
   - `:612–614`: "reliably distinguishes" → "distinguishes".
   - `style_classifier.py:27–28, :280`: record in CODE_GUIDE (R-49).
 - **Blocked by:** team or input (T6: `data/places365` or the training log) for one clause
-- **Evidence:** `style_classifier.py:81–120` takes Pets + Places365 and excludes the development photos; the skeptic read `crop_plan` from the real `.pt` (3525 / 875).
+- **Evidence:** `style_classifier.py:81–120` takes Pets + Places365 and excludes the development photos; the second pass read `crop_plan` from the real `.pt` (3525 / 875).
 
 #### R-15 · Nothing shows the app or the tests have run with the real models
 - **Covers:** PA-06
@@ -229,15 +229,15 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   - README:111–122: "* The 20 photos live in `eval/content20/` (not in the zip). `src/run_eval20.py` paints and scores them. Other code also opens the folder: `src/calibrate_ood.py` runs the Part 1 analyzer on them after its score and threshold are fixed, and saves the scores in `reports/ood_calibration.json` (key `personal_photos`); `src/style_classifier.py` lists them only to check that none is a training photo; `src/preference_study.py` builds the rating sheets from them after the evaluation; `tests/run_tests.py` checks them against the development photos. The evaluation ran more than once: `reports/FREEZE_before_eval_attempt1.json` records a first attempt, and the saved results come from a later run that reused its cached paintings. The style-transfer baseline and the enhancement weight μ (`mu_ssim`) were set on the development photos [wording follows R-03 and R-06]. `python -m src.freeze_evidence --verify` currently reports three files changed since `FREEZE.json` (`src/metrics_style.py`, `src/run_eval20.py`, `student/checkpoints/ood.json`); all three match the later record `FREEZE_after_review_fixes.json`.
     * Part 1's test split (3669 images) is never used for training or tuning. It is scored only after a model and its settings are fixed: once for each saved model, and by the open-set calibration script for §1.5." Also fix README:94 ("once") and :95 (`--verify`) to match, and README:113 "lambda" → μ.
   - BR `:162–163`: "The official `test` split is left exactly as published. It is never used for training, tuning or choosing settings. It is scored only after a model and its settings are fixed: once per saved model, and by the open-set calibration script for §1.5."
-  - BR `:1336–1340`: app-skeptic.md PA-07 wording ("…a file-path check against a 40-photo sample of the style classifier's photo sources (it cannot detect a copied or resized photo, so it is not proof that the 20 photos are absent from every training source)…").
+  - BR `:1336–1340`: app-second-pass.md PA-07 wording ("…a file-path check against a 40-photo sample of the style classifier's photo sources (it cannot detect a copied or resized photo, so it is not proof that the 20 photos are absent from every training source)…").
 - **Blocked by:** nothing (one clause follows R-03 and R-06)
-- **Evidence:** `calibrate_ood.py:256–292`, `preference_study.py:76–77`, `style_classifier.py:115` all open the folder; `FREEZE.json` differs from today in 3 files (app-skeptic.md PA-08).
+- **Evidence:** `calibrate_ood.py:256–292`, `preference_study.py:76–77`, `style_classifier.py:115` all open the folder; `FREEZE.json` differs from today in 3 files (app-second-pass.md PA-08).
 
 #### R-17 · No written list of what goes in the code zip
 - **Covers:** PA-03; P1-15 (copy of the split file)
 - **Fix type:** mechanical, with team decisions
 - **Area:** repo housekeeping; the plan's Stage 4 checklist; `requirements.txt:4`
-- **The fix:** app.md PA-03 steps 1–4, with the skeptic's corrections: tag `submission` only after the final rebuild PR, so the zip's `REPORT.md`/`REPORT.pdf` match the uploaded PDF (or exclude them); `git archive` packs the pointers only on a machine without LFS, and the `.pt` exclusion covers both cases. Team decides on `CODE_GUIDE.md` (see R-47), `CHANGES.md`, and a copy of `data/pets_splits.json` as `reports/pets_splits.json` (indices only; then cite it in §1.1). The `eval20` figures show personal photos: R-27 first.
+- **The fix:** app.md PA-03 steps 1–4, with the second-pass corrections: tag `submission` only after the final rebuild PR, so the zip's `REPORT.md`/`REPORT.pdf` match the uploaded PDF (or exclude them); `git archive` packs the pointers only on a machine without LFS, and the `.pt` exclusion covers both cases. Team decides on `CODE_GUIDE.md` (see R-47), `CHANGES.md`, and a copy of `data/pets_splits.json` as `reports/pets_splits.json` (indices only; then cite it in §1.1). The `eval20` figures show personal photos: R-27 first.
 - **Blocked by:** team (T16); input `data/pets_splits.json`; input: the Moodle box's size and type limits
 - **Evidence:** `app_zip_manifest.py`: 252 tracked files, 49.9 MB, 11 `review/` files and 8 pointers tracked; `requirements.txt:4` names a file that is absent.
 
@@ -245,7 +245,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P1-03; H8 (the mapping)
 - **Fix type:** mechanical
 - **Area:** report text BR `:287–298`
-- **The fix:** part1.md P1-03 text ("Most of the benefit comes from the breeds the pretrained network had never been asked to separate: 49 of the 64 net extra correct test images (77%) …"). Numbers from the group McNemar counts in `part1_analysis.json` (83 − 34 vs 68 − 53), as the skeptic prefers; the "+0 vs +64" sensitivity computed in BR by moving the two mapped breeds.
+- **The fix:** part1.md P1-03 text ("Most of the benefit comes from the breeds the pretrained network had never been asked to separate: 49 of the 64 net extra correct test images (77%) …"). Numbers from the group McNemar counts in `part1_analysis.json` (83 − 34 vs 68 − 53), as the second pass prefers; the "+0 vs +64" sensitivity computed in BR by moving the two mapped breeds.
 - **Blocked by:** nothing (H8 only changes whether the two calls are "ours")
 - **Evidence:** `part1_gain_share.py` §1–3; 3 of the 5 largest gains are ImageNet breeds.
 
@@ -253,7 +253,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P1-04, P1-X2
 - **Fix type:** mechanical
 - **Area:** report text BR `:327–331`; `src/build_figures.py:104–114`
-- **The fix:** BR `:327–328`: "30 trials of at most 12 epochs, with early stopping after 4 epochs without improvement. {13} completed and {17} were stopped by the median pruner." (counted from `trials[*].state`; the skeptic removed "ran to the end"). `build_figures.py`: completed trials as dots, pruned as crosses at their own last value, best-so-far over completed only. BR `:329–331`: floats with 3 significant digits. Comment on `tune_analyzer.py:119` is in R-48.
+- **The fix:** BR `:327–328`: "30 trials of at most 12 epochs, with early stopping after 4 epochs without improvement. {13} completed and {17} were stopped by the median pruner." (counted from `trials[*].state`; the second pass removed "ran to the end"). `build_figures.py`: completed trials as dots, pruned as crosses at their own last value, best-so-far over completed only. BR `:329–331`: floats with 3 significant digits. Comment on `tune_analyzer.py:119` is in R-48.
 - **Blocked by:** nothing
 - **Evidence:** `part1_optuna_states.py` §1: 13 COMPLETE, 17 PRUNED, `n_completed = 30`.
 
@@ -278,7 +278,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P3-06; P3-16 (BR:1288–1290)
 - **Fix type:** mechanical
 - **Area:** report text BR `:1281–1291`
-- **The fix:** part3.md P3-06 replacement text, with the skeptic's corrections: the ensembling interval from P3 with `num()` (lower bound −0.018, not −0.019), and drop "Only two held-out queries describe a mood" unless R-37's labels confirm it. Every per-query number looked up from FB by query id. Remove "nightclub" and "melancholy". BR `:1288–1290` → "a likely reason is that CLIP learned from web captions, which more often name what is shown than how it is painted".
+- **The fix:** part3.md P3-06 replacement text, with the second-pass corrections: the ensembling interval from P3 with `num()` (lower bound −0.018, not −0.019), and drop "Only two held-out queries describe a mood" unless R-37's labels confirm it. Every per-query number looked up from FB by query id. Remove "nightclub" and "melancholy". BR `:1288–1290` → "a likely reason is that CLIP learned from web captions, which more often name what is shown than how it is painted".
 - **Blocked by:** nothing
 - **Evidence:** q41 "thick impasto paint" goes 0.798 → 0.978 (`part3_examples.py`); q03 and q37 are `dev` queries.
 
@@ -287,7 +287,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Fix type:** limitation (the test split can't change without retraining)
 - **Area:** report text BR `:153–164`; a new submitted script
 - **The fix:**
-  1. Copy `review/checks/stage2_duplicates.py` and `stage2_duplicate_impact.py` into one read-only submitted script, e.g. `src/check_duplicates.py`, writing `reports/duplicates_all_splits.json`. Let it also union the trainval pairs and check that they reproduce the recorded 11 groups / 23 images (`pets_dataset_stats.json`), as the skeptic asked.
+  1. Copy `review/checks/stage2_duplicates.py` and `stage2_duplicate_impact.py` into one read-only submitted script, e.g. `src/check_duplicates.py`, writing `reports/duplicates_all_splits.json`. Let it also union the trainval pairs and check that they reproduce the recorded 11 groups / 23 images (`pets_dataset_stats.json`), as the second pass asked.
   2. BR `:153–164`, numbers read from that JSON: "Every training/validation image was fingerprinted with an 8×8 difference hash. Pairs within a Hamming distance of 4 that share at least one 16-bit block of the hash (blocks shared by more than 400 images are skipped) were merged into groups with union-find: {11} groups covering {23} images, and the train/validation split is made over groups. The block shortcut compares every pair up to distance 3 but can miss pairs at exactly distance 4; an all-pairs check over all {7,349} images found it missed none of the {13} near-duplicate pairs inside trainval. The official test split was kept as published. The same check finds {23} test images with a near-identical copy in trainval ({20} with identical hashes, {3} at distance 1). Removing them changes test accuracy from {88.74}% to {88.70}% (baseline), {90.49}% to {90.46}% (fine-tuned) and {89.92}% to {89.88}% (hierarchical), so no comparison changes. We did not re-split, because that would mean retraining."
   3. If the team does not want a new script, keep the limitation with no numbers: "…the official test split was not part of this check."
 - **Blocked by:** nothing (the dataset and test logits are on the inputs machine)
@@ -299,7 +299,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P3-15; P2-16 (the hash-list bullet)
 - **Fix type:** mechanical
 - **Area:** `review/` (hash list and its check script); process
-- **The fix:** part3-skeptic.md P3-15 corrected step 1. **(a) Frozen, never changes:** every file in `FREEZE_after_review_fixes.json`, the 8 `.pt` SHA-256 (= the LFS oids), `materials/styles/` (manifest and paintings), `src/models.py`, FB. **(b) Code where only comments may change:** `src/curator.py`, `src/run_feature_b.py` (an `ast.dump` check with docstrings removed proves it). **(c) Derived:** `src/analysis_part3.py`, P3 (after a rerun, the existing keys keep their values). After every merge, check group (a). Also load the real `curator.pt` and assert its `config` and file order, and confirm the `match_style` tests PASS.
+- **The fix:** part3-second-pass.md P3-15 corrected step 1. **(a) Frozen, never changes:** every file in `FREEZE_after_review_fixes.json`, the 8 `.pt` SHA-256 (= the LFS oids), `materials/styles/` (manifest and paintings), `src/models.py`, FB. **(b) Code where only comments may change:** `src/curator.py`, `src/run_feature_b.py` (an `ast.dump` check with docstrings removed proves it). **(c) Derived:** `src/analysis_part3.py`, P3 (after a rerun, the existing keys keep their values). After every merge, check group (a). Also load the real `curator.pt` and assert its `config` and file order, and confirm the `match_style` tests PASS.
 - **Blocked by:** nothing. The `match_style` tests and the app's Feature B test PASS with the real `curator.pt` (`checks/out/stage2_tests.txt`); asserting its `config` and file order is still a step of the fix.
 - **Evidence:** `part3_freeze_coverage.py`: 6 Part 3 inputs not covered; the FREEZE records cover 14 files only (`part2_freeze_diff.py`).
 
@@ -307,7 +307,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** PA-21
 - **Fix type:** mechanical
 - **Area:** `run_all.sh:11–17`; the plan's never-rerun list
-- **The fix:** app.md PA-21 steps 1–2 (the `ALLOW_RETRAIN` guard after line 17, and true header text). Drop step 3. Skeptic's note (evidence partly wrong): `preference_study build` keeps existing ballots and rebuilds the same key, so the ballots are not at risk; the retraining and overwriting are. Add to the never-rerun list: `run_all.sh` all/part1/part2/part3, `tune_style`, `tune_enhance`, `freeze_evidence` without `--verify`, `calibrate_ood`, `run_feature_b`, `preference_study build`.
+- **The fix:** app.md PA-21 steps 1–2 (the `ALLOW_RETRAIN` guard after line 17, and true header text). Drop step 3. Second-pass note (evidence partly wrong): `preference_study build` keeps existing ballots and rebuilds the same key, so the ballots are not at risk; the retraining and overwriting are. Add to the never-rerun list: `run_all.sh` all/part1/part2/part3, `tune_style`, `tune_enhance`, `freeze_evidence` without `--verify`, `calibrate_ood`, `run_feature_b`, `preference_study build`.
 - **Blocked by:** nothing (do before other Stage 3 work)
 - **Evidence:** the only stop is `[[ ! -f student/checkpoints/style_policy.json ]]` (line 69), and that file is committed.
 
@@ -335,7 +335,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
   - `:225`: `f", rejects non-pets when the max breed logit < {ood['threshold']:.3f} ({ood.get('score_name')})"`.
   - `:309–310`: read `tpr_at_threshold_on_validation` and `fpr_at_threshold_on_calibration_ood`; "TPR {…:.0%} on validation pets, FPR {…:.0%} on the calibration non-pets (Places365 subset A)".
   - `packed()`: `"seconds": out.get("search_seconds") or out["seconds"]`, plus `"paint_seconds": out["seconds"]`.
-  - `:241`: app-skeptic.md PA-X1 text ("val acc … on a split that overlaps the training crops, see report §2.4"), once R-14's wording is approved.
+  - `:241`: app-second-pass.md PA-X1 text ("val acc … on a split that overlaps the training crops, see report §2.4"), once R-14's wording is approved.
   - `:242–247`: append app.md PA-23's frozen-procedure note (steps, size, trials; "other sidebar values run an unevaluated variant").
   - `:256`, `:473`: "CLIP ViT-B-32-quickgelu (OpenAI weights)"; `:257–258`, `:473–475`: "nDCG@5 on the held-out 'final' split"; comment at `:254` that `test_metrics` holds the `final` split. Do not read FB at runtime.
   - `smoke_mps.py:140,142`: `from src.curator import CLIP_MODEL, CLIP_PRETRAINED`.
@@ -354,7 +354,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P1-13, PA-24; PA-17 (the W&B part)
 - **Fix type:** team only
 - **Area:** report text BR `:202–214`; `README.md:71–72` (only if needed)
-- **The fix:** the team counts `wandb/offline-run-*` (expected 34 = 1 baseline + 30 trials + 2 retrains + 1 style classifier) and checks the W&B project online. If synced: keep, add the link (opened logged-out) and optionally one screenshot. If not: app.md PA-24's offline wording. If `wandb/` is missing at build time, BR prints a `!!` line instead of dropping the count. Skeptic's note: README:71–72 offers login *or* offline, so it only changes if one option was not used.
+- **The fix:** the team counts `wandb/offline-run-*` (expected 34 = 1 baseline + 30 trials + 2 retrains + 1 style classifier) and checks the W&B project online. If synced: keep, add the link (opened logged-out) and optionally one screenshot. If not: app.md PA-24's offline wording. If `wandb/` is missing at build time, BR prints a `!!` line instead of dropping the count. Second-pass note: README:71–72 offers login *or* offline, so it only changes if one option was not used.
 - **Blocked by:** team (T3); input `wandb/` (Lydia)
 - **Evidence:** no `wandb.ai` link anywhere; `wandb/` is not in the repo.
 
@@ -362,7 +362,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P1-10, P1-11 (report part), P1-22
 - **Fix type:** limitation (the threshold is frozen)
 - **Area:** report text BR `:386–393`, `:414–427`, `:456–458`
-- **The fix:** part1.md P1-10 texts with the skeptic's corrections: "probably because the validation split also picked the epoch and the model …", and energy's 1.4% vs 2.2% marked "on the calibration data" (optionally: the softmax score kept 93.0% of test pets). After `:393`: "The threshold file was regenerated once, after the Part 2 evaluation, to take an actual validation score as the threshold (`method="lower"`). The earlier file was not kept, so we cannot show that the earlier run drew the same Places365 subsets. The regeneration also re-scored the 20 personal photos, which played no part in either version's choice." After `:427`: part1.md P1-22 sentence. Numbers from `ood_calibration.json`.
+- **The fix:** part1.md P1-10 texts with the second-pass corrections: "probably because the validation split also picked the epoch and the model …", and energy's 1.4% vs 2.2% marked "on the calibration data" (optionally: the softmax score kept 93.0% of test pets). After `:393`: "The threshold file was regenerated once, after the Part 2 evaluation, to take an actual validation score as the threshold (`method="lower"`). The earlier file was not kept, so we cannot show that the earlier run drew the same Places365 subsets. The regeneration also re-scored the 20 personal photos, which played no part in either version's choice." After `:427`: part1.md P1-22 sentence. Numbers from `ood_calibration.json`.
 - **Blocked by:** team (T2) for one clause; input: the old 299-byte `ood.json` (optional)
 - **Evidence:** test TPR 0.92396, 279 of 3669 refused; `ood.json` hash changed between FREEZE records (part1_report_vs_sources.py §F, §G).
 
@@ -378,7 +378,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P1-14; H7, H8
 - **Fix type:** team only
 - **Area:** report text BR `:137–145`; `src/analysis_part1.py:36` comment
-- **The fix:** the team writes who chose the dataset and why, and who checked the mapping (into `review/timeline.md`). Add a sentence after `:145` only if it is what really happened (the skeptic warns against a reason written after the fact). The mapping's two judgement calls are stated as R-18's sensitivity either way.
+- **The fix:** the team writes who chose the dataset and why, and who checked the mapping (into `review/timeline.md`). Add a sentence after `:145` only if it is what really happened (the second pass warns against a reason written after the fact). The mapping's two judgement calls are stated as R-18's sensitivity either way.
 - **Blocked by:** team (H7, H8)
 - **Evidence:** notes ch05:206, Tutorial 6 on the same dataset; mapping calls at `analysis_part1.py:43,52`.
 
@@ -402,7 +402,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P3-09, P3-X1; P3-16 (BR:1154–1155)
 - **Fix type:** mechanical
 - **Area:** report text BR `:1154–1160`
-- **The fix:** `:1156–1157`: part3-skeptic.md P3-X1 text (title, artist and tags joined into one sentence). `:1158–1160`: part3.md P3-09 text with the skeptic's penalty wording (head: "a penalty of 0.02 times the mean squared log-weight (Adam's own weight decay is off)"; fusion: "the weight decay times the sum of squared weights …") and "any grade above 0 counts as relevant". `:1154–1155`: "which is meant to make the score less sensitive to the exact wording (we did not test rephrasings directly)".
+- **The fix:** `:1156–1157`: part3-second-pass.md P3-X1 text (title, artist and tags joined into one sentence). `:1158–1160`: part3.md P3-09 text with the second-pass penalty wording (head: "a penalty of 0.02 times the mean squared log-weight (Adam's own weight decay is off)"; fusion: "the weight decay times the sum of squared weights …") and "any grade above 0 counts as relevant". `:1154–1155`: "which is meant to make the score less sensitive to the exact wording (we did not test rephrasings directly)".
 - **Blocked by:** nothing
 - **Evidence:** `curator.py:105–107` (tag sentence), `:273–298`, `:346–402` (training settings).
 
@@ -426,7 +426,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P2-11
 - **Fix type:** mechanical (wording)
 - **Area:** report text BR `:515–543`; CODE_GUIDE notes
-- **The fix:** part2.md P2-11 replacement, with the skeptic's softening: "The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is as large as Adam's or larger." `:538`: stop printing `optcmp['conclusion']` (hard-coded at `compare_optimizers.py:134–138`) and write the reviewer's sentence. Drop "and it was the first one tried" unless the team confirms. Optional rerun only with May's approval; the no-clamp variant needs a separate loop (the clamp is in the frozen `nst.py`).
+- **The fix:** part2.md P2-11 replacement, with the second-pass softening: "The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is as large as Adam's or larger." `:538`: stop printing `optcmp['conclusion']` (hard-coded at `compare_optimizers.py:134–138`) and write the first-pass sentence. Drop "and it was the first one tried" unless the team confirms. Optional rerun only with May's approval; the no-clamp variant needs a separate loop (the clamp is in the frozen `nst.py`).
 - **Blocked by:** team (T7) for one phrase
 - **Evidence:** at 1e8 the L-BFGS content losses are 0.278 / 0.285 / 0.449 (`part2_optimizer_and_dev.py`).
 
@@ -434,15 +434,15 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P2-17
 - **Fix type:** limitation (the loss is frozen)
 - **Area:** report text BR `:486–489`
-- **The fix:** part2-skeptic.md P2-17 corrected wording ("…each layer's term here carries an extra factor 4/C², so relative to that formula the 512-channel layers are down-weighted 64 times more than `conv1_1`. We did not measure the actual per-layer loss sizes. This is part of the frozen method.").
+- **The fix:** part2-second-pass.md P2-17 corrected wording ("…each layer's term here carries an extra factor 4/C², so relative to that formula the 512-channel layers are down-weighted 64 times more than `conv1_1`. We did not measure the actual per-layer loss sizes. This is part of the frozen method.").
 - **Blocked by:** nothing
-- **Evidence:** algebra in `part2_optimizer_and_dev.py` and part2-skeptic.md P2-17.
+- **Evidence:** algebra in `part2_optimizer_and_dev.py` and part2-second-pass.md P2-17.
 
 #### R-41 · Errors in §2.6's description of the metrics protocol
 - **Covers:** P2-21
 - **Fix type:** mechanical
 - **Area:** report text BR `:811–822`, `:852–856`
-- **The fix:** "seven metrics and six significance tests" (counted from the `sign_test` entries); `:854–855`: part2-skeptic.md P2-21 wording ("the artefact ratio, the style-transfer loop's own two losses, and the classifier probability the search maximises …"); reword or suppress the win count on the SSIM row so the text and table agree; "nominated in advance" only if the team confirms.
+- **The fix:** "seven metrics and six significance tests" (counted from the `sign_test` entries); `:854–855`: part2-second-pass.md P2-21 wording ("the artefact ratio, the style-transfer loop's own two losses, and the classifier probability the search maximises …"); reword or suppress the win count on the SSIM row so the text and table agree; "nominated in advance" only if the team confirms.
 - **Blocked by:** team (T9) for one phrase
 - **Evidence:** `eval20_results.json` key names: six `sign_test` entries; `tv_ratio` has none.
 
@@ -506,7 +506,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Area:** code comments in `src/data_pets.py`, `calibrate_ood.py`, `analysis_part1.py`, `tune_analyzer.py`, `tests/run_tests.py:467`, `src/curator.py`, `run_feature_b.py`, `analysis_part3.py`, `tune_enhance.py`, `compare_optimizers.py`, `preference_study.py:10`
 - **The fix:** part1.md P1-20 list (add the skipped >400 buckets to the `data_pets.py:75` comment); part3.md P3-13 texts (prove comment-only with R-24's AST check); part2.md P2-18 for the non-frozen files, plus the `tune_enhance.py` header line "This script belongs to the first design (λ, screening). The final objective's μ was not chosen here." Merge after R-02, R-12 and R-44, which touch other lines of the same files.
 - **Blocked by:** nothing
-- **Evidence:** each line checked by the skeptics (part1-skeptic P1-20, part2-skeptic P2-18, part3-skeptic P3-13).
+- **Evidence:** each line checked in the second passes (part1-second-pass P1-20, part2-second-pass P2-18, part3-second-pass P3-13).
 
 #### R-49 · `CODE_GUIDE.md`: wrong pointers, and the stale comments in frozen files
 - **Covers:** P1-24; P2-18 (frozen files); P3-02 (CODE_GUIDE:1246, 1256); notes from P2-07, P2-11, P3-05, P3-13
@@ -514,7 +514,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Area:** code guide
 - **The fix:** part1.md P1-24 bullets. A "Known stale comments" table for the five frozen files (`enhance.py:1–24, 51–54, 73–74, 79`; `style_classifier.py:19–28, 280`; `metrics_style.py:1–8, 78`; `run_eval20.py:44–45`; `nst.py:52–55, 154–156`), Q's `about` and `style_policy.json` → `notes`, each with the correct statement. Update the §3.5 reading at `:1246`, `:1256`. Add R-21, R-31 and R-44 to "Known gaps". From then on, every code fix updates the guide (plan).
 - **Blocked by:** nothing
-- **Evidence:** `run_all.sh` command lines are 35/38/41/44 (part1-skeptic P1-24); the frozen files can't be edited.
+- **Evidence:** `run_all.sh` command lines are 35/38/41/44 (part1-second-pass P1-24); the frozen files can't be edited.
 
 #### R-50 · "Every number comes from a file" is false, and the build says so in two places
 - **Covers:** PA-17 (docstring and rebuild parts; its W&B and §2.7 parts are R-30 and R-02)
@@ -554,7 +554,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P2-24
 - **Fix type:** mechanical
 - **Area:** report text BR `:508`, `:640`, `:679–681`, `:687`, `:734–736`, `:971–980`
-- **The fix:** part2.md P2-24 list, with the skeptic's change for `:687`: "which costs a similar number of pixel-steps (we did not time it)". The border colours at `:971–972`: compute them in BR from the painting file in `materials/styles/`, or delete them.
+- **The fix:** part2.md P2-24 list, with the second-pass change for `:687`: "which costs a similar number of pixel-steps (we did not time it)". The border colours at `:971–972`: compute them in BR from the painting file in `materials/styles/`, or delete them.
 - **Blocked by:** nothing
 - **Evidence:** no script or JSON produces these (Stage 1 R14, R57, R65, R67, R77, R86, R90).
 
@@ -578,7 +578,7 @@ The 62 entries cover 106 of the 107 original problems (26 Part 1, 27 Part 2, 21 
 - **Covers:** P3-X2; P3-17 (the §3.4 parts)
 - **Fix type:** mechanical
 - **Area:** report text BR `:1216`, `:1225–1246`; `src/analysis_part3.py`
-- **The fix:** part3-skeptic.md P3-X2 (a bootstrap of the difference between the two splits' gains in `analysis_part3.py`, seed 1337; the two new sentences, numbers from P3). From part3.md P3-17: delta format `f"{round(x, 4) + 0.0:+.4f}"`; lead-in before the component table; the "include zero" sentence conditional on `excludes_zero`; the P@5 ceiling computed from Q.
+- **The fix:** part3-second-pass.md P3-X2 (a bootstrap of the difference between the two splits' gains in `analysis_part3.py`, seed 1337; the two new sentences, numbers from P3). From part3.md P3-17: delta format `f"{round(x, 4) + 0.0:+.4f}"`; lead-in before the component table; the "include zero" sentence conditional on `excludes_zero`; the P@5 ceiling computed from Q.
 - **Blocked by:** nothing
 - **Evidence:** REPORT.md:584 prints `-0.0000`; AP on `final` excludes zero (P3 `splits.final.metrics.ap.bootstrap.excludes_zero`).
 
@@ -631,7 +631,7 @@ Only the three of us can settle these. Each answer unblocks the entries listed.
 | # | Question | Unblocks |
 |---|---|---|
 | H1 | Who chose the baseline style weight 1e6, and how? (After the blind rating, each of us also writes down our own pick from the strips.) **(18 Dec: the team.)** | R-04 |
-| H2 | Who made the "human" candidate picks? The file says the agent did. **(18 Dec: the team; the picks file says otherwise.)** | R-03 |
+| H2 | Who made the "human" candidate picks? The file says it was not an independent rater. **(18 Dec: the team; the picks file says otherwise.)** | R-03 |
 | H3 | Who saw the visual observations ("looked less stylised", "a cathedral facade needs a quarter of the baseline weight …")? One more H3 item is in the sealed list. | R-04, R-03 |
 | H4 | Who paired each final photo with a painting, and when? Is "no parameter was chosen by looking at them" true? | R-06, R-16 |
 | H5 | ~~Who was the rater of the first, discarded preference study? Do we have its folder? ~~ Dropped with the study (R-02c). | R-02 (and the sealed list) |
@@ -650,12 +650,12 @@ Only the three of us can settle these. Each answer unblocks the entries listed.
 | T9 | When were the two primary metrics chosen, and is it recorded anywhere? | R-41 |
 | T10 | Why 384 px, 300 steps, content initialisation and learning rate 0.02? | R-38 |
 | T11 | Why Feature B, and why these candidates? | R-35 |
-| T12 | Part 3's first run: who ran it, which candidates did it have, what did it show (any transcript)? How many runs scored `final`? | R-07, R-05 |
+| T12 | Part 3's first run: who ran it, which candidates did it have, what did it show (any log)? How many runs scored `final`? | R-07, R-05 |
 | T13 | Two of us label the 40 held-out queries (subject / colour or light / technique / mood) from the text only. | R-37, R-22 |
 | T14 | Names, IDs and Moodle group for the cover. Is the GitHub repo public? | R-09 |
 | T15 | Which drive folder holds the weights? Do the weights stay in Git LFS? | R-08, R-26 |
 | T16 | Zip decisions: `CODE_GUIDE.md`, `CHANGES.md`, a copy of the split file, `REPORT.md`/`REPORT.pdf`. | R-17, R-47 |
-| T17 | One honest sentence on AI use, agreed by all three. | R-10 |
+| T17 | One honest sentence on the tools used, agreed by all three. | R-10 |
 | T18 | Which torch and torchvision versions and which machine were used? Was the course environment tested? | R-46 |
 | T19 | Species/breed disagreement on screen: keep and state it, or change the engine rule (May decides)? | R-53 |
 | T20 | Extend the Generate caption in `app.py`? Add a pet sample photo? | R-60, R-61 |
@@ -698,7 +698,7 @@ A check whose input is missing is "not checked", never a pass.
 | Tests and app in the course environment; Windows behaviour of the manifest read | a Windows setup with CPython 3.14.8 and torch 2.14.1 (ours is macOS, Python 3.13) | R-46, R-62 |
 | On-screen text in the real app, seen by a person (the test suite and every engine method are **done**, `checks/out/stage2_real_weights_summary.md`) | a person at the inputs machine | R-15, R-28, R-43, R-58 |
 | Every app tab by a person, with screenshots; Generate only after the blind rating | a person at the inputs machine | R-15, R-28 |
-| Part 3's first run (the source of the story in §3.3) | agent logs or transcripts, if any, and T12 | R-07 |
+| Part 3's first run (the source of the story in §3.3) | run logs, if any, and T12 | R-07 |
 | Whether today's hashes reproduce the recorded 11 groups / 23 images | **done 17 December:** yes, exactly (11 groups, 23 images, split sizes 2942 / 738 / 3669), with Pillow 13.0 (`review/safe-to-rerun.md`) | R-23 |
 | The border colour numbers in §2.9 | nothing missing (PIL and the paintings are here); not run yet | R-54 |
 

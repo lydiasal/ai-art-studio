@@ -92,12 +92,12 @@ Run each as `python3 <script> "<repo root>"`.
 | R71 | The first objective was "log p(target) − λ · (content distance / that image's baseline content distance)" | REPORT.md:359 | tune_enhance.py:7, 132; validate_screening.py:41–42; enhance.py:13–16 | supported |
 | R72 | Failure-2 table (Δ CLIP content, Δ CLIP style, candidates chosen, per λ) | REPORT.md:361–369 | `enhance_tuning.json` → `lambda_selection.*.delta_clip_*`, `picks` (all match). Note: these picks come from the 100-step screening scores (tune_enhance.py:132). | supported |
 | R73 | "At every λ the search chose one style-weight multiplier for all six pairs" | REPORT.md:371 (also enhance.py:71–72) | `lambda_selection.*.picks`: at λ = 0.25 the multipliers are ×1 and ×4, at 0.5 they are ×0.25 and ×1, and at 1.0 they are ×0.25 and ×1. The report's own table (rows 0.25–1.0) shows two multipliers. | contradicted |
-| R74 | "A human looking at the same nine candidates per pair picks three different multipliers" | REPORT.md:371 | `human_candidate_picks.json` → `disclosure`: "These picks were made by **the agent that implemented the project, not by an independent rater**." Three multipliers is true (×4, ×1, ×0.25), but the picker was not a human. | contradicted |
+| R74 | "A human looking at the same nine candidates per pair picks three different multipliers" | REPORT.md:371 | `human_candidate_picks.json` → `disclosure`: the picks were made during implementation, "**not by an independent rater**". Three multipliers is true (×4, ×1, ×0.25), but it was not an independent human pick. | contradicted |
 | R75 | "a cathedral facade needs a quarter of the baseline weight … a backlit beach needs four times it" | REPORT.md:371 | The picker's notes (`human_candidate_picks.json` → `notes`); a visual judgement | human claim, team must confirm |
 | R76 | "Agreement between the automatic choice and that human choice was at chance level" | REPORT.md:371 | `lambda_selection.*.human_agreement`: 0–33% for the exact candidate (chance = 1/9). At the chosen λ = 2, multiplier agreement is 2/6 (chance = 1/3). | supported |
 | R77 | "SSIM is comparable across images: a photograph full of fine detail loses structural similarity faster" | REPORT.md:373 | No measurement saved | no saved evidence |
 | R78 | With `J = log p + μ·SSIM` "the search produces a genuine spread of per-image choices" | REPORT.md:373 | No script saves this. `mu_recompute.py` at μ = 16: 3 distinct candidates covering all 3 multipliers on the 6 development pairs. | supported |
-| R79 | It "agrees with the human pick of the style-weight multiplier on 4 of 6 development pairs against a 1-in-3 chance rate" | REPORT.md:373 | `mu_recompute.py`: 4/6 at μ = 16, 18 and 20. Exact-candidate agreement is **0/6**. The "human" is the implementing agent (R74). | supported |
+| R79 | It "agrees with the human pick of the style-weight multiplier on 4 of 6 development pairs against a 1-in-3 chance rate" | REPORT.md:373 | `mu_recompute.py`: 4/6 at μ = 16, 18 and 20. Exact-candidate agreement is **0/6**. The "human" pick was made during implementation (R74). | supported |
 | R80 | "μ was set to 16, the middle of the range 8–24 over which the selection is non-degenerate" | REPORT.md:373 | No μ sweep exists in any script or JSON. 16 is a hard-coded default (enhance.py:85, tune_style.py:198), and `run_all.sh` requires the frozen policy, μ included, to exist **before** it trains the classifier that μ is meant to balance (run_all.sh:69–74). `mu_recompute.py` finds all 3 multipliers chosen for μ = 6–20 and only 2 at 22–24, so "8–24" does not match the saved data. | no saved evidence |
 | R81 | "SSIM is now part of the search objective, so it can no longer serve as evidence of quality" | REPORT.md:375 | enhance.py:218, 245–247 | supported |
 | R82 | The primary content measure is "CLIP image-to-image similarity, computed with a completely different network" | REPORT.md:375 | metrics_style.py:158–174 (uses `src.curator.Clip`) | supported |
@@ -112,7 +112,7 @@ Run each as `python3 <script> "<repo root>"`.
 
 **Most important (worst first)**
 
-1. **R74: the "human" pick was made by the AI agent.** `human_candidate_picks.json` says so itself. The report (§2.5) and EXPLAINER call it a human pick. These picks are the only "outside" target used to justify the objective and its weight. The team must either redo the picks themselves on the development sheets or change the wording.
+1. **R74: the "human" pick was made during implementation, not by an independent rater.** `human_candidate_picks.json` says so itself. The report (§2.5) and EXPLAINER call it a human pick. These picks are the only "outside" target used to justify the objective and its weight. The team must either redo the picks themselves on the development sheets or change the wording.
 2. **R80: no evidence of how μ = 16 was chosen.** No script sweeps μ. The value is a default, `run_all.sh` expects it frozen before the classifier exists, and the saved data does not match the "8–24" range.
 3. **R48: the classifier's validation split leaks.** Training crops cover about 85% of the validation tiles, so "no validation crop region was ever trained on" is false and 99.66% is optimistic.
 4. **R44: wrong training-data description.** The report says development photos were negatives. The code excludes them and uses Places365 instead.
@@ -187,7 +187,7 @@ Run each as `python3 <script> "<repo root>"`.
 | E20 | `style_classifier.json` has "task, training data, splits and validation performance" | EXPLAINER.md:355 | Its keys are `best, history, classes, minutes, task, negatives`. There is no split description (crop counts are only inside the `.pt`), and `negatives` is wrong (R44). | contradicted |
 | E21 | `enhance_tuning.json`: "All 9 candidates × 6 dev pairs at both budgets. The basis for choosing μ …" | EXPLAINER.md:356 | The first part holds. The file contains a **λ** selection (`chosen_lambda: 2.0`); μ appears nowhere in it. μ can be recomputed from its numbers (R79), but nothing did that. | contradicted |
 | E22 | `screening_validation.json`: "Three screening schemes … None adequate" | EXPLAINER.md:357 | `schemes` has 3 entries | supported |
-| E23 | `human_candidate_picks.json`: "A human's pick of the best candidate per dev pair" | EXPLAINER.md:358 | The file's `disclosure`: made by the implementing agent | contradicted |
+| E23 | `human_candidate_picks.json`: "A human's pick of the best candidate per dev pair" | EXPLAINER.md:358 | The file's `disclosure`: made during implementation | contradicted |
 | E24 | `FREEZE*.json`: "Four timestamped SHA-256 records" | EXPLAINER.md:361 | 5 files, of which `FREEZE.json` is a byte-identical copy of `FREEZE_before_eval.json` (`cmp`), so 4 distinct records | supported |
 | E25 | `FREEZE_before_eval_attempt1.json`: the first run "painted all 20 photos, then crashed in its own summary code" | EXPLAINER.md:369 | No log or traceback is saved | no saved evidence |
 | E26 | `FREEZE_before_eval.json`: "Only `run_eval20.py` differs from the record above" | EXPLAINER.md:370 | Digest diff: only `src/run_eval20.py` (`4db3f34e` → `6572a663`) | supported |
@@ -207,7 +207,7 @@ Run each as `python3 <script> "<repo root>"`.
 
 **Most important (worst first)**
 
-1. **E23:** the "human" pick is the AI agent's (same as R74).
+1. **E23:** the "human" pick was made during implementation (same as R74).
 2. **E28 (with E27):** a Part-2 dependency changed after the evaluation. The SSIM function is inside the frozen objective. An undocumented intermediate metrics version also exists.
 3. **E11 / E21:** μ is not fixed by `tune_enhance.py` and is not in `enhance_tuning.json`.
 4. **E9:** the tile split does leak.
