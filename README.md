@@ -19,9 +19,11 @@ python -m venv .venv
 ./.venv/bin/python -m streamlit run student/app.py      # http://localhost:8501
 ```
 
-The app needs the checkpoints in `student/checkpoints/` (not committed — see
-*Reproducing everything* below). Without them each tab shows a clear message
-instead of crashing.
+The app needs the trained weights in `student/checkpoints/`. They are in the
+repo, stored with Git LFS: run `git lfs install`, then `git lfs pull`, to get
+them. Without that step the `.pt` files are small pointer files, not the
+weights. The settings files the app also needs (`style_policy.json`,
+`ood.json`) are ordinary JSON files in the same folder.
 
 ## Repository layout
 
@@ -29,7 +31,7 @@ instead of crashing.
 student/
   app.py                   the assignment's UI, unmodified
   engine.py                ArtEngine: all inference, no training
-  checkpoints/             trained weights + frozen settings (git-ignored)
+  checkpoints/             trained weights (Git LFS) + frozen settings (.json)
 src/
   device.py                device selection, seeding, MPS notes
   data_pets.py             Part 1 data: splits, duplicate grouping, EDA record
