@@ -56,3 +56,6 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | R-28 | Models tab: the style classifier's validation accuracy carries the overlap caveat | match report §2.4 | – | May |
 | R-30 | W&B paragraph without a run count or sync claim | neither could be checked | – | May |
 | R-17 | requirements.txt stands alone and lists scipy | it pointed to a file not in the repo; scipy was missing | – | May |
+| RS-01 | intro and §2.8 headline: edges slightly better (not significant after correction), no change on content, colour significantly worse; "proposes a cause" | "significantly improves structural fidelity" rested on one secondary measure with no correction for six tests | "significantly" → better on 15 of 20, p = 0.04, threshold 0.05 / 6 = 0.0083 | May |
+| RS-02 | §2.8 cause stated as our explanation; development picks shown; search numbers described correctly; counts computed | the cause was presented as proven, the development data already showed the problem, and "the probability behaves as intended" was false | "did not surface" → coarse on 5 of 6 dev pairs, colour worse on all 5; probability 0.166 → 0.159, higher on 10 of 20 | May |
+| RS-03 | appendix caption notes from a stated rule, numbers only; §2.7 speckle and §2.8 "visually convincing" removed | the notes were visual judgements picked by a rule on two numbers | – | May |
