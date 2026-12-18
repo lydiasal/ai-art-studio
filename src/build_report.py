@@ -110,12 +110,14 @@ class Doc:
 # ======================================================================
 
 def read_cover():
-    """The team's names, IDs, Moodle group and submission date, from the untracked cover.json
-    (see cover.example.json). None if the file is missing, unreadable or still has placeholders."""
+    """The team's names, optional IDs, Moodle group and submission date, from the untracked
+    cover.json (see cover.example.json). None if the file is missing, unreadable or still has
+    placeholders. An empty or missing "id" prints the name alone."""
     try:
         cover = json.loads((ROOT / "cover.json").read_text())
         members = cover["members"]
-        fields = [cover["group"], cover["submitted"]] + [v for m in members for v in (m["name"], m["id"])]
+        fields = [cover["group"], cover["submitted"]] + [m["name"] for m in members]
+        fields += [m["id"] for m in members if m.get("id")]
     except (OSError, ValueError, KeyError, TypeError):
         return None
     if not members or any(not str(v).strip() or "<" in str(v) for v in fields):
@@ -178,10 +180,11 @@ def part0(doc: Doc) -> None:
     cover = read_cover()
     if cover:
         doc.add(f"Team (Moodle group {cover['group']}): "
-                + ", ".join(f"{m['name']} ({m['id']})" for m in cover["members"]) + "\n")
+                + ", ".join(m["name"] + (f" ({m['id']})" if m.get("id") else "")
+                            for m in cover["members"]) + "\n")
         doc.add(f"Submitted {cover['submitted']}\n")
     else:
-        doc.missing("the team's names and IDs (cover.json)", "create cover.json")
+        doc.missing("the team's names (cover.json)", "create cover.json")
     doc.add(f"*Built from the code on {date.today().isoformat()}*\n")
     doc.h(2, "What was built")
     env = load("eval20_results.json")
