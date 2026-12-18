@@ -37,6 +37,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 - **Evidence:** SSIM and edge IoU both p = 0.0414, neither below 0.05/6 = 0.0083; primary content measure 10/20, p = 1.0; colour 2/20, p = 0.0004 (`part2_SEALED_eval20_stats.py`).
 
 #### RS-02 · §2.9: the development data already showed the colour problem, the cause is presented as proven, and the search's own numbers are misdescribed
+- **Done 18 December:** §2.8 (was §2.9) rewritten with the second-pass wording. The development picks (coarse on 5 of 6, colour worse on all 5) are computed in BR from `enhance_tuning.json` and `style_policy.json`; the TS1 sentence is replaced by a neutral one ("The objective was frozen without a colour term."), with no claim about who looked. Probability figures and profile counts computed from `eval20_results.json`; §2.4 "16-fold" also computed.
 - **Covers:** P2S-01, P2S-04 (the rest), P2S-05, P2S-X1
 - **Fix type:** limitation (the objective is frozen; wording only)
 - **Area:** report text BR `:646–648`, `:882–883`, `:1028–1110`
