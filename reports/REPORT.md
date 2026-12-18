@@ -2,20 +2,7 @@
 
 Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project
 
-> **Not produced yet:** the team's names and IDs (cover.json). Run `create cover.json`.
-
-*Built from the code on 2026-12-18*
-
-
-## What was built
-
-Three models behind the AI Art Studio app, plugged into the assignment's unmodified Streamlit UI through the `ArtEngine` class:
-
-1. **Smart Subject Analyzer** — a 37-class cat and dog breed classifier on Oxford-IIIT Pet, compared as a frozen-backbone baseline against an Optuna-tuned fine-tuned model on the same held-out test set. The extension combines hierarchical classification (species → breed) with **open-set rejection**, so an uploaded photo that is not a pet is refused instead of being given a breed.
-2. **Generative Engine** — Gatys neural style transfer implemented from scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual inspection on a separate development set, and a classifier-guided enhancement that searches a fixed candidate set per image. The enhancement is a **trade-off rather than an improvement**. On the 20 held-out photographs it keeps slightly more of the photograph's edges (a secondary measure: better on 15 of 20, p = 0.04, not significant after correcting for six tests), shows no change on the primary content measure (better on 10 of 20), and makes the colours significantly less like the painting's (better on only 2 of 20, p = 0.0004), at nine times the computation. §2.8 proposes a cause in the objective's own construction.
-3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the 20-painting gallery, with an improvement evaluated against raw CLIP on held-out queries.
-
-Everything was trained and evaluated on a single Apple Silicon laptop using the PyTorch **MPS** backend (mps — Apple M3 Pro (36 GiB unified memory)); there was no CUDA GPU. MPS does not support float64, so all computation is float32. Only packages from the course environment were used, which is why the perceptual metrics in Part 2 are implemented directly rather than taken from `scikit-image` or `torchmetrics`.
+> **Not produced yet:** the team's names (cover.json). Run `create cover.json`.
 
 
 ## What we reused and what we built
@@ -35,8 +22,7 @@ AI tools were used during the project, as the course allows; all numbers in this
 
 ### 1.1 Dataset, splits and transforms
 
-**Source.** Oxford-IIIT Pet (Parkhi et al., 2012), https://www.robots.ox.ac.uk/~vgg/data/pets/  
-**Licence.** Creative Commons Attribution-ShareAlike 4.0 (images), see dataset page
+**Source.** Oxford-IIIT Pet (Parkhi et al., 2012), https://www.robots.ox.ac.uk/~vgg/data/pets/
 
 The dataset was chosen because it is fine-grained enough to leave real room for fine-tuning — 37 visually similar cat and dog breeds with about 80 training images each — and because torchvision exposes both a breed label and a species label for every image, so the two levels of the hierarchy come from **one** source. That matters: if each level came from a different dataset, a classifier could score well by recognising which dataset an image came from rather than what is in it.
 
@@ -93,11 +79,6 @@ Both models share a ResNet-18 backbone (He et al., 2016) pretrained on ImageNet 
 
 *Training and validation curves for every Part-1 model: dashed lines are training, solid are validation. Re-plotted from the per-epoch history in the saved result files.*
 
-
-![The graded comparison: all models on the same held-out test set of 3669 images.](figures/part1_test_comparison.png)
-
-*The graded comparison: all models on the same held-out test set of 3669 images.*
-
 **Which model is "the" fine-tuned model.** The assignment says to select the final configuration on validation and then compare it with the baseline on the test set. Validation prefers the flat 37-way fine-tuned model by 2 of 738 images (93.1% vs 92.8%); we followed the rule and use the flat model in the graded comparison. The hierarchical model is the extension and is reported in §1.5. The app loads it; it adds the species level to the app's answer. It costs 0.57 points of test breed accuracy against the flat model.
 
 
@@ -131,27 +112,6 @@ That is the explanation. Where ImageNet-1k already has the breed as a class, fin
 | Pomeranian | 97.0% | 93.0% | -4.0 pt | yes |
 | Basset Hound | 92.0% | 89.0% | -3.0 pt | yes |
 | Siamese | 86.0% | 83.0% | -3.0 pt | yes |
-
-
-![Per-class accuracy change from freezing to fine-tuning. Fine-tuning is not uniformly better — the classes it hurts are part of the result.](figures/part1_per_class_delta.png)
-
-*Per-class accuracy change from freezing to fine-tuning. Fine-tuning is not uniformly better — the classes it hurts are part of the result.*
-
-
-![The breeds the frozen baseline confuses most, before and after fine-tuning.](figures/part1_confusion_crops.png)
-
-*The breeds the frozen baseline confuses most, before and after fine-tuning.*
-
-| true breed | predicted as | baseline errors | fine-tuned errors |
-| --- | --- | --- | --- |
-| American Pit Bull Terrier | Staffordshire Bull Terrier | 27 | 24 |
-| Birman | Ragdoll | 23 | 12 |
-| Egyptian Mau | Bengal | 18 | 10 |
-| Ragdoll | Birman | 16 | 11 |
-| Staffordshire Bull Terrier | American Pit Bull Terrier | 16 | 11 |
-| American Pit Bull Terrier | American Bulldog | 14 | 12 |
-| Maine Coon | Bengal | 14 | 8 |
-| British Shorthair | Russian Blue | 12 | 6 |
 
 **Limitation.** The baseline used fixed settings (standard augmentation, label smoothing 0.05), while the fine-tuned model's settings were chosen by 30 Optuna trials and use light augmentation and no label smoothing. In the search, the completed trials with light augmentation averaged 0.7 points higher validation accuracy than the completed ones with standard augmentation (92.83% against 92.11%; 9 and 4 trials). The two groups are not matched: the 4 standard trials are the search's first 4 (random, never pruned), and all used label smoothing 0.1, so this is a hint, not a controlled comparison. So part of the measured gain may come from these settings rather than from unfreezing layer4. A baseline trained with the same augmentation and label smoothing would separate the two. We did not run it.
 
@@ -207,8 +167,6 @@ The explicit species head barely differs from simply mapping the predicted breed
 
 **Protocol.** In-distribution: Oxford-IIIT Pet validation (738 images) for choosing, Oxford-IIIT Pet test (3669 images) for reporting. Out-of-distribution: Places365 val subset A (1000 images) for choosing, Places365 val subset B (1000 images) and Flowers102 test (500 images) for reporting. The threshold is set so that 95% of *validation* pet photos are accepted. the 20 personal photos are reported qualitatively only and never influenced the score choice or the threshold. The non-pet images come from Places365 (Zhou et al., 2018) and Flowers102 (Nilsback & Zisserman, 2008).
 
-The threshold file `ood.json` changed after the Part 2 evaluation (between the last two freeze records). The current file takes an actual validation score as the threshold (`method="lower"`). The regeneration also re-scored the 20 personal photos; the script scores them only after the score and threshold are fixed.
-
 *Why these five scores, and why the softmax one is the weakest.* A softmax throws away the overall magnitude of the logits: it is invariant to adding a constant to all of them and, more importantly, a confidently-wrong input can produce one large logit relative to the others and so a high maximum probability (the maximum softmax probability, MSP; Hendrycks & Gimpel, 2017). The quantity that actually distinguishes "this looks like something I was trained on" is the *size* of the evidence, not its distribution across classes. Max-logit (Hendrycks et al., 2022) keeps that magnitude directly; the negative energy `logsumexp(logits)` keeps it in a smoother form: it is the log of the unnormalised density a softmax classifier implicitly assigns to the input, so up to a constant (the log normaliser) it ranks inputs by that density (Liu et al., 2020). That is why it is a principled out-of-distribution score rather than a heuristic. The two hierarchy-based scores are included because the species head gives a second, coarser opinion: if an image is not even confidently a cat or a dog, the breed prediction deserves less trust.
 
 | rejection score | AUROC (selection) | threshold | TPR | FPR |
@@ -248,11 +206,6 @@ Finally, a qualitative check that never influenced any choice: the 20 personal p
 The dog is accepted and classified; the cat is rejected, missing the threshold by 0.151. That is the one real error on this set, and it is the expected kind: the photograph is dominated by a person, with the animal small and partly occluded, which is exactly the regime a classifier trained on Oxford-IIIT Pet's centred animal portraits has not seen. It also illustrates the cost of the operating point — choosing a threshold that keeps 95% of validation pet photographs (92.4% on test) necessarily rejects some cluttered ones.
 
 
-![The rejection score on the 20 personal photos against the validation-calibrated threshold (qualitative only).](figures/part1_ood_personal.png)
-
-*The rejection score on the 20 personal photos against the validation-calibrated threshold (qualitative only).*
-
-
 ## Part 2 — Generative Engine
 
 
@@ -265,62 +218,15 @@ Gatys, Ecker and Bethge's method (Gatys, Ecker & Bethge, 2016), written from scr
 * **Activations via hooks.** A frozen VGG-19 is wrapped in a module that registers a `forward_hook` on each named convolution and collects its output during a single forward pass, rather than slicing the network into pieces. One pass yields every activation the losses need, and the hooks are removable, so the same instance serves different layer configurations.
 * **Content loss.** Mean squared error between the activations of the generated image and the content photo at `conv4_2`.
 * **Style loss.** For each style layer, the Gram matrix `G = F Fᵀ / (C·H·W)` of the activations is compared by mean squared error with the painting's. The mean squared error then averages over the C×C entries of the Gram matrix. Compared with the per-layer loss in Gatys et al. (and the lecture), each layer's term here therefore carries an extra factor 4/C². So, compared with that formula, the two 512-channel layers (`conv4_1`, `conv5_1`) get 64 times less weight than `conv1_1`, which has 64 channels. We did not measure the actual per-layer loss sizes. This is part of the frozen method.
-
-  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the average co-activation of feature maps `i` and `j` over all spatial positions. Averaging over position is the key step: it discards *where* each feature fired and keeps only *how often features fire together*. What survives is a second-order summary of the texture — which strokes, edges and colours co-occur — with the layout thrown away, which is close to what we mean informally by a painter's handling. Matching Gram matrices is matching the second moments of the feature distribution, so this is a moment-matching objective between two distributions of patches rather than a comparison of two pictures. It also explains both of the method's characteristic failures: it cannot tell a painting's composition from its brushwork, so it transfers neither reliably, and because early layers respond mostly to colour and fine strokes while deep layers respond to larger forms, *which* layers are weighted decides what kind of style comes across. This is our explanation for this project's Part-2 result (§2.8).
 * **What is optimised.** Only the pixels of the generated image. Every VGG-19 parameter has `requires_grad=False` and the network stays in `eval` mode; a unit test asserts both, and another asserts that gradient reaches the input pixels.
 * **Pooling.** Max-pooling is replaced by average pooling, which Gatys et al. report gives slightly more pleasing results.
 
 
-### 2.2 Choosing the optimiser — a problem worth reporting
-
-L-BFGS is the usual choice for this method. On the development set it did something that should not happen: for some pairs, a *larger* style weight gave a *larger* final style loss. On the beach photo this is easy to see in the figure below: the L-BFGS images at 10⁶ and 10⁸ look almost like the original photo, while the one at 10⁴ has clearly taken on the painting's colours. A larger weight cannot make the objective's own style term worse, so this had to be the optimiser, not the loss.
-
-We did not log the line search, so we cannot say exactly why. The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is on average larger than Adam's (0.337 against 0.301; larger on 2 of the 3 pairs). Two features of our set-up may contribute: we run one L-BFGS iteration per step and clamp the pixels to [0, 1] after each step outside the optimiser, which invalidates L-BFGS's curvature memory. The losses we log are also those of the last loss evaluation, which for L-BFGS may be a line-search trial point rather than the final image. The two optimisers were compared directly on the same pairs, step count and resolution:
-
-| content photo | optimiser | style weight | content loss | style loss | seconds |
-| --- | --- | --- | --- | --- | --- |
-| beach | lbfgs | 10000 | 0.00378 | 1.07e-06 | 89 |
-| beach | lbfgs | 1e+06 | 0.25687 | 1.07e-05 | 43 |
-| beach | lbfgs | 1e+08 | 0.27770 | 1.31e-05 | 63 |
-| beach | adam | 10000 | 0.00472 | 8.92e-07 | 24 |
-| beach | adam | 1e+06 | 0.04547 | 7.23e-08 | 16 |
-| beach | adam | 1e+08 | 0.31756 | 4.95e-08 | 16 |
-| vineyard | lbfgs | 10000 | 0.00184 | 2.64e-07 | 80 |
-| vineyard | lbfgs | 1e+06 | 0.01560 | 1.62e-08 | 52 |
-| vineyard | lbfgs | 1e+08 | 0.28550 | 1.06e-07 | 52 |
-| vineyard | adam | 10000 | 0.00420 | 2.75e-07 | 32 |
-| vineyard | adam | 1e+06 | 0.02034 | 1.99e-08 | 32 |
-| vineyard | adam | 1e+08 | 0.20497 | 4.06e-09 | 17 |
-| church | lbfgs | 10000 | 0.00249 | 6.38e-07 | 53 |
-| church | lbfgs | 1e+06 | 0.03621 | 3.75e-08 | 98 |
-| church | lbfgs | 1e+08 | 0.44911 | 2.29e-07 | 45 |
-| church | adam | 10000 | 0.00602 | 6.49e-07 | 31 |
-| church | adam | 1e+06 | 0.04251 | 4.27e-08 | 31 |
-| church | adam | 1e+08 | 0.37923 | 6.54e-09 | 27 |
-
-* **lbfgs** — monotonic in the style weight: **no** (4 violations), 64 s per image.
-* **adam** — monotonic in the style weight: **yes** (0 violations), 25 s per image.
-
-Adam is used for the baseline because, in this set-up, its achieved style loss falls as the style weight rises, while L-BFGS's does not; L-BFGS is also slower per image here (64 s against 25 s).
-
-
-![The same pairs under both optimisers. L-BFGS loses stylisation at the largest style weight instead of gaining it.](figures/optimizer_comparison.jpg)
-
-*The same pairs under both optimisers. L-BFGS loses stylisation at the largest style weight instead of gaining it.*
-
-
-### 2.3 Tuning the baseline by visual inspection
+### 2.2 Tuning the baseline by visual inspection
 
 The development set is **6 fixed (photo, painting) pairs**. The photos are Places365 validation scenes (vineyard, river, beach, church, alley, florist), one per category, chosen with a fixed seed by `src/build_dev_content.py` (which builds 14 such photos; the other 8 were never used). They cover 6 of the 20 paintings. The development set exists so that the 20 personal photos are not used for tuning: no script in this repository trains or tunes a model or setting on them. Three choices did take them into account, and they apply equally to the baseline and the enhancement. The development categories were picked to resemble the kinds of scene in the final photos (`src/build_dev_content.py`), and 5 of the 6 development pairs use the same painting as a final photo of a similar subject. The aspect-ratio cap in `load_tensor` (the long side is at most 1.6 times the short side) was set with their 945×2048 phone format in mind (`src/nst.py`). And each final photo is paired with a painting of a related subject (`src/run_eval20.py`).
 
-One limitation of using Places365, recorded here: its validation images are distributed at 256 px, so rendering them at 384 px upsamples them slightly, while the personal photographs are 632 to 1536 px on the short side, which is the side resized to 384 (most are 945×2048 phone images), and are downsampled instead. The development images therefore carry a little less high-frequency detail than the evaluation ones.
-
 The style weight was swept over 10⁴, 10⁵, 10⁶, 10⁷, 10⁸ on 6 fixed pairs, and 10⁶ was chosen by visual inspection of the development sweep.
-
-
-![Measured effect of the style weight on the development set: similarity to the photo falls and similarity to the painting rises.](figures/part2_style_weight.png)
-
-*Measured effect of the style weight on the development set: similarity to the photo falls and similarity to the painting rises.*
 
 What the strips show (one is below; all 6 are in `reports/figures/style_grid/`): at 10⁴ and 10⁵ the photo's colours shift towards the painting's, with only a little brush texture. At 10⁶ the painting's colours and brushstrokes are clearly visible, and the scene is still easy to recognise. At 10⁷ and 10⁸ the texture takes over, and fine details, such as the church's rose window below, start to break up.
 
@@ -333,7 +239,7 @@ What the strips show (one is below; all 6 are in `reports/figures/style_grid/`):
 | --- | --- |
 | resolution | 384 px (short side resized, centre cropped) |
 | optimisation steps | 300 |
-| optimiser | adam (lr default) |
+| optimiser | Adam, learning rate 0.02 |
 | initialisation | content |
 | content layer | conv4_2 |
 | style layers | conv1_1, conv2_1, conv3_1, conv4_1, conv5_1 |
@@ -345,7 +251,7 @@ What the strips show (one is below; all 6 are in `reports/figures/style_grid/`):
 This is the single shared baseline: it is identical for every content photo and every painting.
 
 
-### 2.4 The classifier and how it improves the pipeline
+### 2.3 The classifier and how it improves the pipeline
 
 **Task.** 21-way: which of the 20 gallery paintings is this patch from, or is it a photograph.
 
@@ -380,84 +286,35 @@ The first term is the classifier asking "has this actually taken on that paintin
 A known confound, noticed after the policy was frozen and recorded in `tests/run_tests.py`: the profiles were meant to redistribute style weight across layers without changing its total, and they nearly do — uniform = 5, fine = 5.25, coarse = 5.25. Switching from `uniform` to either of the others therefore also raises the total style strength by 5%. That is small beside the 16-fold span of the multipliers, and we did not test whether it contributes to the differences reported below. It was left in place rather than breaking the freeze to fix it; the profiles should be normalised in a future version.
 
 
-### 2.5 Two things that did not work, and what replaced them
+### 2.4 Two things that did not work, and what replaced them
 
-The enhancement described above is the second design. The first one was measured on the development set before the final evaluation was run, and two parts of it failed those measurements. Both are reported because the measurements are the reason the final design looks the way it does.
+The enhancement described above is the second design. The first one was measured on the development set before the final evaluation was run, and two parts of it failed.
 
-**Failure 1: the short screening run did not predict the full run.** To keep the cost down, the first design painted each candidate for 100 of the 300 steps, ranked them, and repainted only the winner in full. That is only sound if the short run ranks candidates the way the full run would, so every candidate was painted at both budgets on all six development pairs and the two rankings compared:
+**Failure 1: cheap screening.** The first design painted each candidate for 100 of the 300 steps, ranked them, and repainted only the winner in full. On the six development pairs the short run picked the full run's winner only 52% of the time (mean over 7 values of λ, the penalty weight below). Running all 300 steps at a smaller size did no better: 21% at 192 px and 45% at 256 px. This was measured with the first objective; we did not repeat it for the final SSIM objective. The screening stage was removed, and every candidate is now painted at the full settings.
 
-| λ in the ranking objective | rank correlation, short vs full | worst pair | same winner chosen |
-| --- | --- | --- | --- |
-| 0.0 | 0.903 | 0.667 | 67% |
-| 0.25 | 0.769 | 0.267 | 33% |
-| 0.5 | 0.783 | 0.483 | 50% |
-| 1.0 | 0.839 | 0.733 | 17% |
-| 2.0 | 0.919 | 0.800 | 50% |
-| 4.0 | 0.956 | 0.817 | 67% |
-| 8.0 | 0.958 | 0.817 | 83% |
+**Failure 2: a relative content penalty.** The first objective was `log p(target) − λ · (content distance / that image's baseline content distance)`. Dividing by the image's own baseline hides how much detail was lost in absolute terms, which is the signal a per-image search needs. At 4 of the 7 λ values the search chose one style-weight multiplier for all 6 pairs, and at the other 3 it mixed only 2.
 
-The rank correlation looks reassuring, but the only thing the search actually uses is the winner, and the short run picked a different winner about half the time. A likely reason is that a larger style weight converges more slowly, so a snapshot taken a third of the way through flatters the weaker candidates (no per-step loss curves were saved to confirm this).
+**What replaced it.** The final objective uses **absolute SSIM** against the content photograph. With `J = log p(target) + μ·SSIM` and μ = 16, the search produces a genuine spread of per-image choices (3 different multipliers across the 6 pairs) and agrees with the reference picks in `reports/human_candidate_picks.json` on the style-weight multiplier on 4 of 6 development pairs, but never on the exact candidate (0 of 6). That is not significantly above chance (about 1 in 10 by luck, with a 1-in-3 chance per pair), and it comes from the same 6 development pairs, so it is not an independent check of μ. The saved files do not record how μ = 16 was chosen, and no saved script sweeps it. Recomputing the objective on the saved development runs for every whole-number μ from 0 to 32 gives exactly the same picks for μ = 16 to 20, and agreement on the multiplier of at most 2 of 6 (the chance rate) for μ = 2 to 14. With 6 development pairs this is weak support, so we state it as a limitation, not a tuned optimum.
 
-The obvious repair is to let every candidate converge but at a smaller resolution, which costs a similar number of pixel-steps (we did not time it). Gram matrices are normalised per spatial position, so in principle the style term should transfer across resolution. It does not transfer well enough:
-
-| screening scheme | mean rank correlation with the full run | mean agreement on the winner | best over λ |
-| --- | --- | --- | --- |
-| short run 100steps at 384px | 0.875 | 52% | 83% |
-| full run 300steps at 192px | 0.820 | 21% | 50% |
-| full run 300steps at 256px | 0.845 | 45% | 83% |
-
-None of the three cheap schemes picks the full run's winner reliably (measured with the first objective; we did not repeat it for the final SSIM objective), so the screening stage was removed rather than kept as a shortcut that does not stand in for what it replaces. Every candidate is now painted at the full settings, which costs about nine times the baseline and is reported as such in §2.6.
-
-**Failure 2: a content penalty relative to each image's own baseline cannot adapt per image.** The first objective was `log p(target) − λ · (content distance / that image's baseline content distance)`. Normalising by the image's own baseline was meant to make λ dimensionless, and it does — but it also divides out exactly the signal the search needs. "How much detail did this lose" becomes relative to the image rather than absolute, so the same candidate wins everywhere:
-
-| λ | Δ CLIP content similarity | Δ CLIP style similarity | distinct candidates chosen across the 6 dev pairs |
-| --- | --- | --- | --- |
-| 0.0 | -0.0145 | +0.0205 | coarsex4, finex4, uniformx4 |
-| 0.25 | -0.0084 | +0.0199 | coarsex1, finex1, uniformx4 |
-| 0.5 | +0.0088 | -0.0014 | coarsex0.25, coarsex1, finex0.25, finex1 |
-| 1.0 | +0.0233 | -0.0174 | coarsex0.25, coarsex1, finex0.25, uniformx0.25 |
-| 2.0 | +0.0383 | -0.0220 | coarsex0.25, finex0.25, uniformx0.25 |
-| 4.0 | +0.0430 | -0.0189 | coarsex0.25, finex0.25 |
-| 8.0 | +0.0430 | -0.0189 | coarsex0.25, finex0.25 |
-
-At 4 of the 7 λ values the search chose one style-weight multiplier for all 6 pairs, and at the other 3 it mixed only 2: the per-image search had nearly degenerated into a global style-weight setting. On the same 9 candidates per pair, the reference picks in `reports/human_candidate_picks.json` use 3 different multipliers. Agreement between the automatic choice (at the chosen λ = 2) and those picks was no better than chance (2 of 6 pairs on the multiplier, with a 1-in-3 chance per pair).
-
-Replacing the relative term with **absolute SSIM** against the content photograph fixes this. We expected SSIM to be comparable across images: a photograph full of fine detail should lose structural similarity faster, and so be penalised earlier. With `J = log p(target) + μ·SSIM` and μ = 16, the search produces a genuine spread of per-image choices (3 different multipliers across the 6 pairs) and agrees with the reference picks on the style-weight multiplier on 4 of 6 development pairs, but never on the exact candidate (0 of 6). That is not significantly above chance (about 1 in 10 by luck, with a 1-in-3 chance per pair), and it comes from the same 6 development pairs, so it is not an independent check of μ. The saved files do not record how μ = 16 was chosen, and no saved script sweeps it. Recomputing the objective on the saved development runs for every whole-number μ from 0 to 32 gives exactly the same picks for μ = 16 to 20, and agreement on the multiplier of at most 2 of 6 (the chance rate) for μ = 2 to 14. With 6 development pairs this is weak support, so we state it as a limitation, not a tuned optimum.
-
-One consequence for the evaluation: SSIM is now **part of the search objective**, so it can no longer serve as evidence of quality. The primary content measure in §2.6 is therefore CLIP image-to-image similarity, computed with a completely different network, and SSIM is reported only as the objective term it has become.
+One consequence for the evaluation: SSIM is now **part of the search objective**, so it can no longer serve as evidence of quality. The primary content measure in §2.5 is therefore CLIP image-to-image similarity, computed with a completely different network, and SSIM is reported only as the objective term it has become.
 
 
-![The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses at most 2 style-weight multipliers across the 6 images, and only one at 4 of the 7 λ values.](figures/part2_enhancement_failures.png)
+![Left: no cheap screening scheme reliably picks the full run's winner. Right: with the relative penalty, the search chooses at most 2 style-weight multipliers across the 6 pairs.](figures/part2_enhancement_failures.png)
 
-*The two measurements that forced the redesign. Left: no cheap screening scheme reliably picks the full run's winner. Right: with a content penalty relative to each image's own baseline, the search chooses at most 2 style-weight multipliers across the 6 images, and only one at 4 of the 7 λ values.*
-
-
-![Each marker is one of the nine candidates for one development pair. Within a pair, more painting-likeness costs structure; across pairs the whole cloud sits at a different absolute SSIM, which is the signal an absolute content term can use and a relative one divides away.](figures/part2_objective_tradeoff.png)
-
-*Each marker is one of the nine candidates for one development pair. Within a pair, more painting-likeness costs structure; across pairs the whole cloud sits at a different absolute SSIM, which is the signal an absolute content term can use and a relative one divides away.*
+*Left: no cheap screening scheme reliably picks the full run's winner. Right: with the relative penalty, the search chooses at most 2 style-weight multipliers across the 6 pairs.*
 
 
-### 2.6 Final evaluation on 20 personal photographs
+### 2.5 Final evaluation on 20 personal photographs
 
 The 20 photos are our own, used with the consent of everyone shown.
 
-**What was frozen, and when.** The baseline, the style classifier, μ and the candidate set were all fixed before this evaluation ran; `reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact involved, and `python -m src.freeze_evidence --verify` compares today's files with it. Run today, it reports the three files changed after the evaluation, explained below. The only thing that varies per image is which candidate the search picks, which is an automatic decision defined during development.
+**What was frozen, and when.** The baseline, the style classifier, μ and the candidate set were all fixed before this evaluation ran; `reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact involved, and `python -m src.freeze_evidence --verify` compares today's files with it. Run today, it reports the three files changed after the evaluation. The only thing that varies per image is which candidate the search picks, which is an automatic decision defined during development.
 
-4 freeze records exist (`FREEZE.json` is a copy of the second), and the differences between them are the point:
+Of those three files, only `src/metrics_style.py` is part of the frozen procedure, because its `ssim()` is the second term of the search objective. Its SSIM convolutions were zero-padded, which biases the local means near the border; reference implementations use a valid convolution. Corrected, and the metrics were recomputed **from the saved output images**, not re-measured from new paintings. The change moves mean SSIM by about 0.005 and moves baseline and enhanced almost identically, so no paired difference and no conclusion changes. Because the objective uses this function, the enhancement as it runs today (in the app, or if rerun) is not byte-for-byte the frozen procedure: its SSIM term now uses the unpadded version. The outputs reported here were painted before the change, with the frozen version. We kept the correction because the old code was not saved, so it could not be restored and checked against its recorded digest. This is a limitation of the freeze.
 
-* `FREEZE_before_eval_attempt1.json` — the first attempt. It painted all 20 photographs and then crashed in its own summary code on a variable renamed during the redesign in §2.5.
-* `FREEZE_before_eval.json` (also kept as `FREEZE.json`) — after that fix, and the state the reported evaluation actually ran against. Only `src/run_eval20.py` differs from the first record; every model, policy and data artefact has an identical digest.
-* `FREEZE_after_analysis.json` — after the first analysis; it records an intermediate version of `src/metrics_style.py` that was changed again in the later fixes.
-* `FREEZE_after_review_fixes.json` — the state now, after later fixes. Three files differ from the evaluation state, and one of them, `src/metrics_style.py`, is part of the frozen procedure, because its `ssim()` is the second term of the search objective:
-    * `src/run_eval20.py` — summary code only. The paired win counts were initially computed on raw differences, which scores a lower-is-better metric backwards; the fix added a table of metric directions and used it.
-    * `src/metrics_style.py` — the SSIM convolutions were zero-padded, which biases the local means near the border; reference implementations use a valid convolution. Corrected, and the metrics were recomputed **from the saved output images**, not re-measured from new paintings. The change moves mean SSIM by about 0.005 and moves baseline and enhanced almost identically, so no paired difference and no conclusion changes. Because the objective uses this function, the enhancement as it runs today (in the app, or if rerun) is not byte-for-byte the frozen procedure: its SSIM term now uses the unpadded version. The outputs reported here were painted before the change, with the frozen version. We kept the correction because the old code was not saved, so it could not be restored and checked against its recorded digest. This is a limitation of the freeze.
-    * `student/checkpoints/ood.json` — the Part-1 open-set threshold, re-derived because the quantile was interpolating between order statistics and so missed its 95% target by a hair. Part 2 does not use this file.
+The freeze records hash 14 files; they do not cover the gallery paintings, `src/models.py` or the tuning scripts, and they carry no git commit, so they show the state of those 14 files at each moment, not what happened before. Diffing the records confirms that the style policy, the style classifier, `src/nst.py`, `src/enhance.py`, the development-set results and the evaluation photo manifest have identical digests before and after. The outputs reported here were produced by the frozen procedure. Of the code the enhancement itself runs, only `src/metrics_style.py` has changed since (above).
 
-The records hash 14 files; they do not cover the gallery paintings, `src/models.py` or the tuning scripts, and they carry no git commit, so they show the state of those 14 files at each moment, not what happened before. Diffing the records confirms that the style policy, the style classifier, `src/nst.py`, `src/enhance.py`, the development-set results and the evaluation photo manifest have identical digests before and after. The outputs reported here were produced by the frozen procedure. Of the code the enhancement itself runs, only `src/metrics_style.py` has changed since (above).
-
-The script now writes each pair's result to `reports/eval20_pairs/` as it finishes, so a failure in aggregation can no longer discard an hour and a half of painting.
-
-**Content.** 20 personal photographs that were not used to train or tune any model or setting (see §2.3 for the choices they did influence). **Paintings.** 11 different paintings across the set (the assignment asks for at least 5). **Both methods** ran at the same resolution (384 px) and the same final step count (300).
+**Content.** 20 personal photographs that were not used to train or tune any model or setting (see §2.2 for the choices they did influence). **Paintings.** 11 different paintings across the set (the assignment asks for at least 5). **Both methods** ran at the same resolution (384 px) and the same final step count (300).
 
 **Metrics.** The two quantities the search optimises — the classifier probability and SSIM — are **not** used as evidence of quality. They are reported once, labelled as the objective. Quality is measured with quantities the search never sees. Two are treated as primary:
 
@@ -481,11 +338,6 @@ The rest are secondary, and are reported with that status because seven metrics 
 
 "Better on" counts the photographs where the enhancement moved the metric in the direction that metric calls better, so a lower-is-better metric cannot be scored backwards. The last four rows are the artefact ratio, the style-transfer loop's own two losses, and the classifier probability the search maximises. None is a quality measure, so they are shown without a win count. SSIM, the search's other term, has a sign test like the quality metrics and so gets a win count, but it is labelled as the objective and is not used as evidence.
 
-
-![Paired comparison on all 20 photographs. Each grey line is one photograph.](figures/part2_eval20_metrics.png)
-
-*Paired comparison on all 20 photographs. Each grey line is one photograph.*
-
 **Extra computation.** The baseline takes 25.0 s per image and the enhancement 224.5 s, a factor of **9.0×**. That is the cost of painting all 9 candidates at the full 300 steps and returning the best, with no screening stage. Painting the whole evaluation set took 83 minutes on mps — Apple M3 Pro (36 GiB unified memory) (the summary was later recomputed from the saved per-pair results, so this figure is the painting cost, not one process's wall clock).
 
 | candidate chosen | images |
@@ -497,22 +349,10 @@ The rest are secondary, and are reported with that status because seven metrics 
 | uniformx4 | 1 |
 | finex1 | 1 |
 
-The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.5 — but it says nothing about whether the choices were *good* ones, which is what §2.6's metrics and §2.8 address. On 17 of the 20 it picked the same layer profile (`coarse`), and that concentration is our main explanation for the result (§2.8).
+The search does vary its answer: it used 6 of the nine candidates across the twenty photographs, spanning all three style-weight multipliers. That rules out the failure mode where a per-image search collapses to one fixed setting — the thing that killed the first objective in §2.4 — but it says nothing about whether the choices were *good* ones, which is what §2.5's metrics and §2.6 address. On 17 of the 20 it picked the same layer profile (`coarse`), and that concentration is our main explanation for the result (§2.6).
 
 
-![Which candidate the search chose.](figures/part2_candidate_choices.png)
-
-*Which candidate the search chose.*
-
-
-### 2.7 A weakness of the method: painted frames
-
-One weakness is worth singling out because it is a property of the method rather than of the implementation. A Gram matrix is a global statistic over a layer's activations: it has no notion of where in the picture something happened. Several gallery images include the painting's frame or a painted border in the digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and `seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels contribute to the style statistics exactly as the brushwork does, so some of the border's colour can be carried into the stylised output. We did not measure this effect; the photographs paired with the Fishing painting are pairs 04 and 07 in the appendix.
-
-This was left in rather than patched, because the gallery is the one the application ships with and the pipeline was already frozen; the fix for a future version is to crop a small uniform border from every gallery image before computing style statistics, which costs nothing and removes the frame from the statistics without touching the brushwork.
-
-
-### 2.8 Discussion — what the enhancement actually achieved
+### 2.6 Discussion — what the enhancement actually achieved
 
 **The enhancement is a measured trade-off, not an improvement.** It keeps slightly more of the photograph's edges (not significant after correction) and makes the palette significantly less faithful to the painting, at nine times the computation. On the two measures chosen in advance to judge it, that means no gain on content and a significant loss on style.
 
@@ -541,9 +381,9 @@ One observation fits this explanation. The colour distance improved on exactly 2
 
 **Why the search's own numbers are not reported as the result.** SSIM, one of the two terms, does rise (better on 15 of 20). The other, the classifier's probability of the target painting, does not: its mean falls slightly (0.166 to 0.159) and it is higher for the enhanced output on only 10 of 20 photos. The objective improved because SSIM rose, not because the classifier became more confident. Reporting the objective's numbers as evidence of better style transfer is exactly what the assignment warns against, and on the independent measures the claim does not survive. The enhancement is therefore reported as a negative result with a proposed cause rather than as a win.
 
-**Extra computation for that result.** 225 s per image against 25 s, a factor of 9.0. Nine full style transfers per image is the price of removing the screening stage once it was found not to predict the full run; a cheaper variant would need a screening scheme that actually transfers, which §2.5 shows none of the obvious ones do.
+**Extra computation for that result.** 225 s per image against 25 s, a factor of 9.0. Nine full style transfers per image is the price of removing the screening stage once it was found not to predict the full run; a cheaper variant would need a screening scheme that actually transfers, which §2.4 shows none of the obvious ones do.
 
-**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is implemented from scratch and covered by unit tests (Part 4), the optimiser investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point.
+**What survives.** The parts that can be checked independently of the objective do work: the style transfer itself is implemented from scratch and covered by unit tests, the freeze held for the evaluation run, and the search varies its answer per image instead of collapsing to one setting. What does not work is the thing being measured — the objective's balance point.
 
 
 ## Part 3 — Feature B, the Semantic Curator
@@ -557,7 +397,7 @@ What Part 3 reused and what it built is listed in "What we reused and what we bu
 
 The user describes the look they want — "short, visible brushstrokes and warm colours" — and the application ranks the 20 paintings by how well they match, so a painting can be found by description instead of by browsing. Retrieval uses a pretrained CLIP dual-encoder (Radford et al., 2021), `ViT-B-32-quickgelu` with the OpenAI weights through `open_clip` (Ilharco et al., 2021), which is never fine-tuned.
 
-**Evaluation data.** Sixty queries, each with graded relevance judgments over the twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 otherwise. According to `eval/feature_b_queries.json`, the judgments were written from the paintings themselves: the `dev` and `test` queries before any retrieval model was run, and the 20 `final` queries later, after the first run (see §3.3), with no model output visible. A judgment written after seeing a ranking could be pulled towards it, so the evaluation is only as clean as that record. One caveat belongs here rather than buried later: the queries and the paintings' curator tags may share vocabulary. That matters for one component of the improvement and is measured in §3.5.
+**Evaluation data.** Sixty queries, each with graded relevance judgments over the twenty paintings: 2 for clearly what the query asks for, 1 for a partial match, 0 otherwise. According to `eval/feature_b_queries.json`, the judgments were written from the paintings themselves: the `dev` and `test` queries before any retrieval model was run, and the 20 `final` queries later, after the first run (see §3.3), with no model output visible. A judgment written after seeing a ranking could be pulled towards it, so the evaluation is only as clean as that record. One caveat belongs here rather than buried later: the queries and the paintings' curator tags may share vocabulary. That matters for one component of the improvement.
 
 | split | queries | role |
 | --- | --- | --- |
@@ -629,11 +469,6 @@ Both held-out splits are reported below. The `test` split is reported for transp
 
 P@5 cannot reach 1, because no held-out query has more than 4 relevant paintings; the best possible P@5 is 0.550 on `test` and 0.470 on `final`.
 
-
-![Held-out comparison on both splits.](figures/part3_heldout.png)
-
-*Held-out comparison on both splits.*
-
 **Do the two splits disagree?** On the first split the difference is -0.0122 and on the clean split 0.0606. Both nDCG@5 intervals include zero, and the difference between the two splits' gains (+0.073, 95% CI [-0.031, +0.177]) is itself not resolved. The two splits also differ in baseline difficulty (0.7910 versus 0.7232). Each difference is therefore compared only against its own split's baseline, and the apparent disagreement between the two splits is consistent with sampling noise at twenty queries each. The reading the data supports is **not** "the improvement works on one split and not the other" but "the effect is positive on average and too small to resolve at this sample size". Of the 10 intervals in the two tables, only AP on the `final` split excludes zero; nDCG@5 was the metric fixed for selection in advance, and with 10 intervals one such result is not unexpected.
 
 On the `final` split, each candidate against raw CLIP. For discussion only; nothing was selected from this table:
@@ -646,21 +481,7 @@ On the `final` split, each candidate against raw CLIP. For discussion only; noth
 | diagonal_head_512 | 0.7154 | -0.0078 | [-0.0955, +0.0763] |
 
 
-### 3.5 Testing the tag blend for a confound
-
-The saved files do not record whether the gallery tags were in view when the queries were written, so the tag blend could be rewarded for sharing vocabulary with the tags rather than for better retrieval. Rather than note that as a caveat and move on, each held-out split's queries were partitioned by whether a query shares a content word with any tag of its own relevant paintings:
-
-| split | query group | queries | raw CLIP | improved | Δ nDCG@5 |
-| --- | --- | --- | --- | --- | --- |
-| `final` | shares a tag word | 11 | 0.6552 | 0.7739 | +0.1187 |
-| `final` | no shared tag word | 9 | 0.8063 | 0.7959 | -0.0104 |
-| `test` | shares a tag word | 16 | 0.7854 | 0.7780 | -0.0074 |
-| `test` | no shared tag word | 4 | 0.8131 | 0.7817 | -0.0314 |
-
-On the `final` split the gain is **+0.1187** on queries that share a tag word and **-0.0104** on queries that do not. This split does not isolate the tag blend. Prompt ensembling alone, which never sees the tags, shows the same pattern on the same queries (+0.0691 against -0.0172). The tag blend's own step on top of ensembling is +0.0495 on tag-word queries and +0.0068 on the others, which fits the lexical-overlap concern. But the two groups also differ in difficulty: raw CLIP scores 0.6552 on the tag-word queries and 0.8063 on the others. Split at raw CLIP's median instead (harder half first), ensembling gains +0.0659 against -0.0053, and the tag blend's own step +0.0582 against +0.0023. On the `test` split the chosen configuration shows no gain in either group (-0.0074, n = 16; -0.0314, n = 4). With twenty queries per split, the data cannot tell a lexical-overlap effect from a difficulty effect, and for neither component does the 95% interval of its overall gain exclude zero (§3.4). The frozen configuration was not changed in response to this analysis. A future version should either drop the tag blend or validate it against judgments written without the tags in view.
-
-
-### 3.6 Successes, failures and limitations
+### 3.5 Successes, failures and limitations
 
 **Successes.** Raw CLIP is already strong on queries about concrete subject matter. 8 of the 40 held-out queries get a perfect nDCG@5 of 1.000 from raw CLIP, for example "flowers arranged in a vase on a table" and "a small boat on calm water". The improved configuration's largest gains are on "stylised human figures with simplified faces" (0.434 → 0.852) and "pink and lilac colours" (0.247 → 0.639).
 
@@ -686,37 +507,12 @@ The UI is the file supplied with the assignment, unmodified. All inference lives
 
 **Integration notes.** Models load lazily, so the first screen draws immediately and a tab only pays for the models it needs — loading VGG-19, CLIP and two ResNets at import time made startup unpleasant. The engine declares `style_policy['enhancement']['uses_search'] = True`, which is what makes the sidebar show a trials control and pass `trials=` through. Because the UI hands `generate` the painting's *title* rather than its filename, the engine maps titles back to gallery filenames, and falls back to the baseline when a painting is not one the style classifier knows.
 
-**Tests.** `tests/run_tests.py` covers the mathematics (Gram matrices, ranking metrics, the image metrics, the open-set statistics), the style-transfer implementation (hooks fire, the backbone stays frozen, gradient reaches the pixels, losses fall, a zero style weight leaves the photo alone, repeat runs match), the data discipline (splits disjoint, duplicate groups intact, a SHA-1 check that the development and evaluation photos share no file, and a file-path check against a 40-photo sample of the style classifier's photo sources; that last check cannot detect a copied or resized photo, so it is not proof that the 20 photos are absent from every training source), the engine's API contract, and the Streamlit app driven headlessly end to end. `tests/smoke_mps.py` separately checks every MPS-dependent operation.
-
 
 ## Visual appendix
 
 For each of the 20 final content photographs: the content image, the style reference, the baseline output and the classifier-enhanced output, side by side and at the same resolution.
 
-| # | content photo | style reference | candidate chosen | Δ CLIP content | Δ colour distance |
-| --- | --- | --- | --- | --- | --- |
-| 01 | content_01 | vangogh-poets-garden.jpg | coarsex4 | -0.0204 | +0.0351 |
-| 02 | content_02 | cezanne-bay-of-marseille.jpg | coarsex0.25 | -0.0056 | +0.0162 |
-| 03 | content_03 | vangogh-moulin-de-blute-fin.jpg | coarsex1 | +0.0610 | +0.0230 |
-| 04 | content_04 | vangogh-fishing-in-spring.jpg | coarsex0.25 | -0.0130 | +0.0362 |
-| 05 | content_05 | cross-beach-at-cabasson.jpg | coarsex0.25 | +0.0554 | +0.0788 |
-| 06 | content_06 | signac-les-andelys.jpg | coarsex0.25 | +0.0173 | +0.0361 |
-| 07 | content_07 | vangogh-fishing-in-spring.jpg | coarsex0.25 | +0.0446 | +0.0343 |
-| 08 | content_08 | cezanne-bay-of-marseille.jpg | coarsex0.25 | +0.1229 | +0.0218 |
-| 09 | content_09 | redon-still-life-with-flowers.jpg | coarsex1 | -0.0287 | +0.0086 |
-| 10 | content_10 | seurat-grande-jatte.jpg | coarsex4 | -0.1016 | +0.0237 |
-| 11 | content_11 | vangogh-moulin-de-blute-fin.jpg | finex0.25 | +0.0200 | -0.0015 |
-| 12 | content_12 | vangogh-la-berceuse.jpg | uniformx4 | -0.0064 | +0.0022 |
-| 13 | content_13 | seurat-grande-jatte.jpg | coarsex4 | -0.0477 | +0.0197 |
-| 14 | content_14 | vangogh-self-portrait-1887.jpg | coarsex0.25 | +0.0676 | +0.0277 |
-| 15 | content_15 | cross-beach-at-cabasson.jpg | finex1 | +0.0073 | -0.0015 |
-| 16 | content_16 | vangogh-la-berceuse.jpg | coarsex1 | -0.0130 | +0.0071 |
-| 17 | content_17 | vangogh-la-berceuse.jpg | coarsex4 | -0.0194 | +0.0281 |
-| 18 | content_18 | gauguin-te-raau-rahi.jpg | coarsex0.25 | +0.0747 | +0.0097 |
-| 19 | content_19 | vangogh-self-portrait-1887.jpg | coarsex4 | -0.0940 | +0.0212 |
-| 20 | content_20 | vangogh-self-portrait-1887.jpg | coarsex1 | +0.0291 | +0.0215 |
-
-Positive Δ CLIP content is better; positive Δ colour distance is worse. Both columns are the enhancement minus the baseline, so the table is the per-image detail behind the summary in §2.6.
+Positive Δ CLIP content is better; positive Δ colour distance is worse. Each Δ is the enhancement minus the baseline.
 
 The short note at the end of each caption is chosen by a fixed rule from these two numbers, not by looking at the images. In order: *better on both primary measures* if Δ CLIP content is above 0 and Δ colour distance below 0; *the trade-off* if Δ CLIP content is above 0.02 and Δ colour distance above 0; *worse on content* if Δ CLIP content is below −0.02; *content within ±0.02, worse on colour* if Δ CLIP content is within ±0.02 and Δ colour distance above 0; otherwise *content within ±0.02, colour not worse*.
 
