@@ -25,12 +25,16 @@ doc = br.Doc()
 br.part2(doc)
 text = " ".join("\n".join(doc.parts).split())
 check("external code review" not in text, "no 'external code review' phrase")
-check(f"{n_distinct} freeze records exist (`FREEZE.json` is a copy of the second)" in text, f"{n_distinct} records (recomputed)")
-check("`FREEZE_after_analysis.json` — after the first analysis" in text, "FREEZE_after_analysis.json has a bullet")
-check("one of them, `src/metrics_style.py`, is part of the frozen procedure" in text
+# cut 18 Dec: not required by the brief. The record-by-record history (the first attempt, the
+# after-analysis record, the run_eval20.py and ood.json bullets) is gone; the metrics_style.py
+# limitation and the coverage caveat stay.
+check(f"{n_distinct} freeze records exist" not in text and "FREEZE_before_eval_attempt1.json" not in text,
+      f"the {n_distinct}-record history is gone")
+check("`FREEZE_after_analysis.json` — after the first analysis" not in text, "the FREEZE_after_analysis.json bullet is gone")
+check("Of those three files, only `src/metrics_style.py` is part of the frozen procedure" in text
       and "none of them is part of the frozen procedure" not in text, "metrics_style.py named as part of the frozen procedure")
 check("This is a limitation of the freeze." in text, "stated as a limitation")
-check(f"The records hash {n_files} files" in text and "no git commit" in text, f"{n_files} hashed files, no git commit (recomputed)")
+check(f"The freeze records hash {n_files} files" in text and "no git commit" in text, f"{n_files} hashed files, no git commit (recomputed)")
 check("only `src/metrics_style.py` has changed since" in text and "every artefact the evaluation actually depends on" not in text,
       "skeptic's corrected closing sentence")
 check("the freeze held for the evaluation run" in text and "freeze discipline held" not in text, "§2.9 wording")

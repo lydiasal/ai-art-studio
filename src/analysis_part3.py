@@ -16,7 +16,7 @@ Two questions a sceptical reader asks, answered with data rather than prose.
    genuine retrieval. Each held-out query is therefore partitioned by whether it
    shares a content word with any tag of its own relevant paintings, and the
    improvement is reported separately on each part. The partition does not isolate
-   the tag blend by itself; see the per-component split (report §3.5).
+   the tag blend by itself; see the per-component split (not in the report since 18 December).
 
 Writes reports/part3_analysis.json.
 """

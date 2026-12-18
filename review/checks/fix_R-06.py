@@ -43,7 +43,8 @@ runs_opt = {r.get("optimizer") for r in grid["runs"]} if isinstance(grid["runs"]
 doc = br.Doc()
 br.part2(doc)
 text = "\n".join(doc.parts)
-sec = " ".join(text[text.index("2.3 Tuning the baseline"):text.index("2.4 The classifier")].split())
+# cut 18 Dec: not required by the brief (May): §2.2 'Choosing the optimiser' is gone, so §2.3–2.7 are now §2.2–2.6
+sec = " ".join(text[text.index("2.2 Tuning the baseline"):text.index("2.3 The classifier")].split())
 
 check(f"The development set is **{len(pairs)} fixed (photo, painting) pairs**" in sec, f"{len(pairs)} fixed pairs")
 scenes = ", ".join(p[0].removeprefix("dev_") for p in pairs)
@@ -54,14 +55,16 @@ check(f"They cover {len({p[1] for p in pairs})} of the {gallery} paintings" in s
 check("people or animals" not in sec, "unsupported 'no people or animals' sentence dropped")
 check("14 Places365 validation photographs" not in sec and "crossed with six paintings" not in sec,
       "old '14 photos x six paintings' description gone")
-check(f"are {min(short)} to {max(short)} px on the short side" in sec and nc > len(sizes) / 2
-      and f"most are {cw}×{ch} phone images" in sec, f"short side {min(short)}–{max(short)} px; {nc}/20 are {cw}×{ch}")
+# cut 18 Dec: not required by the brief (the Places365 resolution limitation paragraph)
+check(f"are {min(short)} to {max(short)} px on the short side" not in sec
+      and "One limitation of using Places365" not in sec, "the Places365 resolution paragraph is gone")
 check("several thousand" not in sec, "'several thousand pixels wide' gone")
 check("both optimisers" not in sec, "'across both optimisers' gone")
 check("worked for all of them" not in sec and "stable across" not in sec,
       "unsupported 'same style weight worked for all pairs' / 'stable across' sentence dropped")
-check("a little less high-frequency detail than the evaluation ones.\n" in "\n".join(doc.parts),
-      "the limitation paragraph now ends after the detail sentence")
+# cut 18 Dec: not required by the brief
+check("high-frequency detail than the evaluation ones" not in "\n".join(doc.parts),
+      "the limitation paragraph is gone")
 if runs_opt is not None:
     check(runs_opt <= {"adam", None}, f"the style-weight grid used only {runs_opt} (so 'both optimisers' had no evidence)")
 
@@ -81,7 +84,7 @@ check("aspect-ratio cap in `load_tensor`" in sec and f"{cw}×{ch} phone format" 
 check("before the evaluation photographs were touched" not in full
       and "before the final evaluation was run" in full, "B: first-design timing claims only 'before the final evaluation was run'")
 check("never used for training, tuning or development" not in full
-      and "not used to train or tune any model or setting (see §2.3" in full, "B: §2.6 Content line points to §2.3")
+      and "not used to train or tune any model or setting (see §2.2" in full, "B: §2.5 Content line points to §2.2")
 
 print("\nR-06 (parts A, B, C):", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

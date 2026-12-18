@@ -139,7 +139,7 @@ def sign_test_threshold(ev: dict) -> tuple[int, float]:
 
 
 def eval20_effects(ev: dict) -> dict:
-    """The three effects the introduction and §2.8 state, read from eval20_results.json."""
+    """The three effects §2.6 states, read from eval20_results.json."""
     n_tests, alpha = sign_test_threshold(ev)
     s = ev["summary"]
     out = {"n_pairs": len(ev["pairs"]), "n_tests": n_tests, "alpha": alpha,
@@ -152,27 +152,6 @@ def eval20_effects(ev: dict) -> dict:
     return out
 
 
-def eval20_headline(ev) -> str:
-    """The introduction's one-paragraph summary of the Part-2 result."""
-    if not ev:
-        return ("Its result on the held-out photographs is not produced yet "
-                "(run `python -m src.run_eval20`).")
-    e = eval20_effects(ev)
-    n = e["n_pairs"]
-    return (
-        f"The enhancement is a **trade-off rather than an improvement**. On the {n} held-out "
-        f"photographs it keeps slightly more of the photograph's edges (a secondary measure: "
-        f"better on {e['edge']['better']} of {n}, p = {e['edge']['p']:.2f}, "
-        f"{e['edge']['corrected']} after correcting for {number_word(e['n_tests'])} tests), "
-        f"shows no change on the primary content measure (better on "
-        f"{e['content']['better']} of {n}), and makes the colours "
-        f"{'significantly ' if e['colour']['corrected'] == 'significant' else ''}less like the "
-        f"painting's (better on only {e['colour']['better']} of {n}, "
-        f"p = {e['colour']['p']:.4f}), at {number_word(e['factor'])} times the computation. "
-        f"§2.8 proposes a cause in the objective's own construction."
-    )
-
-
 def part0(doc: Doc) -> None:
     doc.add(f"# AI Art Studio — Introduction to Deep Learning, final project\n")
     doc.add("Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project\n")
@@ -183,35 +162,6 @@ def part0(doc: Doc) -> None:
                             for m in cover["members"]) + "\n")
     else:
         doc.missing("the team's names (cover.json)", "create cover.json")
-    doc.h(2, "What was built")
-    env = load("eval20_results.json")
-    doc.add(
-        "Three models behind the AI Art Studio app, plugged into the assignment's "
-        "unmodified Streamlit UI through the `ArtEngine` class:\n\n"
-        "1. **Smart Subject Analyzer** — a 37-class cat and dog breed classifier on "
-        "Oxford-IIIT Pet, compared as a frozen-backbone baseline against an "
-        "Optuna-tuned fine-tuned model on the same held-out test set. The extension "
-        "combines hierarchical classification (species → breed) with **open-set "
-        "rejection**, so an uploaded photo that is not a pet is refused instead of "
-        "being given a breed.\n"
-        "2. **Generative Engine** — Gatys neural style transfer implemented from "
-        "scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual "
-        "inspection on a separate development set, and a classifier-guided "
-        "enhancement that searches a fixed candidate set per image. "
-        + eval20_headline(env) + "\n"
-        "3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the "
-        "20-painting gallery, with an improvement evaluated against raw CLIP on "
-        "held-out queries.\n"
-    )
-    device = (env or {}).get("compute", {}).get("device")
-    doc.add(
-        "Everything was trained and evaluated on a single Apple Silicon laptop using "
-        f"the PyTorch **MPS** backend{f' ({device})' if device else ''}; there was no "
-        "CUDA GPU. MPS does not support float64, so all computation is float32. Only "
-        "packages from the course environment were used, which is why the perceptual "
-        "metrics in Part 2 are implemented directly rather than taken from "
-        "`scikit-image` or `torchmetrics`.\n"
-    )
     reuse_table(doc)
 
 
@@ -300,7 +250,7 @@ def part1(doc: Doc) -> None:
         doc.missing("the dataset record", "python -m src.data_pets")
     else:
         meta = stats["meta"]
-        doc.add(f"**Source.** {meta['source']}  \n**Licence.** {meta['licence']}\n")
+        doc.add(f"**Source.** {meta['source']}\n")
         tr = stats["splits"]["train"]
         doc.add(
             "The dataset was chosen because it is fine-grained enough to leave real "
@@ -466,8 +416,6 @@ def part1(doc: Doc) -> None:
                "Training and validation curves for every Part-1 model: dashed lines are "
                "training, solid are validation. Re-plotted from the per-epoch history in "
                "the saved result files.")
-    doc.figure("part1_test_comparison.png",
-               "The graded comparison: all models on the same held-out test set of 3669 images.")
 
     if base and fine and final:
         n_val = ((stats or {}).get("splits", {}).get("val") or {}).get("n_images")
@@ -579,17 +527,6 @@ def part1(doc: Doc) -> None:
                         pct(r["finetuned_acc"]), f"{r['delta'] * 100:+.1f} pt",
                         "yes" if r["has_imagenet_class"] else "no"]
                        for r in gains + losses])
-        doc.figure("part1_per_class_delta.png",
-                   "Per-class accuracy change from freezing to fine-tuning. Fine-tuning is "
-                   "not uniformly better — the classes it hurts are part of the result.")
-        doc.figure("part1_confusion_crops.png",
-                   "The breeds the frozen baseline confuses most, before and after "
-                   "fine-tuning.")
-        conf = analysis.get("top_confusions", [])[:8]
-        if conf:
-            doc.table(["true breed", "predicted as", "baseline errors", "fine-tuned errors"],
-                      [[c["true"].replace("_", " "), c["predicted"].replace("_", " "),
-                        c["baseline_count"], c["finetuned_count"]] for c in conf])
         if optuna and base and fine:
             bc, fc = base["config"], fine["config"]
             by_aug: dict = {}
@@ -727,13 +664,6 @@ def part1(doc: Doc) -> None:
             f"and Flowers102 (Nilsback & Zisserman, 2008).\n"
         )
         doc.add(
-            "The threshold file `ood.json` changed after the Part 2 evaluation (between the "
-            "last two freeze records). The current file takes an actual validation score as "
-            "the threshold (`method=\"lower\"`). The regeneration also re-scored the 20 "
-            "personal photos; the script scores them only after the score and threshold are "
-            "fixed.\n"
-        )
-        doc.add(
             "*Why these five scores, and why the softmax one is the weakest.* A softmax "
             "throws away the overall magnitude of the logits: it is invariant to adding a "
             "constant to all of them and, more importantly, a confidently-wrong input can "
@@ -827,15 +757,11 @@ def part1(doc: Doc) -> None:
                 f"photographs ({pct(ood['heldout']['places_subset_b']['tpr'])} on test) necessarily "
                 f"rejects some cluttered ones.\n"
             )
-            doc.figure("part1_ood_personal.png",
-                       "The rejection score on the 20 personal photos against the "
-                       "validation-calibrated threshold (qualitative only).")
 
 
 def part2(doc: Doc) -> None:
     doc.h(2, "Part 2 — Generative Engine")
     grid = load("style_baseline_grid.json")
-    optcmp = load("optimizer_comparison.json")
     clf = load("style_classifier.json")
     tuning = load("enhance_tuning.json")
     ev = load("eval20_results.json")
@@ -862,21 +788,7 @@ def part2(doc: Doc) -> None:
         "term here therefore carries an extra factor 4/C². So, compared with that formula, "
         "the two 512-channel layers (`conv4_1`, `conv5_1`) get 64 times less weight than "
         "`conv1_1`, which has 64 channels. We did not measure the actual per-layer loss "
-        "sizes. This is part of the frozen method.\n\n"
-        "  *Why a Gram matrix is a reasonable description of style.* Entry `G[i,j]` is the "
-        "average co-activation of feature maps `i` and `j` over all spatial positions. "
-        "Averaging over position is the key step: it discards *where* each feature fired "
-        "and keeps only *how often features fire together*. What survives is a second-order "
-        "summary of the texture — which strokes, edges and colours co-occur — with the "
-        "layout thrown away, which is close to what we mean informally by a painter's "
-        "handling. Matching Gram matrices is matching the second moments of the "
-        "feature distribution, so this is a moment-matching objective between two "
-        "distributions of patches rather than a comparison of two pictures. It also "
-        "explains both of the method's characteristic failures: it cannot tell a painting's "
-        "composition from its brushwork, so it transfers neither reliably, and because "
-        "early layers respond mostly to colour and fine strokes while deep layers respond "
-        "to larger forms, *which* layers are weighted decides what kind of style comes "
-        "across. This is our explanation for this project's Part-2 result (§2.8).\n"
+        "sizes. This is part of the frozen method.\n"
         "* **What is optimised.** Only the pixels of the generated image. Every VGG-19 "
         "parameter has `requires_grad=False` and the network stays in `eval` mode; a unit "
         "test asserts both, and another asserts that gradient reaches the input pixels.\n"
@@ -884,66 +796,7 @@ def part2(doc: Doc) -> None:
         "report gives slightly more pleasing results.\n"
     )
 
-    doc.h(3, "2.2 Choosing the optimiser — a problem worth reporting")
-    if not optcmp:
-        doc.missing("the optimiser comparison", "python -m src.compare_optimizers")
-    else:
-        top = max(r["style_weight"] for r in optcmp["runs"])
-        top_cl = {(r["optimizer"], r["content"]): r["content_loss"] for r in optcmp["runs"] if r["style_weight"] == top}
-        top_pairs = sorted({c for _, c in top_cl}); n_lb_more = sum(top_cl["lbfgs", c] > top_cl["adam", c] for c in top_pairs)
-        lb_cl, ad_cl = (sum(top_cl[o, c] for c in top_pairs) / len(top_pairs) for o in ("lbfgs", "adam"))
-        # R-04: the pair with the most L-BFGS violations, and its weights, from the saved runs
-        viol = optcmp["verdict"]["lbfgs"]["violations"]
-        worst = max({v["content"] for v in viol}, key=lambda c: sum(v["content"] == c for v in viol)) if viol else None
-        w_from = min(v["from_weight"] for v in viol if v["content"] == worst) if viol else None
-        w_to = sorted({v["to_weight"] for v in viol if v["content"] == worst}) if viol else []
-        doc.add(
-            "L-BFGS is the usual choice for this method. "
-            "On the development set it did something that should not happen: for some pairs, "
-            "a *larger* style weight gave a *larger* final style loss. "
-            + (f"On the {worst.removeprefix('dev_')} photo this is easy to see in the figure "
-               f"below: the L-BFGS images at {' and '.join(pow10(w) for w in w_to)} look almost "
-               f"like the original photo, while the one at {pow10(w_from)} has clearly taken on "
-               f"the painting's colours. " if worst else "")
-            + "A larger "
-            "weight cannot make the objective's own style term worse, so this had to be the "
-            "optimiser, not the loss.\n\n"
-            "We did not log the line search, so we cannot say exactly why. "
-            + (f"The logged losses do not show a stall: at the largest weight L-BFGS's logged "
-               f"content loss is on average larger than Adam's ({num(lb_cl, 3)} against "
-               f"{num(ad_cl, 3)}; larger on {n_lb_more} of the {len(top_pairs)} pairs). " if lb_cl > ad_cl else
-               f"At the largest weight L-BFGS's mean logged content loss is {num(lb_cl, 3)}, "
-               f"against Adam's {num(ad_cl, 3)}. ")
-            + "Two features of our set-up may contribute: we run one L-BFGS iteration per "
-            "step and clamp the pixels to [0, 1] after each step outside the optimiser, which "
-            "invalidates L-BFGS's curvature memory. The losses we log are also those of the "
-            "last loss evaluation, which for L-BFGS may be a line-search trial point rather "
-            "than the final image. The two optimisers were compared directly on the same "
-            "pairs, step count and resolution:\n"
-        )
-        doc.table(["content photo", "optimiser", "style weight", "content loss",
-                   "style loss", "seconds"],
-                  [[r["content"].replace("dev_", ""), r["optimizer"], f"{r['style_weight']:g}",
-                    num(r["content_loss"], 5), f"{r['style_loss']:.3g}", f"{r['seconds']:.0f}"]
-                   for r in optcmp["runs"]])
-        for opt, v in optcmp["verdict"].items():
-            doc.add(f"* **{opt}** — monotonic in the style weight: "
-                    f"**{'yes' if v['monotonic_in_style_weight'] else 'no'}** "
-                    f"({len(v['violations'])} violations), "
-                    f"{v['mean_seconds_per_image']:.0f} s per image.")
-        vd = optcmp["verdict"]
-        if vd["adam"]["monotonic_in_style_weight"] and not vd["lbfgs"]["monotonic_in_style_weight"]:
-            doc.add(f"\nAdam is used for the baseline because, in this set-up, its achieved "
-                    f"style loss falls as the style weight rises, while L-BFGS's does not; "
-                    f"L-BFGS is also "
-                    f"{'slower' if vd['lbfgs']['mean_seconds_per_image'] > vd['adam']['mean_seconds_per_image'] else 'no faster'}"
-                    f" per image here ({vd['lbfgs']['mean_seconds_per_image']:.0f} s against "
-                    f"{vd['adam']['mean_seconds_per_image']:.0f} s).\n")
-        doc.figure("optimizer_comparison.jpg",
-                   "The same pairs under both optimisers. L-BFGS loses stylisation at the "
-                   "largest style weight instead of gaining it.")
-
-    doc.h(3, "2.3 Tuning the baseline by visual inspection")
+    doc.h(3, "2.2 Tuning the baseline by visual inspection")
     import ast  # the number of photos build_dev_content.py builds is read from its WANTED list
     from collections import Counter
     pairs = grid["dev_pairs"] if grid else []
@@ -953,8 +806,7 @@ def part2(doc: Doc) -> None:
     n_gallery = len(json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text()))
     sizes = [(m["width"], m["height"]) for m in
              json.loads((ROOT / "eval" / "content20_manifest.json").read_text())]
-    (common_w, common_h), n_common = Counter(sizes).most_common(1)[0]
-    short = sorted(min(wh) for wh in sizes)
+    (common_w, common_h), _ = Counter(sizes).most_common(1)[0]
     # R-06: the three choices the final photos influenced, read from the submitted code
     nst_tree = ast.parse((ROOT / "src" / "nst.py").read_text())
     load_fn = next(n for n in nst_tree.body if isinstance(n, ast.FunctionDef) and n.name == "load_tensor")
@@ -981,16 +833,6 @@ def part2(doc: Doc) -> None:
         f"mind (`src/nst.py`). And each final photo is paired with a painting of a related "
         f"subject (`src/run_eval20.py`).\n"
     )
-    doc.add(
-        "One limitation of using Places365, recorded here: its "
-        "validation images are distributed at 256 px, so rendering them at 384 px "
-        f"upsamples them slightly, while the personal photographs are {short[0]} to "
-        f"{short[-1]} px on the short side, which is the side resized to "
-        f"{policy['baseline']['size'] if policy else 'the working size'} "
-        f"({'most' if n_common > len(sizes) / 2 else 'many'} are {common_w}×{common_h} phone "
-        f"images), and are downsampled instead. The development images therefore carry "
-        f"a little less high-frequency detail than the evaluation ones.\n"
-    )
     if grid:
         weights = sorted(grid["style_weights"])
         chosen_w = policy["baseline"]["style_weight"] if policy else None
@@ -998,9 +840,6 @@ def part2(doc: Doc) -> None:
                 f"{len(grid['dev_pairs'])} fixed pairs, and "
                 f"{pow10(chosen_w) if chosen_w else 'the baseline weight'} was chosen by visual "
                 f"inspection of the development sweep.\n")
-        doc.figure("part2_style_weight.png",
-                   "Measured effect of the style weight on the development set: similarity "
-                   "to the photo falls and similarity to the painting rises.")
         lower = [w for w in weights if chosen_w and w < chosen_w]
         higher = [w for w in weights if chosen_w and w > chosen_w]
         if chosen_w in weights and lower and higher:
@@ -1026,10 +865,14 @@ def part2(doc: Doc) -> None:
         doc.missing("the visual-inspection grid", "python -m src.tune_style grid --metrics")
     if policy:
         b = policy["baseline"]
+        # lr None in the policy means nst.py's own default for Adam
+        import re
+        lr = b.get("lr") or float(re.search(r"optim\.Adam\(\[canvas\], lr=([0-9.]+) if cfg\.lr is None",
+                                            (ROOT / "src" / "nst.py").read_text()).group(1))
         doc.table(["setting", "value"],
                   [["resolution", f"{b['size']} px (short side resized, centre cropped)"],
                    ["optimisation steps", b["steps"]],
-                   ["optimiser", f"{b['optimizer']} (lr {b.get('lr') or 'default'})"],
+                   ["optimiser", f"{b['optimizer'].capitalize()}, learning rate {lr:g}"],
                    ["initialisation", b.get("init")],
                    ["content layer", b["content_layer"]],
                    ["style layers", ", ".join(b["style_layer_weights"])],
@@ -1042,7 +885,7 @@ def part2(doc: Doc) -> None:
     else:
         doc.missing("the frozen baseline", "python -m src.tune_style freeze ...")
 
-    doc.h(3, "2.4 The classifier and how it improves the pipeline")
+    doc.h(3, "2.3 The classifier and how it improves the pipeline")
     if not clf:
         doc.missing("the style classifier", "python -m src.style_classifier --epochs 6")
     else:
@@ -1144,71 +987,36 @@ def part2(doc: Doc) -> None:
                     f"version.\n"
                 )
 
-    doc.h(3, "2.5 Two things that did not work, and what replaced them")
+    doc.h(3, "2.4 Two things that did not work, and what replaced them")
     if not tuning:
         doc.missing("the enhancement tuning", "python -m src.tune_enhance render --style-weight ...")
     else:
-        screening = tuning["screening_validity"]
+        schemes = (load("screening_validation.json") or {}).get("schemes", {})
+        agree = {k: pct(v["mean_top1_agreement"], 0) for k, v in schemes.items()}
+        n_lam = len(next(iter(schemes.values()))["per_lambda"]) if schemes else 0
         doc.add(
             "The enhancement described above is the second design. The first one was "
             "measured on the development set before the final evaluation was run, and two "
-            "parts of it failed those measurements. Both are reported "
-            "because the measurements are the reason the final design looks the way it does.\n"
+            "parts of it failed.\n"
         )
         doc.add(
-            "**Failure 1: the short screening run did not predict the full run.** To keep "
-            "the cost down, the first design painted each candidate for 100 of the 300 steps, "
-            "ranked them, and repainted only the winner in full. That is only sound if the "
-            "short run ranks candidates the way the full run would, so every candidate was "
-            "painted at both budgets on all six development pairs and the two rankings "
-            "compared:\n"
+            "**Failure 1: cheap screening.** The first design painted each candidate for 100 of the 300 steps, "
+            "ranked them, and repainted only the winner in full. "
+            + (f"On the {number_word(len(tuning['pairs']))} development pairs the short run picked the "
+               f"full run's winner only {agree['short_run_100steps_at_384px']} of the time (mean over "
+               f"{n_lam} values of λ, the penalty weight below). Running all 300 steps at a smaller size did no better: "
+               f"{agree['full_run_300steps_at_192px']} at 192 px and "
+               f"{agree['full_run_300steps_at_256px']} at 256 px. This was measured with the first "
+               f"objective; we did not repeat it for the final SSIM objective. " if schemes else "")
+            + "The screening stage was removed, and every candidate is now painted at the full "
+            "settings.\n"
         )
-        doc.table(["λ in the ranking objective", "rank correlation, short vs full",
-                   "worst pair", "same winner chosen"],
-                  [[k, num(v["mean_spearman_screen_vs_full"], 3), num(v["min_spearman"], 3),
-                    pct(v["top1_agreement"], 0)] for k, v in screening.items()])
-        doc.add(
-            "The rank correlation looks reassuring, but the only thing the search actually "
-            "uses is the winner, and the short run picked a different winner about half the "
-            "time. A likely reason is that a larger style weight converges more slowly, so "
-            "a snapshot taken a third of the way through flatters the weaker candidates "
-            "(no per-step loss curves were saved to confirm this).\n"
-        )
-        screenval = load("screening_validation.json")
-        if screenval:
-            doc.add(
-                "The obvious repair is to let every candidate converge but at a smaller "
-                "resolution, which costs a similar number of pixel-steps (we did not time "
-                "it). Gram matrices are normalised per "
-                "spatial position, so in principle the style term should transfer across "
-                "resolution. It does not transfer well enough:\n"
-            )
-            doc.table(["screening scheme", "mean rank correlation with the full run",
-                       "mean agreement on the winner", "best over λ"],
-                      [[name.replace("_", " "), num(v["mean_spearman"], 3),
-                        pct(v["mean_top1_agreement"], 0),
-                        pct(max(r["top1_agreement"] for r in v["per_lambda"].values()), 0)]
-                       for name, v in screenval["schemes"].items()])
-            doc.add(
-                "None of the three cheap schemes picks the full run's winner reliably "
-                "(measured with the first objective; we did not repeat it for the final SSIM "
-                "objective), so the screening stage was removed rather than kept as a shortcut that does "
-                "not stand in for what it replaces. Every candidate is now painted at the "
-                "full settings, which costs about nine times the baseline and is reported as "
-                "such in §2.6.\n"
-            )
-        else:
-            doc.add(
-                "The screening stage was therefore removed rather than kept as a shortcut "
-                "that does not stand in for what it replaces. Every candidate is now painted "
-                "at the full settings.\n"
-            )
         sel = tuning["lambda_selection"]
         # R-03: everything the λ and μ sentences below state is computed here from submitted files.
         import math
         mult = lambda cand: cand.split("x")[1]  # noqa: E731
         dev_pairs = tuning["pairs"]
-        n_dev, n_cand = len(dev_pairs), len(dev_pairs[0]["candidates"])
+        n_dev = len(dev_pairs)
         lam_mults = {k: len({mult(c) for c in v["picks"]}) for k, v in sel.items()}
         n_one = sum(m == 1 for m in lam_mults.values())
         most_mults = max(lam_mults.values())
@@ -1218,8 +1026,6 @@ def part2(doc: Doc) -> None:
         m_chance = len(enh.get("multipliers", [])) or 3
         mu = enh.get("mu_ssim")
         keys = [p["content"] + "__" + Path(p["style"]).stem for p in dev_pairs]
-        lam_agree = sum(mult(c) == mult(ref[k]) for c, k in
-                        zip(sel[str(tuning["chosen_lambda"])]["picks"], keys)) if ref else None
 
         def ssim_picks(m):
             return [max(p["candidates"], key=lambda r: math.log(max(r["full_target_prob"], 1e-9))
@@ -1228,39 +1034,15 @@ def part2(doc: Doc) -> None:
         def agreement(picks):
             return (sum(mult(c) == mult(ref[k]) for c, k in zip(picks, keys)),
                     sum(c == ref[k] for c, k in zip(picks, keys)))
-        doc.add(
-            "**Failure 2: a content penalty relative to each image's own baseline cannot "
-            "adapt per image.** The first objective was "
-            "`log p(target) − λ · (content distance / that image's baseline content "
-            "distance)`. Normalising by the image's own baseline was meant to make λ "
-            "dimensionless, and it does — but it also divides out exactly the signal the "
-            "search needs. \"How much detail did this lose\" becomes relative to the image "
-            "rather than absolute, so the same candidate wins everywhere:\n"
-        )
-        doc.table(["λ", "Δ CLIP content similarity", "Δ CLIP style similarity",
-                   "distinct candidates chosen across the 6 dev pairs"],
-                  [[k, f"{v['delta_clip_content_vs_baseline']:+.4f}",
-                    f"{v['delta_clip_style_vs_baseline']:+.4f}",
-                    ", ".join(sorted(set(v["picks"])))] for k, v in sel.items()])
         lam_text = (
-            f"At {n_one} of the {len(sel)} λ values the search chose one style-weight "
-            f"multiplier for all {n_dev} pairs, and at the other {len(sel) - n_one} it mixed "
-            f"only {most_mults}: the per-image search had nearly degenerated into a global "
-            f"style-weight setting. ")
-        if ref:
-            lam_text += (
-                f"On the same {n_cand} candidates per pair, the reference picks in "
-                f"`reports/human_candidate_picks.json` use "
-                f"{len({mult(c) for c in ref.values()})} different multipliers. Agreement "
-                f"between the automatic "
-                f"choice (at the chosen λ = {tuning['chosen_lambda']:g}) and those picks was "
-                f"{'no better than' if lam_agree / n_dev <= 1 / m_chance else 'above'} chance "
-                f"({lam_agree} of {n_dev} pairs on the multiplier, with a 1-in-{m_chance} "
-                f"chance per pair).")
-        mu_text = ("Replacing the relative term with **absolute SSIM** against the content "
-                   "photograph fixes this. We expected SSIM to be comparable across images: a "
-                   "photograph full of fine detail should lose structural similarity faster, and "
-                   "so be penalised earlier. ")
+            f"**Failure 2: a relative content penalty.** The first objective was "
+            f"`log p(target) − λ · (content distance / that image's baseline content distance)`. "
+            f"Dividing by the image's own baseline hides how much detail was lost in absolute "
+            f"terms, which is the signal a per-image search needs. At {n_one} of the {len(sel)} λ "
+            f"values the search chose one style-weight multiplier for all {n_dev} pairs, and at "
+            f"the other {len(sel) - n_one} it mixed only {most_mults}.")
+        mu_text = ("**What replaced it.** The final objective uses **absolute SSIM** against the "
+                   "content photograph. ")
         if ref and mu is not None:
             chosen = ssim_picks(mu)
             a_mult, a_exact = agreement(chosen)
@@ -1285,7 +1067,8 @@ def part2(doc: Doc) -> None:
                 f"With `J = log p(target) + μ·SSIM` and μ = {mu:g}, the search produces a "
                 f"genuine spread of per-image choices "
                 f"({len({mult(c) for c in chosen})} different multipliers across the {n_dev} "
-                f"pairs) and agrees with the reference picks on the style-weight multiplier on "
+                f"pairs) and agrees with the reference picks in "
+                f"`reports/human_candidate_picks.json` on the style-weight multiplier on "
                 f"{a_mult} of {n_dev} development pairs, but "
                 + (f"never on the exact candidate (0 of {n_dev}). " if a_exact == 0 else
                    f"on the exact candidate on only {a_exact} of {n_dev}. ")
@@ -1305,23 +1088,16 @@ def part2(doc: Doc) -> None:
         doc.add(lam_text + "\n\n" + mu_text + "\n\n"
             + "One consequence for the evaluation: SSIM is now **part of the search "
             "objective**, so it can no longer serve as evidence of quality. The primary "
-            "content measure in §2.6 is therefore CLIP image-to-image similarity, computed "
+            "content measure in §2.5 is therefore CLIP image-to-image similarity, computed "
             "with a completely different network, and SSIM is reported only as the objective "
             "term it has become.\n"
         )
         doc.figure("part2_enhancement_failures.png",
-                   "The two measurements that forced the redesign. Left: no cheap screening "
-                   "scheme reliably picks the full run's winner. Right: with a content "
-                   f"penalty relative to each image's own baseline, the search chooses at "
-                   f"most {most_mults} style-weight multipliers across the {n_dev} images, and "
-                   f"only one at {n_one} of the {len(sel)} λ values.")
-        doc.figure("part2_objective_tradeoff.png",
-                   "Each marker is one of the nine candidates for one development pair. "
-                   "Within a pair, more painting-likeness costs structure; across pairs the "
-                   "whole cloud sits at a different absolute SSIM, which is the signal an "
-                   "absolute content term can use and a relative one divides away.")
+                   f"Left: no cheap screening scheme reliably picks the full "
+                   f"run's winner. Right: with the relative penalty, the search chooses at most "
+                   f"{most_mults} style-weight multipliers across the {n_dev} pairs.")
 
-    doc.h(3, "2.6 Final evaluation on 20 personal photographs")
+    doc.h(3, "2.5 Final evaluation on 20 personal photographs")
     n_photos = len(json.loads((ROOT / "eval" / "content20_manifest.json").read_text()))
     doc.add(f"The {n_photos} photos are our own, used with the consent of everyone shown.\n")
     if not ev:
@@ -1329,40 +1105,19 @@ def part2(doc: Doc) -> None:
         return
     proto = ev["protocol"]
     comp = ev["compute"]
-    # R-13: the freeze records, read from reports/FREEZE*.json
-    freeze = {name: load(name) or {} for name in
-              ("FREEZE_before_eval_attempt1.json", "FREEZE_before_eval.json",
-               "FREEZE_after_analysis.json", "FREEZE_after_review_fixes.json")}
-    n_frozen_files = len(freeze["FREEZE_before_eval.json"].get("files", {}))
+    # R-13: the freeze record the evaluation ran against, read from reports/FREEZE_before_eval.json
+    n_frozen_files = len((load("FREEZE_before_eval.json") or {}).get("files", {}))
     doc.add(
         f"**What was frozen, and when.** The baseline, the style classifier, μ and the "
         f"candidate set were all fixed before this evaluation ran; "
         f"`reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact "
         f"involved, and `python -m src.freeze_evidence --verify` compares today's files "
-        f"with it. Run today, it reports the three files changed after the evaluation, "
-        f"explained below. The only "
+        f"with it. Run today, it reports the three files changed after the evaluation. The only "
         f"thing that varies per image is which candidate the search picks, which is an "
         f"automatic decision defined during development.\n\n"
-        f"{len(freeze)} freeze records exist (`FREEZE.json` is a copy of the second), and "
-        f"the differences between them are the point:\n\n"
-        f"* `FREEZE_before_eval_attempt1.json` — the first attempt. It painted all 20 "
-        f"photographs and then crashed in its own summary code on a variable renamed "
-        f"during the redesign in §2.5.\n"
-        f"* `FREEZE_before_eval.json` (also kept as `FREEZE.json`) — after that fix, and "
-        f"the state the reported evaluation actually ran against. Only "
-        f"`src/run_eval20.py` differs from the first record; every model, policy and data "
-        f"artefact has an identical digest.\n"
-        f"* `FREEZE_after_analysis.json` — after the first analysis; it records an "
-        f"intermediate version of `src/metrics_style.py` that was changed again in the "
-        f"later fixes.\n"
-        f"* `FREEZE_after_review_fixes.json` — the state now, after later fixes. Three "
-        f"files differ from the evaluation state, and one of them, `src/metrics_style.py`, "
-        f"is part of the frozen procedure, because its `ssim()` is the second term of the "
-        f"search objective:\n"
-        f"    * `src/run_eval20.py` — summary code only. The paired win counts were "
-        f"initially computed on raw differences, which scores a lower-is-better metric "
-        f"backwards; the fix added a table of metric directions and used it.\n"
-        f"    * `src/metrics_style.py` — the SSIM convolutions were zero-padded, which "
+        f"Of those three files, only `src/metrics_style.py` is part of the frozen procedure, "
+        f"because its `ssim()` is the second term of the search objective. Its SSIM "
+        f"convolutions were zero-padded, which "
         f"biases the local means near the border; reference implementations use a valid "
         f"convolution. Corrected, and the metrics were recomputed **from the saved output "
         f"images**, not re-measured from new paintings. The change moves mean SSIM by about "
@@ -1372,11 +1127,8 @@ def part2(doc: Doc) -> None:
         f"frozen procedure: its SSIM term now uses the unpadded version. The outputs "
         f"reported here were painted before the change, with the frozen version. We kept "
         f"the correction because the old code was not saved, so it could not be restored "
-        f"and checked against its recorded digest. This is a limitation of the freeze.\n"
-        f"    * `student/checkpoints/ood.json` — the Part-1 open-set threshold, re-derived "
-        f"because the quantile was interpolating between order statistics and so missed its "
-        f"95% target by a hair. Part 2 does not use this file.\n\n"
-        f"The records hash {n_frozen_files} files; they do not cover the gallery paintings, "
+        f"and checked against its recorded digest. This is a limitation of the freeze.\n\n"
+        f"The freeze records hash {n_frozen_files} files; they do not cover the gallery paintings, "
         f"`src/models.py` or the tuning scripts, and they carry no git commit, so they show "
         f"the state of those {n_frozen_files} files at each moment, not what happened "
         f"before. Diffing the records confirms that the style policy, the style classifier, "
@@ -1384,11 +1136,8 @@ def part2(doc: Doc) -> None:
         f"photo manifest have identical digests before and after. The outputs reported "
         f"here were produced by the frozen procedure. Of the code the enhancement itself "
         f"runs, only `src/metrics_style.py` has changed since (above).\n\n"
-        f"The script now writes each pair's result to `reports/eval20_pairs/` as it "
-        f"finishes, so a failure in aggregation can no longer discard an hour and a half "
-        f"of painting.\n\n"
         f"**Content.** {proto['n_content']} personal photographs that were not used to "
-        f"train or tune any model or setting (see §2.3 for the choices they did "
+        f"train or tune any model or setting (see §2.2 for the choices they did "
         f"influence). **Paintings.** "
         f"{proto['n_distinct_paintings']} different paintings across the set (the assignment "
         f"asks for at least 5). **Both methods** ran at the same resolution "
@@ -1450,8 +1199,6 @@ def part2(doc: Doc) -> None:
         "other term, has a sign test like the quality metrics and so gets a win count, but "
         "it is labelled as the objective and is not used as evidence.\n"
     )
-    doc.figure("part2_eval20_metrics.png",
-               "Paired comparison on all 20 photographs. Each grey line is one photograph.")
     doc.add(
         f"**Extra computation.** The baseline takes "
         f"{comp['baseline_seconds_mean']:.1f} s per image and the enhancement "
@@ -1475,40 +1222,14 @@ def part2(doc: Doc) -> None:
         f"The search does vary its answer: it used {len(counts)} of the nine candidates "
         f"across the twenty photographs, spanning all three style-weight multipliers. That "
         f"rules out the failure mode where a per-image search collapses to one fixed "
-        f"setting — the thing that killed the first objective in §2.5 — but it says nothing "
-        f"about whether the choices were *good* ones, which is what §2.6's metrics and "
-        f"§2.8 address. On {chosen_profiles.count(top_profile)} of the "
+        f"setting — the thing that killed the first objective in §2.4 — but it says nothing "
+        f"about whether the choices were *good* ones, which is what §2.5's metrics and "
+        f"§2.6 address. On {chosen_profiles.count(top_profile)} of the "
         f"{len(chosen_profiles)} it picked the same layer profile (`{top_profile}`), and "
-        f"that concentration is our main explanation for the result (§2.8).\n"
-    )
-    doc.figure("part2_candidate_choices.png", "Which candidate the search chose.")
-
-    fishing = [r["content"].split("_")[1] for r in ev["pairs"]
-               if Path(r["style"]).name == "vangogh-fishing-in-spring.jpg"]
-    doc.h(3, "2.7 A weakness of the method: painted frames")
-    doc.add(
-        "One weakness is worth singling out because it is a property of the method rather "
-        "than of the implementation. A Gram matrix is a global statistic over a layer's "
-        "activations: it has no notion of where in the picture something happened. Several "
-        "gallery images include the painting's frame or a painted border in the "
-        "digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour "
-        "is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and "
-        "`seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels "
-        "contribute to the style statistics exactly as the brushwork does, so some of the "
-        "border's colour can be carried into the stylised output. We did not measure this "
-        "effect"
-        + (f"; the photographs paired with the Fishing painting are "
-           f"pair{'s' if len(fishing) > 1 else ''} {' and '.join(fishing)} in the appendix"
-           if fishing else "")
-        + ".\n\n"
-        "This was left in rather than patched, because the gallery is the one the "
-        "application ships with and the pipeline was already frozen; the fix for a "
-        "future version is to crop a small uniform border from every gallery image before "
-        "computing style statistics, which costs nothing and removes the frame from the "
-        "statistics without touching the brushwork.\n"
+        f"that concentration is our main explanation for the result (§2.6).\n"
     )
 
-    doc.h(3, "2.8 Discussion — what the enhancement actually achieved")
+    doc.h(3, "2.6 Discussion — what the enhancement actually achieved")
     summary = ev["summary"]
     comp = ev["compute"]
 
@@ -1678,14 +1399,13 @@ def part2(doc: Doc) -> None:
         f"image against {comp['baseline_seconds_mean']:.0f} s, a factor of "
         f"{comp['extra_cost_factor']:.1f}. Nine full style transfers per image is the price "
         f"of removing the screening stage once it was found not to predict the full run; a "
-        f"cheaper variant would need a screening scheme that actually transfers, which §2.5 "
+        f"cheaper variant would need a screening scheme that actually transfers, which §2.4 "
         f"shows none of the obvious ones do.\n"
     )
     doc.add(
         "**What survives.** The parts that can be checked independently of the objective do "
         "work: the style transfer itself is implemented from scratch and covered by unit "
-        "tests (Part 4), the optimiser "
-        "investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the "
+        "tests, the freeze held for the evaluation run, and the "
         "search varies its answer per image instead of collapsing to one setting. What does "
         "not work is the thing being measured — the objective's balance point.\n"
     )
@@ -1725,7 +1445,7 @@ def part3(doc: Doc) -> None:
         "pulled towards it, so the evaluation is only as clean as that record. One "
         "caveat belongs here rather than buried later: the queries and the paintings' "
         "curator tags may share vocabulary. "
-        "That matters for one component of the improvement and is measured in §3.5.\n"
+        "That matters for one component of the improvement.\n"
     )
     doc.table(["split", "queries", "role"],
               [["dev", setup["splits"]["dev"], "develop and select (see §3.3 for how)"],
@@ -1862,7 +1582,6 @@ def part3(doc: Doc) -> None:
             f"{max(n_rel.values())} relevant paintings; the best "
             f"possible P@5 is {num(ceiling['test'], 3)} on `test` and "
             f"{num(ceiling['final'], 3)} on `final`.\n")
-    doc.figure("part3_heldout.png", "Held-out comparison on both splits.")
 
     if an:
         cross = an.get("cross_split", {})
@@ -1910,66 +1629,8 @@ def part3(doc: Doc) -> None:
                         f"[{v['bootstrap_difference']['lo']:+.4f}, "
                         f"{v['bootstrap_difference']['hi']:+.4f}]"]
                        for k, v in comps.items()])
-        overlap = an.get("tag_overlap", {}).get("final", {})
-        if overlap:
-            doc.h(3, "3.5 Testing the tag blend for a confound")
-            doc.add(
-                "The saved files do not record whether the gallery tags were in view when the "
-                "queries were written, so the tag blend could be rewarded for sharing vocabulary with the tags "
-                "rather than for better retrieval. Rather than note that as a caveat and "
-                "move on, each held-out split's queries were partitioned by whether a query "
-                "shares a content word with any tag of its own relevant paintings:\n"
-            )
-            doc.table(["split", "query group", "queries", "raw CLIP", "improved", "Δ nDCG@5"],
-                      [[f"`{sp}`", k.replace("_", " "), v["n_queries"], num(v["baseline_ndcg_at_5"]),
-                        num(v["improved_ndcg_at_5"]),
-                        f"{v['bootstrap_difference']['mean']:+.4f}"]
-                       for sp in ("final", "test")
-                       for k, v in an.get("tag_overlap", {}).get(sp, {}).items()])
-            shares = overlap.get("shares_a_tag_word", {}).get("bootstrap_difference", {})
-            no_share = overlap.get("no_shared_tag_word", {}).get("bootstrap_difference", {})
-            comp = an.get("components_by_query_group_on_final", {})
-            tw, dif = comp.get("tag_word", {}), comp.get("difficulty", {})
-            t_over = an.get("tag_overlap", {}).get("test", {})
-            if shares and no_share and tw and dif and t_over:
-                ts, tn = tw["shares_a_tag_word"], tw["no_shared_tag_word"]
-                dh, de = dif["raw_clip_below_median"], dif["raw_clip_at_or_above_median"]
-                t_gain = [(v["bootstrap_difference"]["mean"], v["n_queries"]) for v in t_over.values()]
-                cis = [an["components_on_final_split"][c]["bootstrap_difference"]
-                       for c in ("prompt_ensemble", "ensemble_tag_blend")]
-                doc.add(
-                    f"On the `final` split the gain is **{shares['mean']:+.4f}** on queries that "
-                    f"share a tag word "
-                    f"and **{no_share['mean']:+.4f}** on queries that do not. This split does not "
-                    f"isolate the tag blend. Prompt ensembling alone, which never sees the tags, "
-                    f"shows the same pattern on the same queries "
-                    f"({ts['ensembling_minus_raw_clip']:+.4f} against "
-                    f"{tn['ensembling_minus_raw_clip']:+.4f}). The tag blend's own step on top of "
-                    f"ensembling is {ts['tag_blend_minus_ensembling']:+.4f} on tag-word queries "
-                    f"and {tn['tag_blend_minus_ensembling']:+.4f} on the others, which fits the "
-                    f"lexical-overlap concern. But the two groups also differ in difficulty: raw "
-                    f"CLIP scores {num(ts['raw_clip_ndcg_at_5'])} on the tag-word queries and "
-                    f"{num(tn['raw_clip_ndcg_at_5'])} on the others. Split at raw CLIP's median "
-                    f"instead (harder half first), ensembling gains {dh['ensembling_minus_raw_clip']:+.4f} against "
-                    f"{de['ensembling_minus_raw_clip']:+.4f}, and the tag blend's own step "
-                    f"{dh['tag_blend_minus_ensembling']:+.4f} against "
-                    f"{de['tag_blend_minus_ensembling']:+.4f}. On the `test` split the chosen "
-                    f"configuration "
-                    + ("shows no gain in either group (" if all(g <= 0 for g, _ in t_gain)
-                       else "gains ")
-                    + "; ".join(f"{g:+.4f}, n = {n}" for g, n in t_gain)
-                    + (")" if all(g <= 0 for g, _ in t_gain) else "")
-                    + ". With twenty queries per split, the data cannot tell a lexical-overlap "
-                    "effect from a difficulty effect"
-                    + (", and for neither component does the 95% interval of its overall gain "
-                       "exclude zero (§3.4)"
-                       if not any(c["excludes_zero"] for c in cis) else "")
-                    + ". The frozen configuration was not changed in response to this analysis. "
-                    "A future version should either drop the tag blend or validate it against "
-                    "judgments written without the tags in view.\n"
-                )
 
-    doc.h(3, "3.6 Successes, failures and limitations")
+    doc.h(3, "3.5 Successes, failures and limitations")
     # Every per-query number below is looked up by query id in the saved held-out rows.
     nd, split_d = {}, {}  # nd: query id -> (text, raw CLIP nDCG@5, chosen nDCG@5)
     for split in ("test", "final"):
@@ -2058,11 +1719,6 @@ def part4(doc: Doc) -> None:
                 "Generate path paints it"],
                ["Models tab", "`model_card`",
                 "names the checkpoints actually loaded and their measured scores"]])
-    # the sample size the evaluation-photo test draws, read from the test itself
-    import re
-    m = re.search(r"_photo_sources\(n_pets=(\d+), n_places=(\d+)\)",
-                  (ROOT / "tests" / "run_tests.py").read_text())
-    sample = f"a {int(m[1]) + int(m[2])}-photo sample" if m else "a small sample"
     doc.add(
         "**Integration notes.** Models load lazily, so the first screen draws immediately "
         "and a tab only pays for the models it needs — loading VGG-19, CLIP and two "
@@ -2071,18 +1727,7 @@ def part4(doc: Doc) -> None:
         "sidebar show a trials control and pass `trials=` through. Because the UI hands "
         "`generate` the painting's *title* rather than its filename, the engine maps titles "
         "back to gallery filenames, and falls back to the baseline when a painting is not "
-        "one the style classifier knows.\n\n"
-        "**Tests.** `tests/run_tests.py` covers the mathematics (Gram matrices, ranking "
-        "metrics, the image metrics, the open-set statistics), the style-transfer "
-        "implementation (hooks fire, the backbone stays frozen, gradient reaches the "
-        "pixels, losses fall, a zero style weight leaves the photo alone, repeat runs "
-        "match), the data discipline (splits disjoint, duplicate groups intact, a SHA-1 "
-        "check that the development and evaluation photos share no file, and a file-path "
-        f"check against {sample} of the style classifier's photo sources; that last check "
-        "cannot detect a copied or resized photo, so it is not proof that the 20 photos are "
-        "absent from every training source), the engine's API contract, and the "
-        "Streamlit app driven headlessly end to end. `tests/smoke_mps.py` separately "
-        "checks every MPS-dependent operation.\n"
+        "one the style classifier knows.\n"
     )
 
 
@@ -2116,17 +1761,9 @@ def appendix(doc: Doc) -> None:
         "reference, the baseline output and the classifier-enhanced output, side by side "
         "and at the same resolution.\n"
     )
-    doc.table(["#", "content photo", "style reference", "candidate chosen",
-               "Δ CLIP content", "Δ colour distance"],
-              [[r["content"].split("_")[1], r["content"], r["style"],
-                r["enhanced"]["candidate"],
-                f"{r['enhanced']['clip_content_sim'] - r['baseline']['clip_content_sim']:+.4f}",
-                f"{r['enhanced']['colour_emd_style'] - r['baseline']['colour_emd_style']:+.4f}"]
-               for r in ev["pairs"]])
     doc.add(
-        "Positive Δ CLIP content is better; positive Δ colour distance is worse. Both "
-        "columns are the enhancement minus the baseline, so the table is the per-image "
-        "detail behind the summary in §2.6.\n\n"
+        "Positive Δ CLIP content is better; positive Δ colour distance is worse. Each Δ "
+        "is the enhancement minus the baseline.\n\n"
         "The short note at the end of each caption is chosen by a fixed rule from these two "
         "numbers, not by looking at the images. In order: *better on both primary measures* "
         "if Δ CLIP content is above 0 and Δ colour distance below 0; *the trade-off* if "

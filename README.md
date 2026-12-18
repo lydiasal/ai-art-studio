@@ -150,8 +150,8 @@ improvement is compared "on held-out queries". Concretely:
   `reports/FREEZE_before_eval_attempt1.json` records a first attempt, and the
   saved results come from a later run that reused its cached paintings. The
   style-transfer baseline weight was chosen on the development photos; report
-  §2.5 states what the saved files show about the enhancement weight μ
-  (`mu_ssim`), and §2.3 lists three design choices that took the 20 photos into
+  §2.4 states what the saved files show about the enhancement weight μ
+  (`mu_ssim`), and §2.2 lists three design choices that took the 20 photos into
   account. With the real weights in
   place, `python -m src.freeze_evidence --verify` currently reports three files
   changed since `FREEZE.json` (`src/metrics_style.py`,

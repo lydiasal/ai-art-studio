@@ -23,9 +23,10 @@ with tempfile.TemporaryDirectory() as tmp:
     run = subprocess.run([sys.executable, "-m", "src.build_report"], cwd=copy, capture_output=True, text=True)
     check(run.returncode == 0, "build_report runs")
     md = (copy / "reports" / "REPORT.md").read_text() if run.returncode == 0 else ""
-    start = md.find("### 2.6 ")
-    sec = md[start:md.find("### 2.7", start)] if start >= 0 else ""
+    # cut 18 Dec: not required by the brief (May): §2.2 'Choosing the optimiser' is gone, so §2.3–2.7 are now §2.2–2.6
+    start = md.find("### 2.5 ")
+    sec = md[start:md.find("### 2.6", start)] if start >= 0 else ""
     first_para = sec.split("\n\n")[1].strip() if sec.count("\n\n") >= 1 else ""
-    check(first_para == want, "§2.6 opens with the consent sentence")
+    check(first_para == want, "§2.5 opens with the consent sentence")
     check(md.count("used with the consent of everyone shown") == 1, "the sentence appears once")
 sys.exit(0 if ok else 1)
