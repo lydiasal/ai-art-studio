@@ -71,8 +71,7 @@ g = re.search(r"### Known gaps in Part 1.*?\n---\n", guide, re.S)
 check("CODE_GUIDE.md has 'Known gaps in Part 1'", g is not None)
 # R-31 and R-44 are merged (17 Dec), so their lines are deleted, as the guide says to do;
 # R-21's code is merged but its figures wait for data/pets_splits.json, so it stays.
-check("  Known gaps lists R-21", bool(g) and "**R-21," in g.group(0))
-for rid in ("R-31", "R-44"):
+for rid in ("R-21", "R-31", "R-44"):  # all merged by 18 Dec (R-21 figures redrawn), so their lines are deleted
     check(f"  Known gaps no longer lists merged {rid}", bool(g) and f"**{rid}," not in g.group(0))
 
 # 4. the old §3.5 reading is gone

@@ -132,7 +132,7 @@ REFS = [
     ("stopped `render` (line {N} now", "src/tune_enhance.py", "EnhancementPolicy()"),
     ("Its `conclusion` string ({N})", "src/compare_optimizers.py", "stalls"),
     ("`preference_study.py:{N}` and", "src/preference_study.py", "content20"),
-    ("`build_figures.py:{N}` now plots", "src/build_figures.py", "analyzer_finetune_test_logits.pt"),
+    # (the R-21 known-gap line was deleted on 18 Dec once its figures were redrawn)
     ('| "Nothing in `src/` is imported by the running app" (line {N})', "EXPLAINER.md",
      "Nothing in `src/` is imported"),
     ('**Lines {N}, "no number in the report is typed by hand', "EXPLAINER.md",
