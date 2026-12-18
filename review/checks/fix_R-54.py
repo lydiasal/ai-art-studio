@@ -25,12 +25,16 @@ def check(cond, what):
 doc = br.Doc()
 br.part2(doc)
 text = "\n".join(doc.parts)
-sec = " ".join(text[text.index("2.1 Implementation"):text.index("2.6 Final evaluation")].split())
+sec = " ".join(text[text.index("2.1 Implementation"):text.index("2.5 Final evaluation")].split())
 
 items = [  # (old unsourced wording, new wording)
     ("which gives slightly smoother results", "which Gatys et al. report gives slightly more pleasing results"),
     ("found by a unit test after the policy was frozen",
      "noticed after the policy was frozen and recorded in `tests/run_tests.py`"),
+]
+# cut 18 Dec: not required by the brief (May): three of the five sentences went when the "two things
+# that did not work" section was shortened; neither the old nor the new wording is in the report
+gone = [
     ("The reason is mechanical: a larger style weight converges more slowly",
      "A likely reason is that a larger style weight converges more slowly"),
     ("which costs about the same", "which costs a similar number of pixel-steps (we did not time it)"),
@@ -38,7 +42,9 @@ items = [  # (old unsourced wording, new wording)
 ]
 for old, new in items:
     check(old not in sec and new in sec, f"'{old}' -> '{new}'")
-check("no per-step loss curves were saved" in sec, "says no per-step curves were saved")
+for old, new in gone:
+    check(old not in sec and new not in sec, f"cut: '{new}'")
+check("no per-step loss curves were saved" not in sec, "cut: the per-step curves remark")
 check("profiles differ in total weight" in (ROOT / "tests/run_tests.py").read_text(),
       "tests/run_tests.py does record the profile-total confound")
 

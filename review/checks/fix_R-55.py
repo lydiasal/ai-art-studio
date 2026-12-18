@@ -27,10 +27,19 @@ check("ssim" not in vs.lower(), "validate_screening.py has no SSIM term (it rank
 doc = br.Doc()
 br.part2(doc)
 text = "\n".join(doc.parts)
-sec = text[text.index("2.5 Two things that did not work"):text.index("2.6 Final evaluation")]
-check("None of the three cheap schemes picks the full run's winner reliably (measured with the first "
-      "objective; we did not repeat it for the final SSIM objective)" in sec,
-      "§2.5 says the screening result was measured with the first objective only")
+# 18 Dec: section renumbered to §2.4 and shortened (May); the caveat stays, in its shorter form
+sec = text[text.index("2.4 Two things that did not work"):text.index("2.5 Final evaluation")]
+check("This was measured with the first objective; we did not repeat it for the final SSIM objective." in sec,
+      "§2.4 says the screening result was measured with the first objective only")
+
+import json
+sv = json.loads((ROOT / "reports/screening_validation.json").read_text())["schemes"]
+a = [f"{sv[k]['mean_top1_agreement'] * 100:.0f}%" for k in
+     ("short_run_100steps_at_384px", "full_run_300steps_at_192px", "full_run_300steps_at_256px")]
+n_lam = len(sv["short_run_100steps_at_384px"]["per_lambda"])
+check(f"the full run's winner only {a[0]} of the time (mean over {n_lam} values of λ" in sec
+      and f"{a[1]} at 192 px and {a[2]} at 256 px" in sec, f"winner agreement {', '.join(a)}, from the JSON")
+check(sec.count("| --- |") == 0 and sec.count("![") == 1, "shortened: no table, one figure")
 
 print("\nR-55:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

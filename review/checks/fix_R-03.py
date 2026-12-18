@@ -46,7 +46,8 @@ with tempfile.TemporaryDirectory() as tmp:
     run = subprocess.run([sys.executable, "-m", "src.build_report"], cwd=copy, capture_output=True, text=True)
     check(run.returncode == 0, "build_report runs")
     md = (copy / "reports" / "REPORT.md").read_text() if run.returncode == 0 else ""
-    sec = md[md.find("### 2.5 "):md.find("### 2.6 ")]
+    # cut 18 Dec: not required by the brief (May): §2.2 'Choosing the optimiser' is gone, so §2.3–2.7 are now §2.2–2.6
+    sec = md[md.find("### 2.4 "):md.find("### 2.5 ")]
     sec1 = re.sub(r"\s+", " ", sec)
     check("At every λ" not in sec and "degenerated into a global style-weight setting with extra" not in sec,
           "the false 'At every λ … one multiplier' sentence is gone")

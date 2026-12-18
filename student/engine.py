@@ -238,7 +238,7 @@ class ArtEngine:
                 sblob = torch.load(self.checkpoint_dir / clf, map_location="cpu",
                                    weights_only=False)
                 acc = sblob.get("best", {}).get("val_acc")
-                clf = f"{clf} (21-way painting/photo patch classifier; val acc {acc:.1%} on a split that overlaps the training crops, see report §2.4)"
+                clf = f"{clf} (21-way painting/photo patch classifier; val acc {acc:.1%} on a split that overlaps the training crops, see report §2.3)"
             style = (
                 f"Gatys NST on VGG-19 via forward hooks — baseline: {base.get('steps')} "
                 f"{base.get('optimizer')} steps at {base.get('size')}px, content "
