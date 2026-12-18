@@ -60,3 +60,4 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | RS-02 | §2.8 cause stated as our explanation; development picks shown; search numbers described correctly; counts computed | the cause was presented as proven, the development data already showed the problem, and "the probability behaves as intended" was false | "did not surface" → coarse on 5 of 6 dev pairs, colour worse on all 5; probability 0.166 → 0.159, higher on 10 of 20 | May |
 | RS-03 | appendix caption notes from a stated rule, numbers only; §2.7 speckle and §2.8 "visually convincing" removed | the notes were visual judgements picked by a rule on two numbers | – | May |
 | R-09 | cover: IDs optional | the team's names are enough for the cover | – | May |
+| notes-1 | cover: 'Team 005: …'; the 'Submitted' and 'Built from the code on' lines removed | May's notes on the report | – | May |
