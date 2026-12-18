@@ -123,6 +123,55 @@ def read_cover():
     return cover
 
 
+NUMBER_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+
+def number_word(n: int) -> str:
+    return NUMBER_WORDS[n] if 0 <= n < len(NUMBER_WORDS) else str(n)
+
+
+def sign_test_threshold(ev: dict) -> tuple[int, float]:
+    """How many sign tests the 20-photo evaluation ran, and the 0.05 level corrected for all of
+    them (Bonferroni: 0.05 divided by the number of tests)."""
+    n_tests = sum(bool(v.get("sign_test")) for v in ev["summary"].values())
+    return n_tests, 0.05 / n_tests
+
+
+def eval20_effects(ev: dict) -> dict:
+    """The three effects the introduction and §2.8 state, read from eval20_results.json."""
+    n_tests, alpha = sign_test_threshold(ev)
+    s = ev["summary"]
+    out = {"n_pairs": len(ev["pairs"]), "n_tests": n_tests, "alpha": alpha,
+           "factor": round(ev["compute"]["extra_cost_factor"])}
+    for key, name in (("edge", "edge_iou_content"), ("content", "clip_content_sim"),
+                      ("colour", "colour_emd_style")):
+        p = s[name]["sign_test"]["p_value"]
+        out[key] = {"better": s[name]["improved_on_n_images"], "p": p,
+                    "corrected": "significant" if p < alpha else "not significant"}
+    return out
+
+
+def eval20_headline(ev) -> str:
+    """The introduction's one-paragraph summary of the Part-2 result."""
+    if not ev:
+        return ("Its result on the held-out photographs is not produced yet "
+                "(run `python -m src.run_eval20`).")
+    e = eval20_effects(ev)
+    n = e["n_pairs"]
+    return (
+        f"The enhancement is a **trade-off rather than an improvement**. On the {n} held-out "
+        f"photographs it keeps slightly more of the photograph's edges (a secondary measure: "
+        f"better on {e['edge']['better']} of {n}, p = {e['edge']['p']:.2f}, "
+        f"{e['edge']['corrected']} after correcting for {number_word(e['n_tests'])} tests), "
+        f"shows no change on the primary content measure (better on "
+        f"{e['content']['better']} of {n}), and makes the colours "
+        f"{'significantly ' if e['colour']['corrected'] == 'significant' else ''}less like the "
+        f"painting's (better on only {e['colour']['better']} of {n}, "
+        f"p = {e['colour']['p']:.4f}), at {number_word(e['factor'])} times the computation. "
+        f"§2.8 proposes a cause in the objective's own construction."
+    )
+
+
 def part0(doc: Doc) -> None:
     doc.add(f"# AI Art Studio — Introduction to Deep Learning, final project\n")
     doc.add("Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project\n")
@@ -135,6 +184,7 @@ def part0(doc: Doc) -> None:
         doc.missing("the team's names and IDs (cover.json)", "create cover.json")
     doc.add(f"*Built from the code on {date.today().isoformat()}*\n")
     doc.h(2, "What was built")
+    env = load("eval20_results.json")
     doc.add(
         "Three models behind the AI Art Studio app, plugged into the assignment's "
         "unmodified Streamlit UI through the `ArtEngine` class:\n\n"
@@ -147,16 +197,12 @@ def part0(doc: Doc) -> None:
         "2. **Generative Engine** — Gatys neural style transfer implemented from "
         "scratch with PyTorch forward hooks on VGG-19, a baseline chosen by visual "
         "inspection on a separate development set, and a classifier-guided "
-        "enhancement that searches a fixed candidate set per image. The enhancement "
-        "turns out to be a **trade-off rather than an improvement**: on the 20 held-out "
-        "photographs it significantly improves structural fidelity to the photograph and "
-        "significantly worsens colour fidelity to the painting, at nine times the "
-        "computation. §2.8 identifies the cause in the objective's own construction.\n"
+        "enhancement that searches a fixed candidate set per image. "
+        + eval20_headline(env) + "\n"
         "3. **Feature B, Semantic Curator** — CLIP text-to-painting retrieval over the "
         "20-painting gallery, with an improvement evaluated against raw CLIP on "
         "held-out queries.\n"
     )
-    env = load("eval20_results.json")
     device = (env or {}).get("compute", {}).get("device")
     doc.add(
         "Everything was trained and evaluated on a single Apple Silicon laptop using "
@@ -830,7 +876,7 @@ def part2(doc: Doc) -> None:
         "composition from its brushwork, so it transfers neither reliably, and because "
         "early layers respond mostly to colour and fine strokes while deep layers respond "
         "to larger forms, *which* layers are weighted decides what kind of style comes "
-        "across — a fact that turns out to drive this project's Part-2 result (§2.8).\n"
+        "across. This is our explanation for this project's Part-2 result (§2.8).\n"
         "* **What is optimised.** Only the pixels of the generated image. Every VGG-19 "
         "parameter has `requires_grad=False` and the network stays in `eval` mode; a unit "
         "test asserts both, and another asserts that gradient reaches the input pixels.\n"
@@ -1463,19 +1509,24 @@ def part2(doc: Doc) -> None:
                 f"{r.get('improved_on_n_images', '?')}/{len(ev['pairs'])}, "
                 f"p = {st.get('p_value', float('nan')):.4f}")
 
+    eff = eval20_effects(ev)
     doc.add(
-        "**The enhancement is a measured trade-off, not an improvement.** It makes outputs "
-        "significantly more faithful to the photograph's structure and significantly less "
-        "faithful to the painting's palette, at nine times the computation — and on the two "
-        "measures nominated in advance to judge it, that nets out to no gain on content and "
-        "a significant loss on style.\n\n"
+        f"**The enhancement is a measured trade-off, not an improvement.** It keeps slightly "
+        f"more of the photograph's edges ({eff['edge']['corrected']} after correction) and "
+        f"makes the palette {'significantly ' if eff['colour']['corrected'] == 'significant' else ''}"
+        f"less faithful to the painting, at {number_word(eff['factor'])} times the "
+        f"computation. On the two measures chosen in advance to judge it, that means no gain "
+        f"on content and a significant loss on style.\n\n"
         f"* On the primary content measure, CLIP similarity to the photograph, there is no "
         f"effect: {line('clip_content_sim')}.\n"
         f"* On the primary style measure, colour distance to the painting, the enhancement "
-        f"is **significantly worse**: {line('colour_emd_style')}.\n"
-        f"* The secondary structural measures do favour it — edge agreement with the "
-        f"photograph improves ({line('edge_iou_content')}) — and SSIM improves too, but "
-        f"SSIM is the objective's own term and so is not evidence.\n"
+        f"is **significantly worse**: {line('colour_emd_style')}. This stays "
+        f"{eff['colour']['corrected']} after the correction below.\n"
+        f"* Edge agreement with the photograph, a secondary measure, improves "
+        f"({line('edge_iou_content')}). With {number_word(eff['n_tests'])} sign tests, the "
+        f"0.05 level corrected for all of them is 0.05 / {eff['n_tests']} = "
+        f"{eff['alpha']:.4f}, so this is {eff['edge']['corrected']} after correction. SSIM "
+        f"improves too, but SSIM is the objective's own term and so is not evidence.\n"
         f"* CLIP similarity to the painting is unchanged ({line('clip_style_sim')}).\n"
     )
     import statistics as _st
