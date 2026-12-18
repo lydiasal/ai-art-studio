@@ -51,6 +51,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 - **Evidence:** at μ = 16 the development picks are coarse on 5 of 6, and colour gets worse on all 5 (`part2_SEALED_eval20_stats.py`); the report's own "4 of 6" needs these same picks, so they were computed before the freeze (part2-SEALED-second-pass.md P2S-01).
 
 #### RS-03 · The appendix captions say "visibly" and "over-stylised", but they are templates picked from two numbers
+- **Done 18 December:** no per-pair look and no overrides. The captions keep a short note chosen by the same four rules (plus the fallback), now worded from the numbers only ("better on both primary measures", "the trade-off", "worse on content by more than 0.02", "content within ±0.02, worse on colour"), and the appendix says the note is chosen by a fixed rule, not by looking at the images. §2.7 no longer claims visible speckle (says it was not measured and names pairs 04 and 07, computed); §2.8 "visually convincing" → "covered by unit tests (Part 4)". The talk-through pairs for R-29 are left to the defense work.
 - **Covers:** P2S-03
 - **Fix type:** team only
 - **Area:** report text BR `:1370–1390` (rules at `:1377–1385`), `:971–975`, `:1107`

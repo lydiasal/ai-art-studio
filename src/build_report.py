@@ -1483,18 +1483,24 @@ def part2(doc: Doc) -> None:
     )
     doc.figure("part2_candidate_choices.png", "Which candidate the search chose.")
 
-    doc.h(3, "2.7 An artefact the method cannot avoid: painted frames")
+    fishing = [r["content"].split("_")[1] for r in ev["pairs"]
+               if Path(r["style"]).name == "vangogh-fishing-in-spring.jpg"]
+    doc.h(3, "2.7 A weakness of the method: painted frames")
     doc.add(
-        "One artefact is worth singling out because it is a property of the method rather "
+        "One weakness is worth singling out because it is a property of the method rather "
         "than of the implementation. A Gram matrix is a global statistic over a layer's "
         "activations: it has no notion of where in the picture something happened. Several "
         "gallery images include the painting's frame or a painted border in the "
         "digitisation — `vangogh-fishing-in-spring.jpg` has a red border whose mean colour "
         "is roughly (152, 81, 62) against a picture centre of (117, 145, 129), and "
         "`seurat-grande-jatte.jpg` has a border Seurat painted himself. Those border pixels "
-        "contribute to the style statistics exactly as the brushwork does, so stylised "
-        "outputs acquire red speckle along their own edges, which is visible in the "
-        "appendix for the two photographs paired with the Fishing painting.\n\n"
+        "contribute to the style statistics exactly as the brushwork does, so some of the "
+        "border's colour can be carried into the stylised output. We did not measure this "
+        "effect"
+        + (f"; the photographs paired with the Fishing painting are "
+           f"pair{'s' if len(fishing) > 1 else ''} {' and '.join(fishing)} in the appendix"
+           if fishing else "")
+        + ".\n\n"
         "This was left in rather than patched, because the gallery is the one the "
         "application ships with and the pipeline was already frozen; the fix for a "
         "future version is to crop a small uniform border from every gallery image before "
@@ -1677,7 +1683,8 @@ def part2(doc: Doc) -> None:
     )
     doc.add(
         "**What survives.** The parts that can be checked independently of the objective do "
-        "work: the style transfer itself is correct and visually convincing, the optimiser "
+        "work: the style transfer itself is implemented from scratch and covered by unit "
+        "tests (Part 4), the optimiser "
         "investigation in §2.2 is a real finding, the freeze held for the evaluation run, and the "
         "search varies its answer per image instead of collapsing to one setting. What does "
         "not work is the thing being measured — the objective's balance point.\n"
@@ -2079,6 +2086,25 @@ def part4(doc: Doc) -> None:
     )
 
 
+# The appendix captions end with a short note chosen by this rule from two numbers (enhanced
+# minus baseline): the change in CLIP similarity to the photograph and the change in colour
+# distance to the painting. It is not a visual judgement of the images.
+CAPTION_CLIP_MARGIN = 0.02
+
+
+def caption_note(d_content: float, d_colour: float) -> str:
+    m = CAPTION_CLIP_MARGIN
+    if d_colour < 0 and d_content > 0:
+        return "better on both primary measures"
+    if d_content > m and d_colour > 0:
+        return "the trade-off: better on content, worse on colour"
+    if d_content < -m:
+        return f"worse on content by more than {m:g}"
+    if abs(d_content) <= m and d_colour > 0:
+        return f"content within ±{m:g}, worse on colour"
+    return f"content within ±{m:g}, colour not worse"
+
+
 def appendix(doc: Doc) -> None:
     doc.h(2, "Visual appendix")
     ev = load("eval20_results.json")
@@ -2100,27 +2126,22 @@ def appendix(doc: Doc) -> None:
     doc.add(
         "Positive Δ CLIP content is better; positive Δ colour distance is worse. Both "
         "columns are the enhancement minus the baseline, so the table is the per-image "
-        "detail behind the summary in §2.6.\n"
+        "detail behind the summary in §2.6.\n\n"
+        "The short note at the end of each caption is chosen by a fixed rule from these two "
+        "numbers, not by looking at the images. In order: *better on both primary measures* "
+        "if Δ CLIP content is above 0 and Δ colour distance below 0; *the trade-off* if "
+        f"Δ CLIP content is above {CAPTION_CLIP_MARGIN:g} and Δ colour distance above 0; "
+        f"*worse on content* if Δ CLIP content is below −{CAPTION_CLIP_MARGIN:g}; *content "
+        f"within ±{CAPTION_CLIP_MARGIN:g}, worse on colour* if Δ CLIP content is within "
+        f"±{CAPTION_CLIP_MARGIN:g} and Δ colour distance above 0; otherwise *content within "
+        f"±{CAPTION_CLIP_MARGIN:g}, colour not worse*.\n"
     )
     for i, r in enumerate(ev["pairs"], 1):
         name = f"pair_{r['content'].split('_')[1]}.jpg"
         d_content = r["enhanced"]["clip_content_sim"] - r["baseline"]["clip_content_sim"]
         d_colour = r["enhanced"]["colour_emd_style"] - r["baseline"]["colour_emd_style"]
         d_edge = r["enhanced"]["edge_iou_content"] - r["baseline"]["edge_iou_content"]
-        if d_colour < 0 and d_content > 0:
-            verdict = ("the enhancement wins on both axes here: closer to the painting's "
-                       "palette and closer to the photograph")
-        elif d_content > 0.02 and d_colour > 0:
-            verdict = ("a clear case of the trade-off — visibly more of the photograph "
-                       "survives, at a palette further from the painting")
-        elif d_content < -0.02:
-            verdict = ("the enhancement loses on content here, which is the failure mode "
-                       "to look for: the chosen candidate over-stylised this photograph")
-        elif abs(d_content) <= 0.02 and d_colour > 0:
-            verdict = ("little visible difference in content, with the palette moved away "
-                       "from the painting — the enhancement paid its cost for nothing")
-        else:
-            verdict = "the two outputs are close; the search's choice barely mattered"
+        verdict = caption_note(d_content, d_colour)
         doc.figure(f"eval20/{name}",
                    f"{i}. {r['content']} × {Path(r['style']).stem} — content, style "
                    f"reference, baseline, enhanced ({r['enhanced']['candidate']}). "
