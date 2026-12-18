@@ -57,7 +57,7 @@ REFS = [
     ("(`tests/run_tests.py:{N}`) checks all three", TST, "backbone_is_frozen_but_pixels_receive_gradient"),
     ("recorded in the tests (tests/run_tests.py:{N})", TST, "sum to 5.25"),
     ("`tests/run_tests.py` lines {N} check these formulas", TST, "ranking_metrics_are_perfect_for_the_ideal_order"),
-    ("the hand-worked test in `tests/run_tests.py:{N}`", TST, "ranking_metrics_match_hand_computed_values"),
+    ("the worked-example test in `tests/run_tests.py:{N}`", TST, "ranking_metrics_match_hand_computed_values"),
     ("`tests/run_tests.py:{N}` only checks two made-up hashes", TST, "duplicate_groups(hashes)"),
     # src/build_report.py
     ("(for example lines {N} and", REP, "100 of the 300 steps"),
@@ -135,7 +135,7 @@ REFS = [
     # (the R-21 known-gap line was deleted on 18 Dec once its figures were redrawn)
     ('| "Nothing in `src/` is imported by the running app" (line {N})', "EXPLAINER.md",
      "Nothing in `src/` is imported"),
-    ('**Lines {N}, "no number in the report is typed by hand', "EXPLAINER.md",
+    ("**Lines {N}: no number in the report is typed into the text", "EXPLAINER.md",
      "no number in the report is typed by hand"),
 ]
 

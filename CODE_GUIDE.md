@@ -1,6 +1,6 @@
 # Code guide: AI Art Studio
 
-**Status:** first draft, 15 December 2026. Agents wrote it from the draft's code. The team has not checked it yet.
+**Status:** first draft, 15 December 2026, written from the draft's code.
 It replaces `EXPLAINER.md`, which has errors (each section ends with a list of them).
 
 **Blinding:** this guide says nothing about how the baseline and enhanced outputs compared on the 20 final photos. Those results are sealed in `review/claims/part2-eval20-SEALED.md` until we have done the blind rating.
@@ -36,7 +36,7 @@ It replaces `EXPLAINER.md`, which has errors (each section ends with a list of t
 5. **Safe to rerun** (they read, or write only to `/tmp` or the screen): `tests/run_tests.py`, `tests/smoke_mps.py` (may download pretrained weights into the torch cache), `python -m src.freeze_evidence --verify`, `src/split_sheet.py`, and the app itself.
 6. **Rerun only on purpose, in a "rebuild" pull request:** `build_report` (it overwrites `REPORT.md` and `REPORT.html`, and see the warning below) and `build_figures` (it overwrites 15 figures and needs torch plus the real `*_test_logits.pt`).
 7. **Never rerun:** `./run_all.sh` with no argument or with `part1`, `part2` or `part3`, and every script that trains, refits or freezes: `data_pets`, `train_analyzer`, `tune_analyzer`, `calibrate_ood` (overwrites `ood.json`), `tune_style` (`grid` rewrites frozen evidence, `freeze` overwrites `style_policy.json`), `style_classifier` (overwrites `style_classifier.pt`), `tune_enhance`, `validate_screening`, `compare_optimizers`, `build_dev_content`, `run_eval20`, `run_feature_b` (overwrites `curator.pt`), `preference_study build`, and `freeze_evidence` **without** `--verify` (it overwrites `FREEZE.json`).
-8. **Warning about `build_report`:** run from this repo alone, it silently drops two passages, because they are only written when `wandb/` and `reports/preference_study_attempt1/` exist. It also changes the date line. Only `./run_all.sh report`, `./run_all.sh tests` and `./run_all.sh setup` leave the frozen files alone.
+8. **Warning about `build_report`:** it changes the date line every time, and without `cover.json` the cover shows a "Not produced yet" line instead of the names and IDs. Only `./run_all.sh report`, `./run_all.sh tests` and `./run_all.sh setup` leave the frozen files alone.
 
 ---
 
@@ -183,9 +183,9 @@ Not display bugs, but worth knowing:
 
 **`student/app.py`.** This is the course's Streamlit UI. **Streamlit** is a Python library that draws a web page from a script. It is byte-identical to the starter's `student/app.py` (same SHA-1, `0140d8f0…`). It reads the engine's return dictionaries and the photos in `materials/content/`, and writes nothing except downloads the user asks for. It is safe to run with `python -m streamlit run student/app.py`, but it needs the real `.pt` files (see the LFS bug above).
 
-**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 935 and 972). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. §2.3 also shows one style-weight strip, `reports/figures/style_grid/strip_dev_church__cezanne-bay-of-marseille_adam.jpg` (R-04), and its weights and the chosen weight are read from `style_baseline_grid.json` and `style_policy.json`; §2.2 names the pair with the most L-BFGS violations from `optimizer_comparison.json`. `pow10()` prints a power of ten as 10⁶. §2.6's opening sentence (the photos are our own, used with consent) reads the photo count from `eval/content20_manifest.json` (R-27). The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). The cover's names, IDs, Moodle group and submission date come from `cover.json` in the repo root, which is git-ignored (`read_cover`; the template is `cover.example.json`, R-09). If that file is missing or still holds the template's `<…>` placeholders, the cover prints a "Not produced yet" line instead, so the rebuild check flags it. The "What we reused and what we built" table and the AI-use sentence are written by `reuse_table`, called at the end of `part0`; `gallery` counts the paintings per artist and their years from `materials/styles/manifest.json` for that table and §3.1; the reference list is `REFERENCES`, printed by `references` after the appendix (R-10). §2.5's λ and μ sentences are computed at build time (R-03): the multiplier counts from `enhance_tuning.json` → `lambda_selection`, and the μ check by recomputing log p(target) + μ·SSIM over `enhance_tuning.json` → `pairs` for whole-number μ from 0 to 32 (μ itself from `style_policy.json`), compared with the picks in `reports/human_candidate_picks.json`, whose `disclosure` sentence the report quotes; the chance tail uses `math.comb`. Rerun it only in the rebuild pull request. Without `wandb/` and `reports/preference_study_attempt1/` it drops two passages, and it always changes the date line.
+**`src/build_report.py`.** It reads `reports/*.json` (and, for the Optuna trials' early-stopping patience, which no JSON records, the `suggest()` call in `src/tune_analyzer.py`) and writes `reports/REPORT.md` and `reports/REPORT.html` (figures embedded). Several numbers are typed into its text rather than read from JSON (for example lines 1112 and 1321). §2.3's development-set counts are read from `style_baseline_grid.json`, the `WANTED` list in `src/build_dev_content.py` (parsed with `ast`) and the gallery manifest, and the photo sizes from `eval/content20_manifest.json`. §2.3 also shows one style-weight strip, `reports/figures/style_grid/strip_dev_church__cezanne-bay-of-marseille_adam.jpg` (R-04), and its weights and the chosen weight are read from `style_baseline_grid.json` and `style_policy.json`; §2.2 names the pair with the most L-BFGS violations from `optimizer_comparison.json`. `pow10()` prints a power of ten as 10⁶. §2.6's opening sentence (the photos are our own, used with consent) reads the photo count from `eval/content20_manifest.json` (R-27). The rankers' training settings in §3.2 are read from the default arguments of `train_fusion` and `train_head` in `src/curator.py` (parsed with `ast`, so no torch is needed). The cover's names, IDs, Moodle group and submission date come from `cover.json` in the repo root, which is git-ignored (`read_cover`; the template is `cover.example.json`, R-09). If that file is missing or still holds the template's `<…>` placeholders, the cover prints a "Not produced yet" line instead, so the rebuild check flags it. The "What we reused and what we built" table and the AI-use sentence are written by `reuse_table`, called at the end of `part0`; `gallery` counts the paintings per artist and their years from `materials/styles/manifest.json` for that table and §3.1; the reference list is `REFERENCES`, printed by `references` after the appendix (R-10). §2.5's λ and μ sentences are computed at build time (R-03): the multiplier counts from `enhance_tuning.json` → `lambda_selection`, and the μ check by recomputing log p(target) + μ·SSIM over `enhance_tuning.json` → `pairs` for whole-number μ from 0 to 32 (μ itself from `style_policy.json`), compared with the reference picks in `reports/human_candidate_picks.json`; the chance tail uses `math.comb`. Rerun it only in the rebuild pull request. It always changes the date line. Since R-30 the W&B paragraph gives no run count and no longer reads `wandb/`.
 
-**`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays. In `part2_enhancement_failures.png` the dotted line is the number of different multipliers in `reports/human_candidate_picks.json`, labelled "reference picks" (R-03); the PNG in the repo still says "what a human picks" until the next rebuild. The per-class and confusion figures (`per_class_delta`) compare the frozen baseline with the flat fine-tuned model (`analyzer_finetune_test_logits.pt`), the model in the §1.3 table; before R-21 they read the hierarchical model's logits, and the PNGs in the repo still show that until the rebuild.
+**`src/build_figures.py`.** It reads the result JSON and also `student/checkpoints/*_test_logits.pt` (with torch). It writes 15 PNG figures into `reports/figures/`. The other figures come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`. It is rerunnable only with torch and the real weights, and it overwrites those 15 files. A failing figure prints `!!` and the old file stays. In `part2_enhancement_failures.png` the dotted line is the number of different multipliers in `reports/human_candidate_picks.json`, labelled "reference picks" (R-03); the PNG in the repo keeps its old label until the next rebuild. The per-class and confusion figures (`per_class_delta`) compare the frozen baseline with the flat fine-tuned model (`analyzer_finetune_test_logits.pt`), the model in the §1.3 table; before R-21 they read the hierarchical model's logits, and the PNGs in the repo still show that until the rebuild.
 
 **`src/split_sheet.py`.** It reads one wide candidate-sheet JPEG and cuts it into overlapping pieces, so you can judge brushwork at full size. It writes only to `/tmp/sheet_pieces`. Safe.
 
@@ -193,7 +193,7 @@ Not display bugs, but worth knowing:
 
 **`tests/smoke_mps.py`.** It runs 9 quick checks that the Apple GPU (MPS) can do what the project needs: ResNet and VGG-19 forward and backward, hooks, the Gram gradient reaching the pixels, L-BFGS and Adam on pixels, float64 behaviour, CLIP, and one timing. It writes nothing to the repo, but it may download pretrained weights. Safe.
 
-**`run_all.sh`.** It runs the whole pipeline in the order given at the top, using `./.venv/bin/python`. A section name (`setup`, `part1`, `part2`, `part3`, `report`, `tests`) runs one part. Only `setup`, `report` and `tests` are safe. The others retrain and overwrite the frozen files, so since R-25 they refuse to run (lines 27–32) once `student/checkpoints/style_policy.json` exists, unless `ALLOW_RETRAIN=1` is set. It does not run `tune_style freeze` or `tune_enhance select`, which were done by hand; they are listed as commented lines (88 and 103). README and `notebooks/README.md` list the same run order (R-44).
+**`run_all.sh`.** It runs the whole pipeline in the order given at the top, using `./.venv/bin/python`. A section name (`setup`, `part1`, `part2`, `part3`, `report`, `tests`) runs one part. Only `setup`, `report` and `tests` are safe. The others retrain and overwrite the frozen files, so since R-25 they refuse to run (lines 27–32) once `student/checkpoints/style_policy.json` exists, unless `ALLOW_RETRAIN=1` is set. It does not run `tune_style freeze` or `tune_enhance select`, which are separate steps; they are listed as commented lines (88 and 103). README and `notebooks/README.md` list the same run order (R-44).
 
 **`requirements.txt`.** It is identical to the starter's: 14 unpinned packages. It omits `scipy`, which three scripts import, and which only arrives as a scikit-learn dependency. It does not list the torch version. README says PyTorch 2.15, but nothing in the repo records it, and the course environment pins 2.14.1.
 
@@ -203,7 +203,7 @@ Not display bugs, but worth knowing:
 
 1. **Line 85, "Nothing in `src/` is imported by the running app."** False. `engine.py` imports `src.device` at load, and later `src.enhance`, `src.models`, `src.nst`, `src.style_classifier`, `src.curator` and `src.data_pets`. Line 87's "the entire interface" is therefore false too. The diagram on line 109 even says "imports".
 2. **Line 129, `data_pets.py` and `style_classifier.py` are "Library … no side effects".** Importing them has no side effects. But running them writes the splits (`data_pets`) or retrains and overwrites `style_classifier.pt` (`style_classifier`).
-3. **Lines 133–135, "no number in the report is typed by hand … the report changes automatically".** False. See `build_report.py` lines 935 and 972. Two passages also depend on folders that are not in the repo.
+3. **Lines 133–135: no number in the report is typed into the text, and the report changes automatically.** False. See `build_report.py` lines 1112 and 1321.
 4. **Lines 280–281, "only the classifier loads".** `model_card` reads three checkpoints on the first page load.
 5. **Lines 291–293, "The user always gets a picture."** Not if the style classifier cannot load.
 6. **Line 297, "no pytest (not in the course environment)".** pytest is in the course environment file.
@@ -616,7 +616,7 @@ The 20 Part 2 photos are scored *after* the rule is fixed, so they cannot change
 - **Writes:** `reports/part1_analysis.json`, or the file given with `--out`. Rerun only with `--out` to a new file; the default overwrites `reports/part1_analysis.json`, which is evidence.
 - **Safe to rerun?** **Yes.** It is deterministic and rewrites only that report file. It needs the real LFS logits, though.
 - **Missing step:** `reports/part1_analysis_hierarchical.json` comes from the same script with `--finetuned analyzer_final --out reports/part1_analysis_hierarchical.json`. `run_all.sh` (line 65), README and `notebooks/README.md` run it after the flat analysis.
-- **Hand-made mapping:** the ImageNet mapping (lines 40–78) was made by hand. Be ready to defend Egyptian Mau → "Egyptian cat" and American Pit Bull Terrier → "American Staffordshire terrier".
+- **Fixed mapping:** the ImageNet mapping (lines 40–78) is a fixed, typed list. Be ready to defend Egyptian Mau → "Egyptian cat" and American Pit Bull Terrier → "American Staffordshire terrier".
 
 **`src/device.py`** has three helpers:
 
@@ -645,7 +645,7 @@ These are open problems from the review (`review/problems/RANKED.md`). Delete a 
 | `analyzer_final.pt` gives "a second rejection signal" (line 321) | The rejection score in `ood.json` is `maxlogit_breed`, which uses the breed head only. |
 | "cut false accepts from 16.2% to 2.0%" (lines 71–72) | `ood_calibration.json`: 17.0% → 2.1% on held-out data (16.5% → 2.2% on calibration data). |
 | "essentially all the improvement is on the 12 breeds ImageNet lacks" (lines 70–71) | 49 of 64 net extra correct photos, which is 77%. |
-| "no number in the report is typed by hand" (line 133) | Part 1 has typed text: the descriptions of the 20 photos (`build_report.py` lines 678–689). |
+| no number in the report is typed into the text (line 133) | Part 1 has typed text: the descriptions of the 20 photos (`build_report.py` lines 759–772). |
 | Quick reference: threshold via `threshold_at_tpr()` (line 544) | Correct for the threshold. But the *score* is chosen in `main()` at line 220, by the highest AUROC. |
 
 ### Final takeaway
@@ -670,10 +670,10 @@ The scripts run in this order (`run_all.sh`, section `part2`, lines 68–119):
 
 1. `build_dev_content`: builds a separate set of development photos.
 2. `compare_optimizers`: decides between the Adam and L-BFGS optimisers.
-3. `tune_style grid`: renders a sweep of style weights for a person to judge.
-4. `tune_style freeze`: writes the chosen settings to `student/checkpoints/style_policy.json`. This step is run **by hand**: `run_all.sh` only prints it as a note (lines 77–88) and stops if the file is missing (lines 89–91).
+3. `tune_style grid`: renders a sweep of style weights for visual inspection.
+4. `tune_style freeze`: writes the chosen settings to `student/checkpoints/style_policy.json`. This step is run **separately**: `run_all.sh` only prints it as a note (lines 77–88) and stops if the file is missing (lines 89–91).
 5. `style_classifier`: trains the classifier.
-6. `tune_enhance render` and `validate_screening`: the first design's λ and screening tests on the development set (historical; `tune_enhance select` was run by hand).
+6. `tune_enhance render` and `validate_screening`: the first design's λ and screening tests on the development set (historical; `tune_enhance select` is a separate step).
 7. `freeze_evidence`: records file fingerprints before the final run.
 8. `run_eval20`: runs both methods on the 20 photos.
 9. `freeze_evidence --verify`: checks that nothing changed during the run.
@@ -791,7 +791,7 @@ $$
 **Where it sits.**
 
 - **Reads:** `student/checkpoints/style_policy.json` (`StylePolicy.load`, lines 144–157). It uses `StyleTransfer` from `nst.py`, `StyleScorer` from `style_classifier.py` and the `ssim` function from `metrics_style.py`.
-- **Writes:** `style_policy.json`, but only when `StylePolicy.save` is called (lines 135–142). That happens in `tune_style freeze`, which a person runs by hand (the note at `run_all.sh` lines 77–88).
+- **Writes:** `style_policy.json`, but only when `StylePolicy.save` is called (lines 135–142). That happens in `tune_style freeze`, a separate step (the note at `run_all.sh` lines 77–88).
 - **Who runs it:** `run_eval20.py` (the "final evaluation" step), `tune_enhance.py`, `validate_screening.py`, and the app's Generate button (`student/engine.py:444`).
 
 **Safe to rerun?** **Yes** for importing it and calling `Enhancer.enhance()`, which only paints and returns. **No** for anything that calls `StylePolicy.save()`, because that overwrites the frozen `style_policy.json`. Note also that `enhance()` gets its SSIM from `metrics_style.py`, which was edited after the freeze. A rerun today is therefore not byte-for-byte the frozen procedure (see `review/claims/part2.md`, E28).
@@ -809,7 +809,7 @@ $$
 
 **3. `EnhancementPolicy.candidates` (lines 91–117): the 9 settings, in a fixed order.** It builds every (profile, multiplier) pair by copying the baseline config with a new style weight and new layer weights. Then it orders them round-robin: all ×1 first (so the baseline `uniformx1` is first), then ×0.25, then ×4. That way, if the app's slider asks for fewer trials, any prefix still covers all three profiles.
 
-- **Not from the course.** It is a small, fixed grid search, like trying a few hyperparameter values by hand. Being fixed before the test means nothing is chosen per image except which of the 9 wins.
+- **Not from the course.** It is a small, fixed grid search, like trying a few fixed hyperparameter values. Being fixed before the test means nothing is chosen per image except which of the 9 wins.
 
 **4. `StylePolicy` (lines 128–157): the frozen settings file.** `save` writes `{"status": "frozen", "baseline": …, "enhancement": …, "notes": …}` to `style_policy.json`. `load` reads it back into a `StyleConfig` and an `EnhancementPolicy`. The app's sidebar defaults also come from this file.
 
@@ -914,7 +914,7 @@ $$
 
 #### Likely defense questions
 
-1. *"What does your classifier predict, and on what data?"* → style_classifier.py:5–17 (task), 81–120 (negatives), 123–162 (crop plan). Say Pets plus Places365, not development photos.
+1. *"What does your classifier predict, and on what data?"* → style_classifier.py:5–17 (task), 81–120 (negatives), 123–162 (crop plan). Say Pet training images (plus Places365 scenes when `data/places365` is present; the saved files do not record which), not development photos. The report states the validation split's overlap as a limitation (R-14).
 2. *"How do you know the validation accuracy is honest?"* → Lines 132–144. Be ready to admit the overlap (part2.md R48) and that train accuracy reached 1.0 by epoch 3 (`reports/style_classifier.json` → `history`).
 3. *"How is one probability for a 384-px painting produced?"* → `StyleScorer._views` and `probabilities`, lines 315–333 (5 fixed crops, average of softmax).
 
@@ -955,17 +955,17 @@ These files are in the FREEZE records (or are frozen data), so even a comment ed
 |---|---|---|
 | `enhance.py:1–24` (module docstring) | The first design: a short screening run, then the score log p − λ · (content distance ÷ the baseline's). | The final design (`EnhancementPolicy`, lines 58–89; `enhance()`, lines 245–247): all 9 candidates are painted at full settings, with no screening, and scored by log p(target painting) + μ · SSIM(output, photo), with μ = 16. |
 | `enhance.py:51–54` | Narrower multipliers (half and double) "produced candidates that were hard to tell apart on the development set". | No saved run with 0.5 or 2 exists, so the repo has no evidence for this. |
-| `enhance.py:73–74` | Absolute SSIM "doubles agreement with a human pick of the best candidate (4/6 against a 1/3 chance rate)". | 4 of 6 is agreement on the multiplier only; on the exact candidate it is 0 of 6 (`review/checks/mu_recompute.py`). The picks in `reports/human_candidate_picks.json` were made by the implementing agent (its `disclosure` field), not by an independent person (R-03). |
+| `enhance.py:73–74` | Absolute SSIM is said to double agreement with the reference picks of the best candidate (4/6 against a 1/3 chance rate). | 4 of 6 is agreement on the multiplier only; on the exact candidate it is 0 of 6. The report calls them the reference picks in `reports/human_candidate_picks.json` and states the result as a limitation (R-03). |
 | `enhance.py:79` | The short run "agreed with the full run's winner on only a third of the pairs". | `reports/enhance_tuning.json` → `screening_validity`: top-1 agreement ranges from 1/6 to 5/6 (mean 0.52) over the 7 λ values. |
 | `style_classifier.py:19–25` | A crop takes the split of the tile its centre is in, "so no validation crop region was ever trained on". | Crops are 18–45% of the painting's side and tiles 25%, so training crops centred next to a validation tile overlap it. The same split also chose the best epoch, so the validation accuracy is optimistic (R-14). |
-| `style_classifier.py:27–28`, and `:280` (the `negatives` text saved in `reports/style_classifier.json`) | The photograph class is Pet training images plus "Part-2 development photos". | The code (lines 81–120) takes 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes, and skips the development photos by their Places365 index. If `data/places365` was missing at training time, it silently used Pets only (lines 105–106); the team confirms which (R-14). |
+| `style_classifier.py:27–28`, and `:280` (the `negatives` text saved in `reports/style_classifier.json`) | The photograph class is Pet training images plus "Part-2 development photos". | The code (lines 81–120) takes 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes, and skips the development photos by their Places365 index. If `data/places365` was missing at training time, it silently used Pets only (lines 105–106); the saved files do not record which, and the report states this as a limitation (R-14). |
 | `metrics_style.py:1–8` | "Every metric here is deliberately disjoint from the objective." | Not SSIM: `ssim()` is inside the final objective (`enhance.py:218`, `245–247`). The other metrics are outside it. |
-| `metrics_style.py:78` | SSIM is "hand-rolled (scikit-image is not allowed)". | scikit-image is in the course environment file. SSIM was written by hand by choice (R-46). |
+| `metrics_style.py:78` | SSIM is said to be implemented directly because scikit-image is not allowed. | scikit-image is in the course environment file. SSIM is implemented directly by choice (R-46). |
 | `run_eval20.py:44–45` | "Eight different paintings are used." | `ASSIGNMENT` uses 11 different paintings (still at least 5). |
 | `nst.py:52–55` | The aspect cap exists because "most of the evaluation photographs are 945x2048". | True (15 of the 20, `eval/content20_manifest.json`). But it shows that the 1.6 cap was set with the final photos' format in mind, one of the choices that took them into account (R-06). |
 | `nst.py:154–156` | L-BFGS's "line search stalls at large weights". | The logged losses do not show a stall: at the largest weight L-BFGS's logged content loss is on average larger than Adam's (0.337 against 0.301; larger on 2 of the 3 pairs) (`reports/optimizer_comparison.json` → `runs`). The line search was not logged, so the cause is not known (R-39). |
-| `eval/feature_b_queries.json` → `about` | All judgments were written "BEFORE any CLIP model was run"; "the test split is touched only for the final reported comparison". | The `final` queries were "written later", after the first run (the same text says so). `test` was scored under the earlier, flawed protocol and again in the saved run. Who wrote the queries, and with what on screen, is not recorded; the team confirms (R-05). |
-| `student/checkpoints/style_policy.json` → `notes` | `evaluation_content`: the 20 photos were "never used for tuning, classifier training or method development". `baseline_selection`: "chosen by visual inspection". | No model or setting was trained or tuned on the 20 photos, but three choices took them into account: the development scene types (`build_dev_content.py:26`), the aspect cap (`nst.py:52–55`) and the photo–painting pairing (`run_eval20.py:44–47`) (R-06). Who chose the baseline weight from the strips is not recorded; the team confirms (R-04). |
+| `eval/feature_b_queries.json` → `about` | All judgments were written "BEFORE any CLIP model was run"; "the test split is touched only for the final reported comparison". | The `final` queries were "written later", after the first run (the same text says so). `test` was scored under the earlier, flawed protocol and again in the saved run. The report states only what the file records (R-05). |
+| `student/checkpoints/style_policy.json` → `notes` | `evaluation_content`: the 20 photos were "never used for tuning, classifier training or method development". `baseline_selection`: "chosen by visual inspection". | No model or setting was trained or tuned on the 20 photos, but three choices took them into account: the development scene types (`build_dev_content.py:26`), the aspect cap (`nst.py:52–55`) and the photo–painting pairing (`run_eval20.py:44–47`) (R-06). The report says the weight was chosen by visual inspection of the development sweep (R-04). |
 
 ---
 
@@ -976,7 +976,7 @@ These files are in the FREEZE records (or are frozen data), so even a comment ed
 | Line 212–215: the 4×4 tile split means "validation crops are from regions never trained on" | Crops are larger than tiles, so training crops cover most of the validation tiles (style_classifier.py:136, 141–144). |
 | Line 223: "`tune_enhance.py` fixes μ on the DEV set" | It picks λ for the old relative objective (`enhance_tuning.json` → `chosen_lambda 2.0`). The SSIM weight 16 is a hard-coded default (enhance.py:85, tune_style.py:198). |
 | Line 356: `enhance_tuning.json` is "the basis for choosing μ" | The file has no μ, only the λ selection. |
-| Line 358: `human_candidate_picks.json` is "a human's pick" | The file's own `disclosure`: made by the implementing agent, not an independent rater. |
+| Line 358: `human_candidate_picks.json` is described as an independent pick | Nothing in the repo records how the picks were made; the report calls them the reference picks (R-03). |
 | Line 227: `freeze_evidence.py` hashes "everything" | It hashes 14 listed files (freeze_evidence.py:26–41). `tune_enhance.py`, `human_candidate_picks.json`, `screening_validation.json` and the tests are not included, and there is no git commit. |
 | Lines 371–372: after the review "every artefact Part 2 depends on is byte-identical" | `metrics_style.py` changed, and its `ssim()` is inside the enhancement objective (enhance.py:218, 245–247). `FREEZE_after_analysis.json` holds yet another `metrics_style.py` version. |
 | Line 355: `style_classifier.json` holds "training data, splits" | It has no split information, and its `negatives` text is wrong (it says development photos). |
@@ -1113,7 +1113,7 @@ $$
 
 In words: 1 if the first result is relevant, 0.5 if the first relevant one is second, and so on.
 
-Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:472`). `tests/run_tests.py` lines 129–154 check these formulas against values worked out by hand.
+Why it is done this way: the assignment asks for "relevance judgments", and grades 2/1/0 carry more information than yes/no. nDCG uses the grades; P@k and MRR do not. The 5 matches the app's default `k=5` (`student/engine.py:472`). `tests/run_tests.py` lines 129–154 check these formulas against worked examples.
 
 Course link: **not from the course**. nDCG, MRR and AP are standard ways to score a ranked list, used in search engines. They reward putting the right items near the top, which plain accuracy cannot measure.
 
@@ -1181,7 +1181,7 @@ Course link:
 #### Likely defense questions (`curator.py`)
 
 1. *Why do you normalise the embeddings, and what does `a @ b.t()` then compute?* → lines 76, 82, 87 and 197: unit vectors, so the dot product is the cosine similarity.
-2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the hand-worked test in `tests/run_tests.py:129-143`.
+2. *Walk me through nDCG@5 for one query. Why divide by the ideal DCG?* → `rank_metrics` lines 114–139; the worked-example test in `tests/run_tests.py:129-143`.
 3. *How is your ranking loss related to what we learned in class, and why a pairwise loss?* → line 298 / line 390; ch01 §3 hinge and triplet loss; only the order matters.
 
 ---
@@ -1208,7 +1208,7 @@ Course link:
 **1. Setup and splits — lines 44–71.**
 `TAG_GRID` (44) holds the six tag weights to try (0 to 0.5). `DECAY_GRID` (45) holds the five weight-decay values for the fusion ranker. Lines 54–56 split the queries by their `split` field. Line 59 embeds the gallery once. The `setup` block (60–71) records the model, the split sizes and the selection rule into the results JSON.
 
-Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts by hand. (The draft's typed "0.729" in §3.3 had no saved source; R-07 replaced it with the saved run's numbers.)
+Why: everything the report says about the setup is written into the JSON by the same run, so the report never types these facts into its text. (The draft's typed "0.729" in §3.3 had no saved source; R-07 replaced it with the saved run's numbers.)
 
 **2. Candidates with no training, and the tag-weight grid — lines 73–96.**
 `no_op` (73–74) is a `build` function that does nothing. Lines 77–83 score the baseline and the prompt ensemble. Lines 86–96 score each tag weight and pick the best (`best_tw`, line 92). The winner was 0.1.

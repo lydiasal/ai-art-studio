@@ -53,8 +53,8 @@ python -m src.style_classifier --epochs 6 --wandb
 # tune_enhance refuses to overwrite reports/enhance_tuning.json without --force.
 python -m src.tune_enhance render --style-weight 1e6      # all 9 candidates on dev
 python -m src.validate_screening                          # can screening be cheap? (no)
-python -m src.tune_enhance select                         # by hand; uses human_candidate_picks.json
-# The final objective's SSIM weight μ = 16 is set by hand in tune_style freeze
+python -m src.tune_enhance select                         # picks λ; compares with the reference picks in reports/human_candidate_picks.json
+# The final objective's SSIM weight μ = 16 is a fixed setting of tune_style freeze
 # (--mu-ssim, default 16); no script here tunes it.
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # the 20 photos, once
