@@ -1224,6 +1224,8 @@ def part2(doc: Doc) -> None:
                    "absolute content term can use and a relative one divides away.")
 
     doc.h(3, "2.6 Final evaluation on 20 personal photographs")
+    n_photos = len(json.loads((ROOT / "eval" / "content20_manifest.json").read_text()))
+    doc.add(f"The {n_photos} photos are our own, used with the consent of everyone shown.\n")
     if not ev:
         doc.missing("the final evaluation", "python -m src.run_eval20")
         return
