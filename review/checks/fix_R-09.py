@@ -1,4 +1,4 @@
-"""Check for R-09: the report has a cover (university, course, team names and IDs, Moodle group, date).
+"""Check for R-09: the report has a cover (university, course, team names, optional IDs, Moodle group).
 
 Builds the report three times in temporary copies:
   1. without cover.json: the build still runs, the cover has the university line and a
@@ -43,12 +43,12 @@ with tempfile.TemporaryDirectory() as tmp:
     rc, head = cover_of(copy, None)
     check(rc == 0, "without cover.json the build still runs")
     check(UNI in head and MISSING in head, "without cover.json: university line + 'Not produced yet' for cover.json")
-    check("Built from the code on" in head and "Report generated" not in head, "date line says 'Built from the code on'")
+    check("Built from the code on" not in head and "Report generated" not in head, "no build-date line (May's note, 18 Dec)")
     rc, head = cover_of(copy, ex)
     check(rc == 0 and MISSING in head and "<name>" not in head, "a cover.json with placeholders counts as missing")
     fake = {"group": "999", "submitted": "1 January 2000",
             "members": [{"name": "Alice Example", "id": "000000001"}, {"name": "Bob Example", "id": "000000002"}]}
     rc, head = cover_of(copy, fake)
-    check(rc == 0 and "Team (Moodle group 999): Alice Example (000000001), Bob Example (000000002)" in head
-          and "Submitted 1 January 2000" in head and MISSING not in head, "a filled cover.json prints the team and date")
+    check(rc == 0 and "Team 999: Alice Example (000000001), Bob Example (000000002)" in head
+          and "Submitted" not in head and MISSING not in head, "a filled cover.json prints the team and date")
 sys.exit(0 if ok else 1)

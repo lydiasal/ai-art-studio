@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import base64
 import json
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -110,13 +109,13 @@ class Doc:
 # ======================================================================
 
 def read_cover():
-    """The team's names, optional IDs, Moodle group and submission date, from the untracked
+    """The team's names, optional IDs and Moodle group, from the untracked
     cover.json (see cover.example.json). None if the file is missing, unreadable or still has
     placeholders. An empty or missing "id" prints the name alone."""
     try:
         cover = json.loads((ROOT / "cover.json").read_text())
         members = cover["members"]
-        fields = [cover["group"], cover["submitted"]] + [m["name"] for m in members]
+        fields = [cover["group"]] + [m["name"] for m in members]
         fields += [m["id"] for m in members if m.get("id")]
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -179,13 +178,11 @@ def part0(doc: Doc) -> None:
     doc.add("Tel Aviv University · Introduction to Deep Learning, 2026–27 · Final project\n")
     cover = read_cover()
     if cover:
-        doc.add(f"Team (Moodle group {cover['group']}): "
+        doc.add(f"Team {cover['group']}: "
                 + ", ".join(m["name"] + (f" ({m['id']})" if m.get("id") else "")
                             for m in cover["members"]) + "\n")
-        doc.add(f"Submitted {cover['submitted']}\n")
     else:
         doc.missing("the team's names (cover.json)", "create cover.json")
-    doc.add(f"*Built from the code on {date.today().isoformat()}*\n")
     doc.h(2, "What was built")
     env = load("eval20_results.json")
     doc.add(
