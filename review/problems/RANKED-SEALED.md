@@ -59,6 +59,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 ### Should fix
 
 #### RS-04 · The first preference-study attempt can't be checked, and its rater is not named
+- **Dropped 18 December (R-02c):** the preference study, including the first attempt, is no longer in the report.
 - **Covers:** P2S-06; H5
 - **Fix type:** team only
 - **Area:** report text BR `:888–921`, `:947–951`
@@ -91,7 +92,7 @@ The 6 entries cover all 9 sealed problems (P2S-01 to P2S-08 and P2S-X1). Blocked
 | TS1 | Before the freeze, did anyone look at which kind of candidate the objective picked on the development pairs? | RS-02 |
 | TS2 | For each of the 20 pairs: does the caption match what we see? Which pairs will each of us talk through (one win, one loss, one trade-off)? | RS-03, R-29 |
 | H3 | Do we see the red speckle on pairs 04 and 07? | RS-03 |
-| H5 | Who rated the first preference study, and where is its folder? | RS-04 |
+| H5 | ~~Who rated the first preference study, and where is its folder?~~ Dropped with the study (R-02c). | RS-04 |
 | TS3 | Why does the app run the enhanced mode by default, in our words? (also a likely defense question) | RS-06 |
 
 ## 4. Cheap wins
