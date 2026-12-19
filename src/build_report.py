@@ -703,8 +703,8 @@ def part1(doc: Doc) -> None:
             "AUROC is 0.5 by construction and it is not listed in the table above. "
             "Flowers102 is reported separately on purpose — it is a source the threshold "
             "was never calibrated against, so it is the real generalisation claim. Both "
-            "held-out sources are far from pets (scenes and flowers). Apart from the parrot "
-            "photos among the personal photos below, which are checked only qualitatively, we "
+            "held-out sources are far from pets (scenes and flowers). Apart from one parrot "
+            "photo among the personal photos below, which is checked only qualitatively, we "
             "did not test other animals, which are probably the most likely false accepts in "
             "practice.\n"
         )
@@ -713,33 +713,41 @@ def part1(doc: Doc) -> None:
         personal = ood.get("personal_photos") or []
         if personal:
             n_rej = sum(1 for p in personal if p["rejected"])
-            accepted = [p for p in personal if not p["rejected"]]
-            ranked = sorted(personal, key=lambda p: -p["score"])
+            by_file = {p["file"]: p for p in personal}
             thr = ood["selected"]["threshold"]
+            # What each photo with a cat or a dog shows; the species is the true one.
+            pets = (("content_06.jpg", "a dog, close up", "dog"),
+                    ("content_10.jpg", "a black and white cat, close up, lying on its side", "cat"),
+                    ("content_20.jpg", "a dog on a bench, small in the scene", "dog"))
+            assert all(by_file[f]["rejected"] and by_file[f]["species_head"] == s
+                       for f, _, s in pets) and n_rej == len(personal)
+            first = load("eval20_first_evaluation.json")
+            old_dog = next(p for p in first["personal_photos"]
+                           if p["file"].startswith(first["kept_photos_new_to_old"]["content_06"]))
             doc.add(
-                f"Finally, a qualitative check that never influenced any choice: the 20 "
-                f"personal photos used for Part 2. **{n_rej} of {len(personal)}** are "
-                f"rejected as not-a-pet. The set contains landscapes, buildings, people, a "
-                f"still life and three photographs of a parrot, none of which is one of the "
-                f"37 breeds, so most of those rejections are correct. The two interesting "
-                f"cases are the two photographs that do contain a cat or a dog:\n"
+                f"Finally, a qualitative check that never influenced any choice: the "
+                f"{len(personal)} personal photos used for Part 2. **All {n_rej} are rejected "
+                f"as not-a-pet.** For {len(personal) - len(pets)} of them (landscapes, streets, "
+                f"people, food and a parrot) that is correct. The other {number_word(len(pets))} "
+                f"do show a cat or a dog, so they are real errors:\n"
             )
-            doc.table(["photo", "what it shows", "score", "threshold", "outcome"],
-                      [[r["file"], desc, num(r["score"], 3), num(thr, 3),
-                        "rejected" if r["rejected"] else "accepted"]
-                       for r, desc in ((ranked[0], "a small dog filling the frame"),
-                                       (ranked[1], "a person holding a cat, the cat "
-                                                   "partly behind a cushion"))])
+            doc.table(["photo", "what it shows", "score", "threshold", "outcome", "species head"],
+                      [[f, desc, num(by_file[f]["score"], 3), num(thr, 3), "rejected",
+                        by_file[f]["species_head"] + " (correct)"] for f, desc, _ in pets])
             doc.add(
-                f"The dog is accepted and classified; the cat is rejected, missing the "
-                f"threshold by {thr - ranked[1]['score']:.3f}. That is the one real error on "
-                f"this set, and it is the expected kind: the photograph is dominated by a "
-                f"person, with the animal small and partly occluded, which is exactly the "
-                f"regime a classifier trained on Oxford-IIIT Pet's centred animal portraits "
-                f"has not seen. It also illustrates the cost of the operating point — "
-                f"choosing a threshold that keeps {pct(proto['target_tpr'], 0)} of validation pet "
-                f"photographs ({pct(ood['heldout']['places_subset_b']['tpr'])} on test) necessarily "
-                f"rejects some cluttered ones.\n"
+                f"The close-up dog misses the threshold by only "
+                f"{thr - by_file['content_06.jpg']['score']:.3f}. An earlier version of the same "
+                f"photo, cropped slightly differently, scored {old_dog['score']:.3f} and was "
+                f"accepted, so this one is a borderline case. The other two miss by a wide margin. "
+                f"The dog on the bench is small and partly hidden, unlike the centred animal "
+                f"portraits in Oxford-IIIT Pet. The cat fills the frame, so size does not explain "
+                f"it, and we do not know the cause. The species head still names cat or dog "
+                f"correctly in all {number_word(len(pets))}, so the model does pick up the animal, but no "
+                f"breed gets a high enough score. Three photos are too few to estimate a rate, "
+                f"but they show that accepting "
+                f"{pct(ood['heldout']['places_subset_b']['tpr'])} of the Oxford test photos does "
+                f"not guarantee the same on our own phone photos. We did not change the threshold "
+                f"after seeing this.\n"
             )
 
 
@@ -790,15 +798,15 @@ def part2(doc: Doc) -> None:
     n_gallery = len(json.loads((ROOT / "materials" / "styles" / "manifest.json").read_text()))
     sizes = [(m["width"], m["height"]) for m in
              json.loads((ROOT / "eval" / "content20_manifest.json").read_text())]
-    (common_w, common_h), _ = Counter(sizes).most_common(1)[0]
+    # The photos were replaced once (see §2.5); the choices below were made with the first set.
+    first = load("eval20_first_evaluation.json")
+    (common_w, common_h), _ = Counter(map(tuple, first["photo_sizes"])).most_common(1)[0]
+    n_kept = len(first["kept_photos_new_to_old"])
     # R-06: the three choices the final photos influenced, read from the submitted code
     nst_tree = ast.parse((ROOT / "src" / "nst.py").read_text())
     load_fn = next(n for n in nst_tree.body if isinstance(n, ast.FunctionDef) and n.name == "load_tensor")
     max_aspect = ast.literal_eval(load_fn.args.defaults[-1])
-    ev_tree = ast.parse((ROOT / "src" / "run_eval20.py").read_text())
-    assignment = next(ast.literal_eval(n.value) for n in ev_tree.body
-                      if isinstance(n, ast.AnnAssign) and getattr(n.target, "id", "") == "ASSIGNMENT")
-    n_shared = sum(p[1] in set(assignment.values()) for p in pairs)
+    n_shared = sum(p[1] in set(first["assignment"].values()) for p in pairs)
     doc.add(
         f"The development set is **{len(pairs)} fixed (photo, painting) pairs**. The photos "
         f"are Places365 validation scenes "
@@ -808,14 +816,16 @@ def part2(doc: Doc) -> None:
         f"{len({p[1] for p in pairs})} of the {n_gallery} paintings. The development "
         f"set exists so that the {len(sizes)} personal photos are not used for tuning: no script in this "
         f"repository trains or tunes a model or setting on them. Three choices did take "
-        f"them into account, and they apply equally to the baseline and the enhancement. "
-        f"The development categories were picked to resemble the kinds of scene in the "
-        f"final photos (`src/build_dev_content.py`), and {n_shared} of the {len(pairs)} "
-        f"development pairs use the same painting as a final photo of a similar subject. "
+        f"our first set of final photos into account, and {n_kept} of today's {len(sizes)} photos "
+        f"come from that set (§2.5). They apply equally to the baseline and the enhancement. "
+        f"The development categories were picked to resemble the kinds of scene in that set "
+        f"(`src/build_dev_content.py`), and {n_shared} of the {len(pairs)} "
+        f"development pairs use the same painting as one of its photos of a similar subject. "
         f"The aspect-ratio cap in `load_tensor` (the long side is at most {max_aspect:g} "
         f"times the short side) was set with their {common_w}×{common_h} phone format in "
-        f"mind (`src/nst.py`). And each final photo is paired with a painting of a related "
-        f"subject (`src/run_eval20.py`).\n"
+        f"mind (`src/nst.py`). And each final photo, then and now, is paired with a painting of "
+        f"a related subject (`src/run_eval20.py`). The other {len(sizes) - n_kept} photos "
+        f"influenced only their own pairing.\n"
     )
     if grid:
         weights = sorted(grid["style_weights"])
@@ -1089,37 +1099,46 @@ def part2(doc: Doc) -> None:
         return
     proto = ev["protocol"]
     comp = ev["compute"]
-    # R-13: the freeze record the evaluation ran against, read from reports/FREEZE_before_eval.json
-    n_frozen_files = len((load("FREEZE_before_eval.json") or {}).get("files", {}))
+    first = load("eval20_first_evaluation.json")
+    freeze = load("FREEZE.json")
+    n_frozen_files = len(freeze["files"])
+    n_kept = len(first["kept_photos_new_to_old"])
+    fs = first["summary"]
+
+    def first_line(name: str) -> str:
+        r = fs[name]
+        return (f"better on {r['improved_on_n_images']}/{len(first['photo_sizes'])}, "
+                f"p = {r['sign_test']['p_value']:.4f}")
+
+    doc.add(
+        f"**This is our second evaluation set.** We ran this evaluation once before, on 9 December, "
+        f"with a different set of 20 photos. Afterwards we saw that "
+        f"{first['n_with_black_bars']} of those files were phone screenshots with black bars "
+        f"above and below the photo, so the bars were painted and scored too, and that two "
+        f"photos showed the same scene. We therefore replaced the set: {n_kept} photos from the "
+        f"first set were kept, with the bars cropped off and the same paintings as before, and "
+        f"{n_photos - n_kept} are new. We had already seen the first results when we did this, so "
+        f"the {n_kept} kept photos are not fully unseen. The new photos and all the pairs were "
+        f"fixed before anything was painted, the method was not changed in response to the first "
+        f"results, and all {n_photos} photos were painted again, once. For comparison, the first "
+        f"set gave: CLIP similarity to the photo {first_line('clip_content_sim')}; colour distance "
+        f"to the painting {first_line('colour_emd_style')} "
+        f"(`reports/eval20_first_evaluation.json`).\n"
+    )
     doc.add(
         f"**What was frozen, and when.** The baseline, the style classifier, μ and the "
         f"candidate set were all fixed before this evaluation ran; "
-        f"`reports/FREEZE.json` records a SHA-256 digest and timestamp of every artefact "
-        f"involved, and `python -m src.freeze_evidence --verify` compares today's files "
-        f"with it. Run today, it reports the three files changed after the evaluation. The only "
-        f"thing that varies per image is which candidate the search picks, which is an "
-        f"automatic decision defined during development.\n\n"
-        f"Of those three files, only `src/metrics_style.py` is part of the frozen procedure, "
-        f"because its `ssim()` is the second term of the search objective. Its SSIM "
-        f"convolutions were zero-padded, which "
-        f"biases the local means near the border; reference implementations use a valid "
-        f"convolution. Corrected, and the metrics were recomputed **from the saved output "
-        f"images**, not re-measured from new paintings. The change moves mean SSIM by about "
-        f"0.005 and moves baseline and enhanced almost identically, so no paired difference "
-        f"and no conclusion changes. Because the objective uses this function, the "
-        f"enhancement as it runs today (in the app, or if rerun) is not byte-for-byte the "
-        f"frozen procedure: its SSIM term now uses the unpadded version. The outputs "
-        f"reported here were painted before the change, with the frozen version. We kept "
-        f"the correction because the old code was not saved, so it could not be restored "
-        f"and checked against its recorded digest. This is a limitation of the freeze.\n\n"
-        f"The freeze records hash {n_frozen_files} files; they do not cover the gallery paintings, "
-        f"`src/models.py` or the tuning scripts, and they carry no git commit, so they show "
-        f"the state of those {n_frozen_files} files at each moment, not what happened "
-        f"before. Diffing the records confirms that the style policy, the style classifier, "
-        f"`src/nst.py`, `src/enhance.py`, the development-set results and the evaluation "
-        f"photo manifest have identical digests before and after. The outputs reported "
-        f"here were produced by the frozen procedure. Of the code the enhancement itself "
-        f"runs, only `src/metrics_style.py` has changed since (above).\n\n"
+        f"`reports/FREEZE.json` records a SHA-256 digest of {n_frozen_files} files, including the "
+        f"photo list and the pairs, with the time and the git commit. "
+        f"`python -m src.freeze_evidence --verify` compares today's files with it and finds no "
+        f"change. The only thing that varies per image is which candidate the search picks, "
+        f"which is an automatic decision defined during development.\n\n"
+        f"One part of the procedure differs from development. The `ssim()` function in "
+        f"`src/metrics_style.py`, the second term of the search objective, was corrected after the "
+        f"first evaluation: its convolutions were zero-padded, which biases the local means near "
+        f"the border. The correction moved mean SSIM by about 0.005 on the first set. All the "
+        f"results below use the corrected version, but μ was set on the development pairs with the "
+        f"old one, and we did not set it again.\n\n"
         f"**Content.** {proto['n_content']} personal photographs that were not used to "
         f"train or tune any model or setting (see §2.2 for the choices they did "
         f"influence). **Paintings.** "
