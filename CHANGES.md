@@ -80,3 +80,5 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | cut-15 | §1.2 W&B and Part 4 integration notes shortened | May's decision (report-cuts-plan.md) | none; same results | May |
 | cut-16 | §2.1: style-loss difference in one sentence | May's decision (report-cuts-plan.md) | none; same results | May |
 | cut-D | §1.2: which model is which | May's decision (report-cuts-plan.md) | none; same results | May |
+| photos-2 | §2.5 and §2.6 written for the new photos' results and shortened; appendix rebuilt | the first evaluation's numbers no longer apply; same conclusion (negative result) | CLIP content better on 10/20 → 10/20; colour distance better on 2/20 → 2/20; edges better on 15/20 (p = 0.041) → 13/20 (p = 0.263) | May (photos and pairs); text to be read |
+| comments-1 | src/enhance.py: comments corrected after the evaluation (old screening and λ score; "at every lambda" → 4 of 7; "a third" → about half); the code is identical | they described the first design | – | May |

@@ -117,6 +117,7 @@ python -m src.tune_enhance select                         # picks λ; compares w
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # paints and scores the 20 photos
 python -m src.freeze_evidence --verify                    # compares today's files with FREEZE.json
+# (it lists src/enhance.py: after the evaluation only comments in it were corrected)
 
 # --- Part 3 -------------------------------------------------------------
 python -m src.run_feature_b                               # never rerun: refits curator.pt
@@ -167,7 +168,8 @@ improvement is compared "on held-out queries". Concretely:
 ## Environment
 
 Developed on macOS, Apple Silicon (M3 Pro, 36 GB), Python 3.11, PyTorch 2.15
-with the **MPS** backend; no CUDA. MPS has no float64, so everything is float32.
+with the **MPS** backend; no CUDA. The final evaluation ran on an Apple M5 (24 GB),
+PyTorch 2.14. MPS has no float64, so everything is float32.
 `tests/smoke_mps.py` checks every MPS-dependent operation the project needs
 (VGG-19 forward hooks, Gram matrices with gradients reaching the input pixels,
 LBFGS and Adam on pixels, CLIP encoding) and reports measured step timings.
