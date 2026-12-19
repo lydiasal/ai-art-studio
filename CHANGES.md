@@ -64,3 +64,19 @@ The first draft is the commit tagged `draft` (10 December 2026). Every fix made 
 | trim-2 | §2.2 optimiser choice cut; §2.5 shortened | May's decision | – | May |
 | trim | report trimmed to what the brief requires: What was built; §1.1 licence; §1.2 test-comparison figure; §1.3 per-class figure, confusion figure and table; §1.5 ood.json paragraph, personal-photo figure; §2.1 Gram-matrix paragraph; §2.3 Places365 resolution paragraph, style-weight plot; §2.6 freeze-record history, metrics figure, candidate-choice figure; §2.7 painted frames; §3.4 held-out figure; §3.5 tag-blend confound; Part 4 Tests; appendix table | May's decision | – | May |
 | trim-3 | §1.1: 'That matters' sentence cut; duplicate-search method and the 23 test duplicates shortened | May's decision: more detail than the brief requires | none; same results, fewer numbers quoted | May |
+| photos-1 | The 20 evaluation photos replaced (9 of the first 20 had black screenshot bars, two showed the same scene); pairs approved and frozen before painting; first results summarised in reports/eval20_first_evaluation.json | May's decision | all of §2.5, §2.6, the appendix, and the own-photos check in §1.5 | May |
+| cut-1, 11 | §3.3 protocol error shortened; the tag-weight paragraph moved here from §3.5 | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-2 | §2.4: μ = 16 stated as a limitation; the comparison with the reference picks dropped | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-3 | §2.4: the first design in one paragraph; its figure dropped | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-4 | §1.5: why max-logit, in plain words | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-5 | §3.2: the two rankers in four sentences | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-6, B, C | §3.4: `test` table became one line; candidate table dropped; bootstrap and nDCG@5 explained | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-7 | §2.2: development set shortened; names the first photo set | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-8 | §1.3: baseline limitation shortened | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-9 | §2.3: profile totals in two sentences; SSIM explained | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-10, 13 | §1.3: ImageNet explanation shortened; breed table dropped; McNemar in plain words | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-12 | §2.3: classifier splits shortened | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-14, A | §1.5: species head and accept-everything baseline shortened; figure dropped | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-15 | §1.2 W&B and Part 4 integration notes shortened | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-16 | §2.1: style-loss difference in one sentence | May's decision (report-cuts-plan.md) | none; same results | May |
+| cut-D | §1.2: which model is which | May's decision (report-cuts-plan.md) | none; same results | May |
