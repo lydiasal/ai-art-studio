@@ -77,104 +77,124 @@
   },
   "personal_photos": [
     {
-      "file": "content_01.jpeg",
-      "score": 0.030794210731983185,
-      "rejected": true
+      "file": "content_01.jpg",
+      "score": -1.599607229232788,
+      "rejected": true,
+      "species_head": "cat"
     },
     {
-      "file": "content_02.jpeg",
-      "score": 1.332158088684082,
-      "rejected": true
+      "file": "content_02.jpg",
+      "score": 0.5242875218391418,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_03.jpeg",
-      "score": -1.583022952079773,
-      "rejected": true
+      "file": "content_03.jpg",
+      "score": -0.35184288024902344,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_04.jpeg",
-      "score": 0.2925127446651459,
-      "rejected": true
+      "file": "content_04.jpg",
+      "score": -0.7333823442459106,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_05.jpeg",
-      "score": 0.4503234028816223,
-      "rejected": true
+      "file": "content_05.jpg",
+      "score": -0.8655588626861572,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_06.jpeg",
-      "score": 1.2569211721420288,
-      "rejected": true
+      "file": "content_06.jpg",
+      "score": 2.8047566413879395,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_07.jpeg",
-      "score": 0.4010787308216095,
-      "rejected": true
+      "file": "content_07.jpg",
+      "score": 0.019000567495822906,
+      "rejected": true,
+      "species_head": "cat"
     },
     {
-      "file": "content_08.jpeg",
-      "score": -0.6405580639839172,
-      "rejected": true
+      "file": "content_08.jpg",
+      "score": -0.8840890526771545,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_09.jpeg",
-      "score": -0.2488744854927063,
-      "rejected": true
+      "file": "content_09.jpg",
+      "score": -1.4583580493927002,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_10.jpeg",
-      "score": -0.3214268088340759,
-      "rejected": true
+      "file": "content_10.jpg",
+      "score": 1.0046266317367554,
+      "rejected": true,
+      "species_head": "cat"
     },
     {
-      "file": "content_11.jpeg",
-      "score": -0.7328487634658813,
-      "rejected": true
+      "file": "content_11.jpg",
+      "score": -0.17345397174358368,
+      "rejected": true,
+      "species_head": "cat"
     },
     {
-      "file": "content_12.jpeg",
-      "score": 0.07170063257217407,
-      "rejected": true
+      "file": "content_12.jpg",
+      "score": 0.5841181874275208,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_13.jpeg",
-      "score": -1.1349453926086426,
-      "rejected": true
+      "file": "content_13.jpg",
+      "score": 0.05023062229156494,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_14.jpeg",
-      "score": 2.831190586090088,
-      "rejected": true
+      "file": "content_14.jpg",
+      "score": 0.8150474429130554,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_15.jpeg",
-      "score": -0.4307175576686859,
-      "rejected": true
+      "file": "content_15.jpg",
+      "score": 1.0811772346496582,
+      "rejected": true,
+      "species_head": "cat"
     },
     {
-      "file": "content_16.jpeg",
-      "score": -0.9945203065872192,
-      "rejected": true
+      "file": "content_16.jpg",
+      "score": -0.6884813904762268,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_17.jpeg",
-      "score": -1.0409080982208252,
-      "rejected": true
+      "file": "content_17.jpg",
+      "score": -0.9641222953796387,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_18.jpeg",
-      "score": 0.48511803150177,
-      "rejected": true
+      "file": "content_18.jpg",
+      "score": -0.3828655481338501,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_19.jpeg",
-      "score": 3.797584056854248,
-      "rejected": false
+      "file": "content_19.jpg",
+      "score": -0.7732027173042297,
+      "rejected": true,
+      "species_head": "dog"
     },
     {
-      "file": "content_20.jpeg",
-      "score": -0.7096289396286011,
-      "rejected": true
+      "file": "content_20.jpg",
+      "score": 0.37119510769844055,
+      "rejected": true,
+      "species_head": "dog"
     }
   ]
 }

@@ -1,0 +1,396 @@
+{
+  "note": "Summary of the first final evaluation (9 December 2026), kept when the 20 photos were replaced on 19 December 2026. The full results are in git history.",
+  "why_replaced": "9 of the 20 files were phone screenshots with black bars above and below the photo, and two showed the same scene",
+  "n_with_black_bars": 9,
+  "kept_photos_new_to_old": {
+    "content_01": "content_03",
+    "content_02": "content_05",
+    "content_03": "content_09",
+    "content_04": "content_10",
+    "content_05": "content_17",
+    "content_06": "content_19",
+    "content_07": "content_07"
+  },
+  "photo_sizes": [
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      1290,
+      983
+    ],
+    [
+      945,
+      2048
+    ],
+    [
+      704,
+      1525
+    ],
+    [
+      1536,
+      2048
+    ],
+    [
+      1536,
+      2048
+    ],
+    [
+      1046,
+      632
+    ],
+    [
+      945,
+      2048
+    ]
+  ],
+  "assignment": {
+    "content_01": "vangogh-poets-garden.jpg",
+    "content_02": "cezanne-bay-of-marseille.jpg",
+    "content_03": "vangogh-moulin-de-blute-fin.jpg",
+    "content_04": "vangogh-fishing-in-spring.jpg",
+    "content_05": "cross-beach-at-cabasson.jpg",
+    "content_06": "signac-les-andelys.jpg",
+    "content_07": "vangogh-fishing-in-spring.jpg",
+    "content_08": "cezanne-bay-of-marseille.jpg",
+    "content_09": "redon-still-life-with-flowers.jpg",
+    "content_10": "seurat-grande-jatte.jpg",
+    "content_11": "vangogh-moulin-de-blute-fin.jpg",
+    "content_12": "vangogh-la-berceuse.jpg",
+    "content_13": "seurat-grande-jatte.jpg",
+    "content_14": "vangogh-self-portrait-1887.jpg",
+    "content_15": "cross-beach-at-cabasson.jpg",
+    "content_16": "vangogh-la-berceuse.jpg",
+    "content_17": "vangogh-la-berceuse.jpg",
+    "content_18": "gauguin-te-raau-rahi.jpg",
+    "content_19": "vangogh-self-portrait-1887.jpg",
+    "content_20": "vangogh-self-portrait-1887.jpg"
+  },
+  "personal_photos": [
+    {
+      "file": "content_01.jpeg",
+      "score": 0.030794210731983185,
+      "rejected": true
+    },
+    {
+      "file": "content_02.jpeg",
+      "score": 1.332158088684082,
+      "rejected": true
+    },
+    {
+      "file": "content_03.jpeg",
+      "score": -1.583022952079773,
+      "rejected": true
+    },
+    {
+      "file": "content_04.jpeg",
+      "score": 0.2925127446651459,
+      "rejected": true
+    },
+    {
+      "file": "content_05.jpeg",
+      "score": 0.4503234028816223,
+      "rejected": true
+    },
+    {
+      "file": "content_06.jpeg",
+      "score": 1.2569211721420288,
+      "rejected": true
+    },
+    {
+      "file": "content_07.jpeg",
+      "score": 0.4010787308216095,
+      "rejected": true
+    },
+    {
+      "file": "content_08.jpeg",
+      "score": -0.6405580639839172,
+      "rejected": true
+    },
+    {
+      "file": "content_09.jpeg",
+      "score": -0.2488744854927063,
+      "rejected": true
+    },
+    {
+      "file": "content_10.jpeg",
+      "score": -0.3214268088340759,
+      "rejected": true
+    },
+    {
+      "file": "content_11.jpeg",
+      "score": -0.7328487634658813,
+      "rejected": true
+    },
+    {
+      "file": "content_12.jpeg",
+      "score": 0.07170063257217407,
+      "rejected": true
+    },
+    {
+      "file": "content_13.jpeg",
+      "score": -1.1349453926086426,
+      "rejected": true
+    },
+    {
+      "file": "content_14.jpeg",
+      "score": 2.831190586090088,
+      "rejected": true
+    },
+    {
+      "file": "content_15.jpeg",
+      "score": -0.4307175576686859,
+      "rejected": true
+    },
+    {
+      "file": "content_16.jpeg",
+      "score": -0.9945203065872192,
+      "rejected": true
+    },
+    {
+      "file": "content_17.jpeg",
+      "score": -1.0409080982208252,
+      "rejected": true
+    },
+    {
+      "file": "content_18.jpeg",
+      "score": 0.48511803150177,
+      "rejected": true
+    },
+    {
+      "file": "content_19.jpeg",
+      "score": 3.797584056854248,
+      "rejected": false
+    },
+    {
+      "file": "content_20.jpeg",
+      "score": -0.7096289396286011,
+      "rejected": true
+    }
+  ],
+  "summary": {
+    "clip_content_sim": {
+      "baseline_mean": 0.7592796385288239,
+      "baseline_std": 0.0691103918511892,
+      "enhanced_mean": 0.7667843163013458,
+      "enhanced_std": 0.07416400430110975,
+      "mean_difference": 0.007504677772521973,
+      "better_when": "higher",
+      "direction": "higher is better (content preserved)",
+      "sign_test": {
+        "n": 20,
+        "wins": 10,
+        "losses": 10,
+        "p_value": 1.0
+      },
+      "improved_on_n_images": 10
+    },
+    "ssim_content": {
+      "baseline_mean": 0.4822069779038429,
+      "baseline_std": 0.15085766959387703,
+      "enhanced_mean": 0.5358349859714509,
+      "enhanced_std": 0.10591833615160459,
+      "mean_difference": 0.05362800806760788,
+      "better_when": "higher",
+      "direction": "higher is better (structure preserved)",
+      "sign_test": {
+        "n": 20,
+        "wins": 15,
+        "losses": 5,
+        "p_value": 0.04138946533203125
+      },
+      "improved_on_n_images": 15
+    },
+    "edge_iou_content": {
+      "baseline_mean": 0.14507842644110752,
+      "baseline_std": 0.05276184891718824,
+      "enhanced_mean": 0.16077167471717174,
+      "enhanced_std": 0.053304453887180456,
+      "mean_difference": 0.01569324827606426,
+      "better_when": "higher",
+      "direction": "higher is better (edges preserved)",
+      "sign_test": {
+        "n": 20,
+        "wins": 15,
+        "losses": 5,
+        "p_value": 0.04138946533203125
+      },
+      "improved_on_n_images": 15
+    },
+    "clip_style_sim": {
+      "baseline_mean": 0.6349907040596008,
+      "baseline_std": 0.1118997850708883,
+      "enhanced_mean": 0.6279985204339027,
+      "enhanced_std": 0.11106870441187779,
+      "mean_difference": -0.00699218362569809,
+      "better_when": "higher",
+      "direction": "higher is better (looks like the painting)",
+      "sign_test": {
+        "n": 20,
+        "wins": 9,
+        "losses": 11,
+        "p_value": 0.8238029479980469
+      },
+      "improved_on_n_images": 9
+    },
+    "gram_heldout_dist": {
+      "baseline_mean": 1.8007189408475455e-07,
+      "baseline_std": 7.674312525230621e-08,
+      "enhanced_mean": 1.8725989613666005e-07,
+      "enhanced_std": 8.960908867578518e-08,
+      "mean_difference": 7.188002051905507e-09,
+      "better_when": "lower",
+      "direction": "lower is better (texture statistics match the painting)",
+      "sign_test": {
+        "n": 20,
+        "wins": 10,
+        "losses": 10,
+        "p_value": 1.0
+      },
+      "improved_on_n_images": 10
+    },
+    "colour_emd_style": {
+      "baseline_mean": 0.06773095346840724,
+      "baseline_std": 0.042736234103233024,
+      "enhanced_mean": 0.09012504390752618,
+      "enhanced_std": 0.05462189857805262,
+      "mean_difference": 0.02239409043911893,
+      "better_when": "lower",
+      "direction": "lower is better (palette matches the painting)",
+      "sign_test": {
+        "n": 20,
+        "wins": 2,
+        "losses": 18,
+        "p_value": 0.0004024505615234375
+      },
+      "improved_on_n_images": 2
+    },
+    "tv_ratio": {
+      "baseline_mean": 2.315344137214079,
+      "baseline_std": 1.4277975593476224,
+      "enhanced_mean": 2.355434481238774,
+      "enhanced_std": 1.4682065568647806,
+      "mean_difference": 0.040090344024694795,
+      "better_when": "not a quality metric",
+      "direction": "closer to the baseline's value is better; much larger means noisier",
+      "sign_test": null,
+      "improved_on_n_images": null
+    },
+    "seconds": {
+      "baseline_mean": 24.955415880680086,
+      "baseline_std": 1.6318888679003705,
+      "enhanced_mean": 224.5117023706436,
+      "enhanced_std": 14.552572183640608,
+      "mean_difference": 199.55628648996353,
+      "better_when": "not a quality metric",
+      "direction": "",
+      "sign_test": null,
+      "improved_on_n_images": null
+    },
+    "content_loss": {
+      "baseline_mean": 0.06549435774795712,
+      "baseline_std": 0.0399441372158664,
+      "enhanced_mean": 0.07516068713739514,
+      "enhanced_std": 0.07022083851484155,
+      "mean_difference": 0.009666329389438033,
+      "better_when": "not a quality metric",
+      "direction": "",
+      "sign_test": null,
+      "improved_on_n_images": null
+    },
+    "style_loss": {
+      "baseline_mean": 6.710319571112677e-08,
+      "baseline_std": 6.669973432696457e-08,
+      "enhanced_mean": 7.245177928716373e-08,
+      "enhanced_std": 4.686536185332506e-08,
+      "mean_difference": 5.348583576036958e-09,
+      "better_when": "not a quality metric",
+      "direction": "",
+      "sign_test": null,
+      "improved_on_n_images": null
+    },
+    "search_objective_target_prob": {
+      "baseline_mean": 0.16597780315205454,
+      "baseline_std": 0.12703163648411786,
+      "enhanced_mean": 0.15924655236303806,
+      "enhanced_std": 0.09971124933879345,
+      "mean_difference": -0.006731250789016485,
+      "better_when": "not a quality metric",
+      "direction": "",
+      "sign_test": null,
+      "improved_on_n_images": null
+    }
+  },
+  "compute": {
+    "baseline_seconds_total": 499.1083176136017,
+    "enhanced_seconds_total": 4490.234047412872,
+    "baseline_seconds_mean": 24.955415880680086,
+    "enhanced_seconds_mean": 224.5117023706436,
+    "extra_cost_factor": 8.996512157685798,
+    "screening": "none; every candidate is painted at the full settings",
+    "candidates_per_image": 9,
+    "final_steps": 300,
+    "device": "mps \u2014 Apple M3 Pro (36 GiB unified memory)",
+    "machine": "Darwin arm64",
+    "total_compute_minutes": 83.15570608377456,
+    "this_process_wall_clock_minutes": 0.11910674969355266,
+    "pairs_reused_from_cache": 20
+  },
+  "chosen_candidate_counts": {
+    "coarsex4": 5,
+    "coarsex0.25": 8,
+    "coarsex1": 4,
+    "finex0.25": 1,
+    "uniformx4": 1,
+    "finex1": 1
+  }
+}
