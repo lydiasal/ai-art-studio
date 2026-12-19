@@ -943,16 +943,17 @@ def part2(doc: Doc) -> None:
         delta_text = (f"{delta:+.4f}" if delta == 0 or abs(delta) >= 1e-4
                       else f"{delta:+.2g}")
         rows.append([
-            ("**" + name + "**" if name in primary else name),
+            ("**" + name + "**" if name in primary
+             else name.removeprefix("search_objective_")),
             role,
             num(r["baseline_mean"]), num(r["enhanced_mean"]),
             delta_text,
             (f"{r['improved_on_n_images']}/{len(ev['pairs'])}" if st else "—"),
             (f"{st['p_value']:.4f}" if st else "—"),
-            r["direction"] or f"({r['better_when']})",
+            r["better_when"] if st else "—",
         ])
     doc.table(["metric", "role", "baseline", "enhanced", "mean Δ", "better on",
-               "sign-test p", "direction"], rows)
+               "sign-test p", "better when"], rows)
     doc.add(
         "\"Better on\" counts the photos where the enhancement moved the metric in its better "
         "direction, and p comes from a sign test on that count. The last four rows are not "
@@ -1529,7 +1530,7 @@ def to_html(markdown: str) -> str:
     em { color: #6d6258; }
     blockquote { border-left: 3px solid #8c3a2f; margin: 1em 0; padding: .3em 1em;
                  background: #faf7f1; }
-    @media print { body { margin: 0; max-width: none; } h2 { page-break-after: avoid; }
+    @media print { body { margin: 0; max-width: none; } h2, h3 { page-break-after: avoid; }
                    table, img { page-break-inside: avoid; } }
     """
     return ("<!doctype html><html><head><meta charset='utf-8'>"

@@ -288,18 +288,18 @@ One thing differs from development: after the first evaluation we corrected the 
 
 The other measures are secondary: with seven metrics and six significance tests on 20 photos, one could look good by chance. The Gram distance uses VGG layers the objective does not use, but it is still the same network.
 
-| metric | role | baseline | enhanced | mean Δ | better on | sign-test p | direction |
+| metric | role | baseline | enhanced | mean Δ | better on | sign-test p | better when |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **clip_content_sim** | primary | 0.7686 | 0.7638 | -0.0048 | 10/20 | 1.0000 | higher is better (content preserved) |
-| **colour_emd_style** | primary | 0.0521 | 0.0675 | +0.0154 | 2/20 | 0.0004 | lower is better (palette matches the painting) |
-| ssim_content | search objective | 0.4941 | 0.5495 | +0.0554 | 17/20 | 0.0026 | higher is better (structure preserved) |
-| edge_iou_content | secondary | 0.1370 | 0.1547 | +0.0176 | 13/20 | 0.2632 | higher is better (edges preserved) |
-| clip_style_sim | secondary | 0.6281 | 0.6198 | -0.0084 | 8/20 | 0.5034 | higher is better (looks like the painting) |
-| gram_heldout_dist | secondary | 1.97e-07 | 1.99e-07 | +1.7e-09 | 10/20 | 1.0000 | lower is better (texture statistics match the painting) |
-| tv_ratio | reported only | 2.3260 | 2.3558 | +0.0298 | — | — | closer to the baseline's value is better; much larger means noisier |
-| content_loss | reported only | 0.0525 | 0.0622 | +0.0098 | — | — | (not a quality metric) |
-| style_loss | reported only | 1.03e-07 | 6.24e-08 | -4.1e-08 | — | — | (not a quality metric) |
-| search_objective_target_prob | search objective | 0.2105 | 0.2092 | -0.0012 | — | — | (not a quality metric) |
+| **clip_content_sim** | primary | 0.7686 | 0.7638 | -0.0048 | 10/20 | 1.0000 | higher |
+| **colour_emd_style** | primary | 0.0521 | 0.0675 | +0.0154 | 2/20 | 0.0004 | lower |
+| ssim_content | search objective | 0.4941 | 0.5495 | +0.0554 | 17/20 | 0.0026 | higher |
+| edge_iou_content | secondary | 0.1370 | 0.1547 | +0.0176 | 13/20 | 0.2632 | higher |
+| clip_style_sim | secondary | 0.6281 | 0.6198 | -0.0084 | 8/20 | 0.5034 | higher |
+| gram_heldout_dist | secondary | 1.97e-07 | 1.99e-07 | +1.7e-09 | 10/20 | 1.0000 | lower |
+| tv_ratio | reported only | 2.3260 | 2.3558 | +0.0298 | — | — | — |
+| content_loss | reported only | 0.0525 | 0.0622 | +0.0098 | — | — | — |
+| style_loss | reported only | 1.03e-07 | 6.24e-08 | -4.1e-08 | — | — | — |
+| target_prob | search objective | 0.2105 | 0.2092 | -0.0012 | — | — | — |
 
 "Better on" counts the photos where the enhancement moved the metric in its better direction, and p comes from a sign test on that count. The last four rows are not quality measures, so they have no count.
 
