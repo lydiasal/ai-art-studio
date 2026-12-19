@@ -7,21 +7,22 @@ Procedure (frozen before the final evaluation)
    a few multipliers, and the per-layer style weighting takes one of a few
    profiles (uniform / emphasise the early layers for fine brushwork /
    emphasise the deep layers for larger shapes).
-3. Each candidate is painted with a short *screening* run, scored, and the best
-   candidate is repainted at the baseline's full step count.
+3. Every candidate is painted at the baseline's full step count, scored, and the
+   best one is returned. There is no short screening run.
 4. The score is
-        J = log p(target painting | output)  -  lambda * content_distance_norm
-   where p comes from the Part-2 style classifier and `content_distance` is the
-   VGG conv4_2 distance to the content photo, normalised by the baseline's own
-   content distance so lambda is dimensionless and transfers across images.
-   The second term is what stops the search from destroying the photo just to
-   make the painting classifier happy.
+        J = log p(target painting | output)  +  mu * SSIM(output, content photo)
+   where p comes from the Part-2 style classifier and SSIM is computed on
+   brightness (`src/metrics_style.py`). The second term is what stops the search
+   from destroying the photo just to make the painting classifier happy.
 5. If anything fails, the baseline output is returned and `fallback_reason` says
    why, so the UI always gets an image.
 
 Nothing here looks at the image's identity, and no per-image manual choice is
-made: the candidate set, lambda, the screening budget and the tie-breaks are all
-fixed during development on the development content set.
+made: the candidate set, mu and the tie-breaks are all fixed during development on
+the development content set.
+
+The comments in this file were corrected after the final evaluation; the code was not
+changed.
 """
 from __future__ import annotations
 
@@ -68,16 +69,14 @@ class EnhancementPolicy:
     the signal the search needs: it makes "how much detail did this lose" relative
     to the image instead of absolute, so the same multiplier wins for every image
     and the per-image search degenerates into a global style-weight setting. That
-    is what happened — at every lambda the search picked the same multiplier for
-    all six development pairs. Replacing it with absolute SSIM against the content
-    photograph produces a genuine spread of per-image choices and doubles agreement
-    with a human pick of the best candidate (4/6 against a 1/3 chance rate).
+    is what happened at 4 of the 7 values of lambda we tried: the search picked the
+    same multiplier for all six development pairs. With absolute SSIM against the
+    content photograph it picks 3 different multipliers across those pairs.
 
     **There is no screening stage.** The first version painted candidates for a
     third of the steps, ranked them, and repainted the winner in full. Measured on
-    the development set, that short run agreed with the full run's winner on only
-    a third of the pairs, because a high style weight converges more slowly and an
-    early snapshot flatters the weaker candidates. Rather than keep a shortcut
+    the development set, that short run agreed with the full run's winner only about
+    half of the time, averaged over the values of lambda. Rather than keep a shortcut
     that does not predict what it is standing in for, every candidate is now
     painted at the full settings and the best one is returned directly. The cost is
     reported honestly as a multiple of the baseline.
@@ -158,7 +157,7 @@ class StylePolicy:
 
 
 # ----------------------------------------------------------------------
-# content distance used inside the objective
+# content and style distances (the final objective uses SSIM instead)
 # ----------------------------------------------------------------------
 
 def content_distance(transfer: StyleTransfer, output: torch.Tensor,

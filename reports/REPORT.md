@@ -273,7 +273,75 @@ The weight μ = 16 was set during development, and we did not record how it was 
 
 The 20 photos are our own, used with the consent of everyone shown.
 
-> **Not produced yet:** the final evaluation. Run `python -m src.run_eval20`.
+**This is our second photo set.** We first ran this evaluation on 9 December with 20 other photos. Then we noticed that 9 of them were phone screenshots with black bars, which were painted and scored too, and that two showed the same scene. So we replaced the set: 7 photos were kept, without the bars and with the same paintings, and 13 are new. We had already seen the first results, so the 7 kept photos are not fully unseen. All photos and pairs were fixed before painting, the method was not changed because of the first results, and all 20 were painted again, once. The first set gave: CLIP similarity to the photo, better on 10/20, p = 1.0000; colour distance to the painting, better on 2/20, p = 0.0004.
+
+**What was frozen.** The baseline, the style classifier, μ, the candidate set, the photos and the pairs were fixed before this run. `reports/FREEZE.json` holds a SHA-256 digest of 14 files with the time and the git commit. After the run we corrected comments in `src/enhance.py`; the code is identical. `python -m src.freeze_evidence --verify` therefore lists that one file as changed. The only thing that varies per image is which candidate the search picks, and that is automatic.
+
+One thing differs from development: after the first evaluation we corrected the border handling in our SSIM function, which moved mean SSIM by about 0.005. All results below use the corrected version, but μ was set with the old one and we did not set it again.
+
+**Content.** 20 personal photographs that were not used to train or tune any model or setting (see §2.2 for the choices they did influence). **Paintings.** 18 different paintings across the set (the assignment asks for at least 5). **Both methods** ran at the same resolution (384 px) and the same final step count (300).
+
+**Metrics.** The search maximises the classifier probability and SSIM, so neither is evidence of quality. We judge the result with two primary measures that the search never sees:
+
+* **content: CLIP similarity** between the output and the photo, from a network unrelated to VGG-19 and to the style classifier;
+* **style: colour distance** (earth-mover distance) between the output and the painting.
+
+The other measures are secondary: with seven metrics and six significance tests on 20 photos, one could look good by chance. The Gram distance uses VGG layers the objective does not use, but it is still the same network.
+
+| metric | role | baseline | enhanced | mean Δ | better on | sign-test p | direction |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **clip_content_sim** | primary | 0.7686 | 0.7638 | -0.0048 | 10/20 | 1.0000 | higher is better (content preserved) |
+| **colour_emd_style** | primary | 0.0521 | 0.0675 | +0.0154 | 2/20 | 0.0004 | lower is better (palette matches the painting) |
+| ssim_content | search objective | 0.4941 | 0.5495 | +0.0554 | 17/20 | 0.0026 | higher is better (structure preserved) |
+| edge_iou_content | secondary | 0.1370 | 0.1547 | +0.0176 | 13/20 | 0.2632 | higher is better (edges preserved) |
+| clip_style_sim | secondary | 0.6281 | 0.6198 | -0.0084 | 8/20 | 0.5034 | higher is better (looks like the painting) |
+| gram_heldout_dist | secondary | 1.97e-07 | 1.99e-07 | +1.7e-09 | 10/20 | 1.0000 | lower is better (texture statistics match the painting) |
+| tv_ratio | reported only | 2.3260 | 2.3558 | +0.0298 | — | — | closer to the baseline's value is better; much larger means noisier |
+| content_loss | reported only | 0.0525 | 0.0622 | +0.0098 | — | — | (not a quality metric) |
+| style_loss | reported only | 1.03e-07 | 6.24e-08 | -4.1e-08 | — | — | (not a quality metric) |
+| search_objective_target_prob | search objective | 0.2105 | 0.2092 | -0.0012 | — | — | (not a quality metric) |
+
+"Better on" counts the photos where the enhancement moved the metric in its better direction, and p comes from a sign test on that count. The last four rows are not quality measures, so they have no count.
+
+**Extra computation.** The baseline takes 49 s per photo and the enhancement 442 s, **9.0 times** as much, because it paints all 9 candidates at the full 300 steps. The whole set took 164 minutes on an Apple M5.
+
+| candidate chosen | images |
+| --- | --- |
+| coarsex0.25 | 9 |
+| coarsex4 | 5 |
+| coarsex1 | 2 |
+| finex4 | 2 |
+| uniformx4 | 1 |
+| finex0.25 | 1 |
+
+The search does not settle on one setting: it used six of the nine candidates and all three style strengths. But it picked the `coarse` layer profile on 16 of the 20 photos, which is our main explanation for the result (§2.6).
+
+
+### 2.6 Discussion — what the enhancement actually achieved
+
+**The enhancement did not improve the result.** On our two primary measures it shows no gain on content and is significantly worse on style, at nine times the computation.
+
+* **Content, no clear change.** CLIP similarity to the photo: 0.7686 → 0.7638, better on 10/20, p = 1.0000.
+* **Style, significantly worse.** Colour distance to the painting: 0.0521 → 0.0675, better on 2/20, p = 0.0004. On the 13 new photos alone it is worse on 12.
+* **Secondary measures, no significant change.** Edge agreement with the photo: 0.1370 → 0.1547, better on 13/20, p = 0.2632. CLIP similarity to the painting: 0.6281 → 0.6198, better on 8/20, p = 0.5034.
+
+We ran six sign tests, so we compare each p with 0.05 / 6 = 0.0083. The colour result stays significant. The only other one that does is SSIM, which is part of the search's own score.
+
+**Our explanation: the search gave up colour for structure.** It maximised `log p(target) + 16·SSIM`. This is the change by the layer profile it chose:
+
+| layer profile chosen | photos | mean change in colour distance | colour worse on | mean change in SSIM |
+| --- | --- | --- | --- | --- |
+| coarse | 16 | +0.0194 | 16/16 | +0.0667 |
+| fine | 3 | -0.0011 | 1/3 | +0.0215 |
+| uniform | 1 | +0.0007 | 1/1 | -0.0236 |
+
+The `coarse` profile lowers the weight of the first style layer to 0.25, from 1 in the baseline. That layer carries much of the colour, so less of the painting's palette comes through, while more of the photo's structure stays, which SSIM rewards. Our SSIM uses brightness only, so it cannot see the lost colour. Colour got worse on every photo where `coarse` was chosen. It got better on only two photos, both with `fine`, the profile that raises the first layer to 2.
+
+This fits the results but does not prove the cause. We did not repaint the same photos with the profile forced, and we did not test how much the style classifier itself relies on colour.
+
+**What we would do differently.** The warning was already in the development data: the same score picks `coarse` on 5 of the 6 development pairs, and the colour distance gets worse on all 5. We should have checked this before freezing. The fix is to add a colour term to the score, and then judge style with a different measure, or to drop the layer profiles. We did not try either, because the method was already frozen.
+
+**The search's own score is not evidence.** SSIM rose on 17 of 20 photos, but the classifier's probability of the target painting did not: 0.210 → 0.209, higher on 9 of 20. So the score went up mainly through SSIM. We report the enhancement as a negative result.
 
 
 ## Part 3 — Feature B, the Semantic Curator
@@ -380,7 +448,111 @@ The UI is the file supplied with the assignment, unmodified. All inference lives
 
 ## Visual appendix
 
-> **Not produced yet:** the visual appendix. Run `python -m src.run_eval20`.
+For each of the 20 final content photographs: the content image, the style reference, the baseline output and the classifier-enhanced output, side by side and at the same resolution.
+
+Positive Δ CLIP content is better; positive Δ colour distance is worse. Each Δ is the enhancement minus the baseline.
+
+The short note at the end of each caption is chosen by a fixed rule from these two numbers, not by looking at the images. In order: *better on both primary measures* if Δ CLIP content is above 0 and Δ colour distance below 0; *the trade-off* if Δ CLIP content is above 0.02 and Δ colour distance above 0; *worse on content* if Δ CLIP content is below −0.02; *content within ±0.02, worse on colour* if Δ CLIP content is within ±0.02 and Δ colour distance above 0; otherwise *content within ±0.02, colour not worse*.
+
+
+![1. content_01 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.027, Δ edge agreement +0.011, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.](figures/eval20/pair_01.jpg)
+
+*1. content_01 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.027, Δ edge agreement +0.011, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.*
+
+
+![2. content_02 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.052, Δ edge agreement +0.034, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.](figures/eval20/pair_02.jpg)
+
+*2. content_02 × cross-beach-at-cabasson — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.052, Δ edge agreement +0.034, Δ colour distance +0.023 — the trade-off: better on content, worse on colour.*
+
+
+![3. content_03 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (finex4). Δ CLIP content -0.043, Δ edge agreement -0.006, Δ colour distance -0.003 — worse on content by more than 0.02.](figures/eval20/pair_03.jpg)
+
+*3. content_03 × redon-still-life-with-flowers — content, style reference, baseline, enhanced (finex4). Δ CLIP content -0.043, Δ edge agreement -0.006, Δ colour distance -0.003 — worse on content by more than 0.02.*
+
+
+![4. content_04 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.083, Δ edge agreement -0.003, Δ colour distance +0.024 — worse on content by more than 0.02.](figures/eval20/pair_04.jpg)
+
+*4. content_04 × seurat-grande-jatte — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.083, Δ edge agreement -0.003, Δ colour distance +0.024 — worse on content by more than 0.02.*
+
+
+![5. content_05 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.043, Δ edge agreement -0.020, Δ colour distance +0.001 — worse on content by more than 0.02.](figures/eval20/pair_05.jpg)
+
+*5. content_05 × vangogh-la-berceuse — content, style reference, baseline, enhanced (uniformx4). Δ CLIP content -0.043, Δ edge agreement -0.020, Δ colour distance +0.001 — worse on content by more than 0.02.*
+
+
+![6. content_06 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.002, Δ edge agreement -0.002, Δ colour distance +0.023 — content within ±0.02, worse on colour.](figures/eval20/pair_06.jpg)
+
+*6. content_06 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.002, Δ edge agreement -0.002, Δ colour distance +0.023 — content within ±0.02, worse on colour.*
+
+
+![7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.024, Δ edge agreement +0.039, Δ colour distance +0.024 — the trade-off: better on content, worse on colour.](figures/eval20/pair_07.jpg)
+
+*7. content_07 × vangogh-fishing-in-spring — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.024, Δ edge agreement +0.039, Δ colour distance +0.024 — the trade-off: better on content, worse on colour.*
+
+
+![8. content_08 × lautrec-at-the-moulin-rouge — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.077, Δ edge agreement +0.053, Δ colour distance +0.019 — worse on content by more than 0.02.](figures/eval20/pair_08.jpg)
+
+*8. content_08 × lautrec-at-the-moulin-rouge — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.077, Δ edge agreement +0.053, Δ colour distance +0.019 — worse on content by more than 0.02.*
+
+
+![9. content_09 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.034, Δ edge agreement +0.044, Δ colour distance +0.027 — the trade-off: better on content, worse on colour.](figures/eval20/pair_09.jpg)
+
+*9. content_09 × signac-les-andelys — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.034, Δ edge agreement +0.044, Δ colour distance +0.027 — the trade-off: better on content, worse on colour.*
+
+
+![10. content_10 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.050, Δ edge agreement +0.033, Δ colour distance +0.027 — the trade-off: better on content, worse on colour.](figures/eval20/pair_10.jpg)
+
+*10. content_10 × vangogh-self-portrait-1887 — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.050, Δ edge agreement +0.033, Δ colour distance +0.027 — the trade-off: better on content, worse on colour.*
+
+
+![11. content_11 × cezanne-basket-of-apples — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.023, Δ edge agreement +0.004, Δ colour distance +0.006 — worse on content by more than 0.02.](figures/eval20/pair_11.jpg)
+
+*11. content_11 × cezanne-basket-of-apples — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.023, Δ edge agreement +0.004, Δ colour distance +0.006 — worse on content by more than 0.02.*
+
+
+![12. content_12 × cezanne-vase-of-tulips — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.011, Δ edge agreement -0.000, Δ colour distance +0.015 — content within ±0.02, worse on colour.](figures/eval20/pair_12.jpg)
+
+*12. content_12 × cezanne-vase-of-tulips — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.011, Δ edge agreement -0.000, Δ colour distance +0.015 — content within ±0.02, worse on colour.*
+
+
+![13. content_13 × vuillard-window-overlooking-the-woods — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.034, Δ edge agreement +0.035, Δ colour distance +0.008 — the trade-off: better on content, worse on colour.](figures/eval20/pair_13.jpg)
+
+*13. content_13 × vuillard-window-overlooking-the-woods — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.034, Δ edge agreement +0.035, Δ colour distance +0.008 — the trade-off: better on content, worse on colour.*
+
+
+![14. content_14 × lautrec-moulin-de-la-galette — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.009, Δ edge agreement -0.001, Δ colour distance +0.014 — content within ±0.02, worse on colour.](figures/eval20/pair_14.jpg)
+
+*14. content_14 × lautrec-moulin-de-la-galette — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.009, Δ edge agreement -0.001, Δ colour distance +0.014 — content within ±0.02, worse on colour.*
+
+
+![15. content_15 × vangogh-bedroom — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.003, Δ edge agreement +0.030, Δ colour distance +0.015 — content within ±0.02, worse on colour.](figures/eval20/pair_15.jpg)
+
+*15. content_15 × vangogh-bedroom — content, style reference, baseline, enhanced (coarsex1). Δ CLIP content +0.003, Δ edge agreement +0.030, Δ colour distance +0.015 — content within ±0.02, worse on colour.*
+
+
+![16. content_16 × vangogh-drinkers — content, style reference, baseline, enhanced (finex4). Δ CLIP content -0.020, Δ edge agreement +0.003, Δ colour distance -0.002 — content within ±0.02, colour not worse.](figures/eval20/pair_16.jpg)
+
+*16. content_16 × vangogh-drinkers — content, style reference, baseline, enhanced (finex4). Δ CLIP content -0.020, Δ edge agreement +0.003, Δ colour distance -0.002 — content within ±0.02, colour not worse.*
+
+
+![17. content_17 × seurat-bathers-study — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.001, Δ edge agreement +0.011, Δ colour distance +0.002 — content within ±0.02, worse on colour.](figures/eval20/pair_17.jpg)
+
+*17. content_17 × seurat-bathers-study — content, style reference, baseline, enhanced (finex0.25). Δ CLIP content +0.001, Δ edge agreement +0.011, Δ colour distance +0.002 — content within ±0.02, worse on colour.*
+
+
+![18. content_18 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.029, Δ edge agreement +0.035, Δ colour distance +0.045 — the trade-off: better on content, worse on colour.](figures/eval20/pair_18.jpg)
+
+*18. content_18 × vangogh-moulin-de-blute-fin — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content +0.029, Δ edge agreement +0.035, Δ colour distance +0.045 — the trade-off: better on content, worse on colour.*
+
+
+![19. content_19 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.042, Δ edge agreement -0.004, Δ colour distance +0.013 — worse on content by more than 0.02.](figures/eval20/pair_19.jpg)
+
+*19. content_19 × cezanne-bay-of-marseille — content, style reference, baseline, enhanced (coarsex4). Δ CLIP content -0.042, Δ edge agreement -0.004, Δ colour distance +0.013 — worse on content by more than 0.02.*
+
+
+![20. content_20 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.019, Δ edge agreement +0.057, Δ colour distance +0.006 — content within ±0.02, worse on colour.](figures/eval20/pair_20.jpg)
+
+*20. content_20 × vangogh-poets-garden — content, style reference, baseline, enhanced (coarsex0.25). Δ CLIP content -0.019, Δ edge agreement +0.057, Δ colour distance +0.006 — content within ±0.02, worse on colour.*
 
 
 ## References
