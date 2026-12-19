@@ -1,202 +1,202 @@
 [
   {
     "id": "content_01",
-    "file": "content_01.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.44 (1).jpeg",
-    "bytes": 197234,
+    "file": "content_01.jpg",
+    "original_name": "A01_car-street.jpg",
+    "bytes": 290933,
     "width": 945,
-    "height": 2048,
+    "height": 1652,
     "format": "JPEG",
-    "sha1": "9c486018d22b2eb027089f077d90a107fc2fe6bb"
+    "sha1": "5de4afa9b79598b48bcc961b25913dd2d4163733"
   },
   {
     "id": "content_02",
-    "file": "content_02.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.44.jpeg",
-    "bytes": 318558,
+    "file": "content_02.jpg",
+    "original_name": "A02_sunset.jpg",
+    "bytes": 115208,
     "width": 945,
-    "height": 2048,
+    "height": 703,
     "format": "JPEG",
-    "sha1": "30b03419186cbcadcad96bebd3bf3d911785c484"
+    "sha1": "d2299fcea8e8061764ff573c793ce2f191d04b9e"
   },
   {
     "id": "content_03",
-    "file": "content_03.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45 (1).jpeg",
-    "bytes": 147507,
+    "file": "content_03.jpg",
+    "original_name": "A03_flowers.jpg",
+    "bytes": 142392,
     "width": 945,
-    "height": 2048,
+    "height": 1235,
     "format": "JPEG",
-    "sha1": "2efc672382fc6307b63152bb3bfd11819ccee202"
+    "sha1": "9d513959d5c319f40a394606a3c2d22976df0342"
   },
   {
     "id": "content_04",
-    "file": "content_04.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45 (2).jpeg",
-    "bytes": 279717,
+    "file": "content_04.jpg",
+    "original_name": "A04_vineyard-person.jpg",
+    "bytes": 399066,
     "width": 945,
-    "height": 2048,
+    "height": 1647,
     "format": "JPEG",
-    "sha1": "598d53250b32a788b97891a03c6ba70b4bc53872"
+    "sha1": "b147a0f6ec778dd549cabcc16bc3f05a4ffdf293"
   },
   {
     "id": "content_05",
-    "file": "content_05.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45 (3).jpeg",
-    "bytes": 70096,
+    "file": "content_05.jpg",
+    "original_name": "A05_parrot.jpg",
+    "bytes": 236928,
     "width": 945,
-    "height": 2048,
+    "height": 1238,
     "format": "JPEG",
-    "sha1": "2dae0800d3a263f9cf592240eb4f8de06e45738d"
+    "sha1": "9f61c2e9205d8a2279830d8ff9b45f0c7154ad90"
   },
   {
     "id": "content_06",
-    "file": "content_06.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45 (4).jpeg",
-    "bytes": 382244,
+    "file": "content_06.jpg",
+    "original_name": "A06_dog.jpg",
+    "bytes": 130153,
     "width": 945,
-    "height": 2048,
+    "height": 532,
     "format": "JPEG",
-    "sha1": "d1ddb33b279b84c1163b5785cf2e84f20979533f"
+    "sha1": "e84ae8bc251f60ea7ec849abafe4111dcf87317c"
   },
   {
     "id": "content_07",
-    "file": "content_07.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45 (5).jpeg",
-    "bytes": 301672,
+    "file": "content_07.jpg",
+    "original_name": "A07_stream.jpg",
+    "bytes": 413250,
     "width": 945,
-    "height": 2048,
+    "height": 1242,
     "format": "JPEG",
-    "sha1": "78db88b161a313fe760f644c4d9c1dbe3d891376"
+    "sha1": "6295da2738badb4e930765ef73295d8392b04bae"
   },
   {
     "id": "content_08",
-    "file": "content_08.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.45.jpeg",
-    "bytes": 325628,
-    "width": 945,
-    "height": 2048,
+    "file": "content_08.jpg",
+    "original_name": "B01_cafe-people.jpg",
+    "bytes": 448774,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "71317a1e1dd8a380f782a3fe57aaee6ca1e3ebf8"
+    "sha1": "84da63867549e1b380311acf3641d85bb1efce97"
   },
   {
     "id": "content_09",
-    "file": "content_09.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.46 (1).jpeg",
-    "bytes": 81753,
-    "width": 945,
-    "height": 2048,
+    "file": "content_09.jpg",
+    "original_name": "B02_paris-street.jpg",
+    "bytes": 380419,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "f3d3f7312d7c87d1bf2d5002e5825e2f5d055555"
+    "sha1": "150f990411d5761e9200a0cacfda68236e6ac9f3"
   },
   {
     "id": "content_10",
-    "file": "content_10.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.46 (2).jpeg",
-    "bytes": 241759,
-    "width": 945,
-    "height": 2048,
+    "file": "content_10.jpg",
+    "original_name": "B03_cat.jpg",
+    "bytes": 425888,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "91a3f83c98c9674cf30330eeaea81a87f960a945"
+    "sha1": "ab834575e3e9865dbf734c1c4ff50266c135a823"
   },
   {
     "id": "content_11",
-    "file": "content_11.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.46 (3).jpeg",
-    "bytes": 91495,
-    "width": 945,
-    "height": 2048,
+    "file": "content_11.jpg",
+    "original_name": "B04_melon.jpg",
+    "bytes": 445030,
+    "width": 1721,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "a1a3b1e0515c2385dce6edcd0e45521b8a0b84e4"
+    "sha1": "b050c8e3975d70fe451e434f37019fccce6bf7d4"
   },
   {
     "id": "content_12",
-    "file": "content_12.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.46 (4).jpeg",
-    "bytes": 149689,
-    "width": 945,
-    "height": 2048,
+    "file": "content_12.jpg",
+    "original_name": "B05_cookies.jpg",
+    "bytes": 502494,
+    "width": 2000,
+    "height": 1500,
     "format": "JPEG",
-    "sha1": "a32650dff7f8446c8b98773671899471fadc60eb"
+    "sha1": "9a9e6f8ae98752dbb9b107d6542ec41e523917eb"
   },
   {
     "id": "content_13",
-    "file": "content_13.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.46.jpeg",
-    "bytes": 132182,
-    "width": 945,
-    "height": 2048,
+    "file": "content_13.jpg",
+    "original_name": "B06_forest.jpg",
+    "bytes": 417550,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "6c08cf144e6d557c5ca834253683603eceb2c4de"
+    "sha1": "ee42e68d748473fbcaa04d3090ec7c67395e00c8"
   },
   {
     "id": "content_14",
-    "file": "content_14.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (1).jpeg",
-    "bytes": 180165,
-    "width": 1290,
-    "height": 983,
+    "file": "content_14.jpg",
+    "original_name": "B07_grill-chef.jpg",
+    "bytes": 290249,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "f4a2af9f11f6a36a8cde3e1c8b5a571aadc3e9c4"
+    "sha1": "81a89f20da9f340d0398a83f771dd2f40c4ae54d"
   },
   {
     "id": "content_15",
-    "file": "content_15.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (2).jpeg",
-    "bytes": 90441,
-    "width": 945,
-    "height": 2048,
+    "file": "content_15.jpg",
+    "original_name": "C01_museum-interior.jpg",
+    "bytes": 325832,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "7827138371b060fac516f140e1a0d62dfce82c6d"
+    "sha1": "e3b9f1ab780592def53af36edbc52ccadb14a841"
   },
   {
     "id": "content_16",
-    "file": "content_16.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (3).jpeg",
-    "bytes": 99608,
-    "width": 704,
-    "height": 1525,
+    "file": "content_16.jpg",
+    "original_name": "C02_tour-group.jpg",
+    "bytes": 435123,
+    "width": 1326,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "35142c00acc5b17597434eb9efe296b6ed45a4a4"
+    "sha1": "6dfebb288e619c844a6d07e56cfc96bc302a1ae7"
   },
   {
     "id": "content_17",
-    "file": "content_17.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (4).jpeg",
-    "bytes": 255006,
-    "width": 1536,
-    "height": 2048,
+    "file": "content_17.jpg",
+    "original_name": "C03_sea-bathers.jpg",
+    "bytes": 498472,
+    "width": 2000,
+    "height": 1125,
     "format": "JPEG",
-    "sha1": "da84d6ed7ff9b872967d4de19378315b34544c98"
+    "sha1": "b49a350715637246c5595315e529bbbca595302a"
   },
   {
     "id": "content_18",
-    "file": "content_18.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (5).jpeg",
-    "bytes": 728833,
-    "width": 1536,
-    "height": 2048,
+    "file": "content_18.jpg",
+    "original_name": "C04_van.jpg",
+    "bytes": 445647,
+    "width": 2000,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "3c9a9fd51f1a7776b516c6ac106cf3ceb6895c75"
+    "sha1": "1fe04447088cdbfbc5e4d27609dd3d7b2f49984f"
   },
   {
     "id": "content_19",
-    "file": "content_19.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47 (6).jpeg",
-    "bytes": 82826,
-    "width": 1046,
-    "height": 632,
+    "file": "content_19.jpg",
+    "original_name": "C05_clouds.jpg",
+    "bytes": 153820,
+    "width": 2000,
+    "height": 1500,
     "format": "JPEG",
-    "sha1": "efc7a52de87f41902b686f69b52e78771364ad0a"
+    "sha1": "833e4fc23ac28f343b8e95f1078d4547412c81c5"
   },
   {
     "id": "content_20",
-    "file": "content_20.jpeg",
-    "original_name": "WhatsApp Image 2026-12-08 at 19.49.47.jpeg",
-    "bytes": 109510,
-    "width": 945,
-    "height": 2048,
+    "file": "content_20.jpg",
+    "original_name": "C06_dog-on-bench.jpg",
+    "bytes": 496723,
+    "width": 1500,
+    "height": 2000,
     "format": "JPEG",
-    "sha1": "f384b070e540e2daeb2bc04af4eac62e9c7bb4a9"
+    "sha1": "8aafaa40ba569c406013391f60ed9cc718d10b5e"
   }
 ]
