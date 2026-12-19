@@ -1,0 +1,190 @@
+{
+  "content": "content_14",
+  "style": "lautrec-moulin-de-la-galette.jpg",
+  "size": 384,
+  "steps": 300,
+  "baseline": {
+    "clip_content_sim": 0.6829208135604858,
+    "ssim_content": 0.3578629195690155,
+    "edge_iou_content": 0.13624141021810576,
+    "clip_style_sim": 0.7102967500686646,
+    "gram_heldout_dist": 1.5169905154266417e-07,
+    "colour_emd_style": 0.023714408558158092,
+    "tv_ratio": 3.098109641656565,
+    "seconds": 46.01512002944946,
+    "content_loss": 0.030983885750174522,
+    "style_loss": 2.895299466842971e-08,
+    "search_objective_target_prob": 0.1398230493068695
+  },
+  "enhanced": {
+    "clip_content_sim": 0.6736220121383667,
+    "ssim_content": 0.36631906032562256,
+    "edge_iou_content": 0.13500195541650373,
+    "clip_style_sim": 0.6644899249076843,
+    "gram_heldout_dist": 5.5958131905953223e-08,
+    "colour_emd_style": 0.03775291104735426,
+    "tv_ratio": 3.082126775271019,
+    "seconds": 431.13640880584717,
+    "content_loss": 0.07975879311561584,
+    "style_loss": 1.2622145106888638e-08,
+    "search_objective_target_prob": 0.3335950970649719,
+    "candidate": "coarsex4",
+    "trials": 9,
+    "style_weight": 4000000.0
+  },
+  "search_trace": [
+    {
+      "candidate": "uniformx1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.1398230493068695,
+      "photo_prob": 0.33078819513320923,
+      "ssim_content": 0.3578629195690155,
+      "content_loss": 0.030983885750174522,
+      "style_loss": 2.895299466842971e-08,
+      "objective": 3.758429123771385
+    },
+    {
+      "candidate": "finex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.11473826318979263,
+      "photo_prob": 0.36697882413864136,
+      "ssim_content": 0.337015837430954,
+      "content_loss": 0.026852238923311234,
+      "style_loss": 2.2269107446959424e-08,
+      "objective": 3.22715168205223
+    },
+    {
+      "candidate": "coarsex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.13201801478862762,
+      "photo_prob": 0.36205706000328064,
+      "ssim_content": 0.4012356400489807,
+      "content_loss": 0.03754818066954613,
+      "style_loss": 3.1099453678962163e-08,
+      "objective": 4.3949533507473895
+    },
+    {
+      "candidate": "uniformx0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.05783054977655411,
+      "photo_prob": 0.5644307136535645,
+      "ssim_content": 0.40902990102767944,
+      "content_loss": 0.014192751608788967,
+      "style_loss": 5.6597798447910463e-08,
+      "objective": 3.69424031635645
+    },
+    {
+      "candidate": "finex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.0561031810939312,
+      "photo_prob": 0.5403392910957336,
+      "ssim_content": 0.3878048062324524,
+      "content_loss": 0.013798749074339867,
+      "style_loss": 4.0917534249729215e-08,
+      "objective": 3.324314135649785
+    },
+    {
+      "candidate": "coarsex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.059039223939180374,
+      "photo_prob": 0.5836389660835266,
+      "ssim_content": 0.45436885952949524,
+      "content_loss": 0.015073366463184357,
+      "style_loss": 7.417479253035708e-08,
+      "objective": 4.440348509034033
+    },
+    {
+      "candidate": "uniformx4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.2847317159175873,
+      "photo_prob": 0.17043235898017883,
+      "ssim_content": 0.3207167088985443,
+      "content_loss": 0.07447832822799683,
+      "style_loss": 1.1139853484110063e-08,
+      "objective": 3.8752594526596775
+    },
+    {
+      "candidate": "finex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.31138017773628235,
+      "photo_prob": 0.16906312108039856,
+      "ssim_content": 0.30401885509490967,
+      "content_loss": 0.06554459780454636,
+      "style_loss": 9.841063963733632e-09,
+      "objective": 3.6975610045996405
+    },
+    {
+      "candidate": "coarsex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.3335950970649719,
+      "photo_prob": 0.18505047261714935,
+      "ssim_content": 0.36631906032562256,
+      "content_loss": 0.07975879311561584,
+      "style_loss": 1.2622145106888638e-08,
+      "objective": 4.763277659556967
+    }
+  ]
+}
