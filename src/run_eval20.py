@@ -41,31 +41,31 @@ FIG = ROOT / "reports" / "figures" / "eval20"
 RESULT = ROOT / "reports" / "eval20_results.json"
 PAIRS_DIR = ROOT / "reports" / "eval20_pairs"
 
-# The content -> painting assignment, fixed before the run. Eight different
+# The content -> painting assignment, fixed before the run. 18 different
 # paintings are used, which satisfies "at least 5 different style paintings",
 # and each subject family is paired with paintings of a related subject so the
 # comparison is not dominated by absurd pairings.
 ASSIGNMENT: dict[str, str] = {
-    "content_01": "vangogh-poets-garden.jpg",          # vineyard landscape
-    "content_02": "cezanne-bay-of-marseille.jpg",      # stone statue / architecture
-    "content_03": "vangogh-moulin-de-blute-fin.jpg",   # street from a car
-    "content_04": "vangogh-fishing-in-spring.jpg",     # green river
-    "content_05": "cross-beach-at-cabasson.jpg",       # beach sunset
-    "content_06": "signac-les-andelys.jpg",            # waterfall / turquoise water
-    "content_07": "vangogh-fishing-in-spring.jpg",     # rocky stream
-    "content_08": "cezanne-bay-of-marseille.jpg",      # stone alley with steps
-    "content_09": "redon-still-life-with-flowers.jpg",  # flowers in bottles
-    "content_10": "seurat-grande-jatte.jpg",           # person on a wooden dock
-    "content_11": "vangogh-moulin-de-blute-fin.jpg",   # storm clouds over a road
-    "content_12": "vangogh-la-berceuse.jpg",           # parrot on a table
-    "content_13": "seurat-grande-jatte.jpg",           # boulevard with people
-    "content_14": "vangogh-self-portrait-1887.jpg",    # person holding a cat
-    "content_15": "cross-beach-at-cabasson.jpg",       # sea with a surfer
-    "content_16": "vangogh-la-berceuse.jpg",           # parrot portrait (costume montage)
-    "content_17": "vangogh-la-berceuse.jpg",           # parrot perched on an arm
-    "content_18": "gauguin-te-raau-rahi.jpg",          # green river gorge
-    "content_19": "vangogh-self-portrait-1887.jpg",    # dog portrait
-    "content_20": "vangogh-self-portrait-1887.jpg",    # selfie
+    "content_01": "vangogh-moulin-de-blute-fin.jpg",             # car on a street
+    "content_02": "cross-beach-at-cabasson.jpg",                 # sunset
+    "content_03": "redon-still-life-with-flowers.jpg",           # flowers in bottles
+    "content_04": "seurat-grande-jatte.jpg",                     # person at a vineyard
+    "content_05": "vangogh-la-berceuse.jpg",                     # parrot on an arm
+    "content_06": "vangogh-self-portrait-1887.jpg",              # dog close up
+    "content_07": "vangogh-fishing-in-spring.jpg",               # rocky stream
+    "content_08": "lautrec-at-the-moulin-rouge.jpg",             # cafe at night
+    "content_09": "signac-les-andelys.jpg",                      # Paris street
+    "content_10": "vangogh-self-portrait-1887.jpg",              # cat close up
+    "content_11": "cezanne-basket-of-apples.jpg",                # melon on a board
+    "content_12": "cezanne-vase-of-tulips.jpg",                  # cookies
+    "content_13": "vuillard-window-overlooking-the-woods.jpg",   # forest
+    "content_14": "lautrec-moulin-de-la-galette.jpg",            # grill chef
+    "content_15": "vangogh-bedroom.jpg",                         # museum interior
+    "content_16": "vangogh-drinkers.jpg",                        # tour group
+    "content_17": "seurat-bathers-study.jpg",                    # people in the sea
+    "content_18": "vangogh-moulin-de-blute-fin.jpg",             # van on a street
+    "content_19": "cezanne-bay-of-marseille.jpg",                # clouds
+    "content_20": "vangogh-poets-garden.jpg",                    # dog on a bench
 }
 
 
