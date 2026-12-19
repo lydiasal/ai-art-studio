@@ -1,0 +1,190 @@
+{
+  "content": "content_09",
+  "style": "signac-les-andelys.jpg",
+  "size": 384,
+  "steps": 300,
+  "baseline": {
+    "clip_content_sim": 0.8263930082321167,
+    "ssim_content": 0.45245712995529175,
+    "edge_iou_content": 0.20968102548815024,
+    "clip_style_sim": 0.51951003074646,
+    "gram_heldout_dist": 2.1133668925976679e-07,
+    "colour_emd_style": 0.06121263773374371,
+    "tv_ratio": 1.5019581805083644,
+    "seconds": 46.825533866882324,
+    "content_loss": 0.039755359292030334,
+    "style_loss": 4.2414736611817716e-08,
+    "search_objective_target_prob": 0.09662686288356781
+  },
+  "enhanced": {
+    "clip_content_sim": 0.8603113889694214,
+    "ssim_content": 0.5463575124740601,
+    "edge_iou_content": 0.2533411026108532,
+    "clip_style_sim": 0.47047463059425354,
+    "gram_heldout_dist": 3.379611057674481e-07,
+    "colour_emd_style": 0.08817360490378383,
+    "tv_ratio": 1.5463412948271524,
+    "seconds": 425.219801902771,
+    "content_loss": 0.016978073865175247,
+    "style_loss": 9.96352440552073e-08,
+    "search_objective_target_prob": 0.06238904595375061,
+    "candidate": "coarsex0.25",
+    "trials": 9,
+    "style_weight": 250000.0
+  },
+  "search_trace": [
+    {
+      "candidate": "uniformx1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.09662686288356781,
+      "photo_prob": 0.3769212067127228,
+      "ssim_content": 0.45245712995529175,
+      "content_loss": 0.039755359292030334,
+      "style_loss": 4.2414736611817716e-08,
+      "objective": 4.902415586543729
+    },
+    {
+      "candidate": "finex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.0927271693944931,
+      "photo_prob": 0.40006956458091736,
+      "ssim_content": 0.4246678948402405,
+      "content_loss": 0.03657788410782814,
+      "style_loss": 3.511955171120462e-08,
+      "objective": 4.416592557567922
+    },
+    {
+      "candidate": "coarsex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.09147058427333832,
+      "photo_prob": 0.4423900544643402,
+      "ssim_content": 0.5055842399597168,
+      "content_loss": 0.0445280484855175,
+      "style_loss": 4.6491727800912486e-08,
+      "objective": 5.697609997616463
+    },
+    {
+      "candidate": "uniformx0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.050832051783800125,
+      "photo_prob": 0.5275031924247742,
+      "ssim_content": 0.5035364031791687,
+      "content_loss": 0.017277784645557404,
+      "style_loss": 8.135152995691897e-08,
+      "objective": 5.077354268135632
+    },
+    {
+      "candidate": "finex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.06422452628612518,
+      "photo_prob": 0.47547483444213867,
+      "ssim_content": 0.4771871268749237,
+      "content_loss": 0.016922160983085632,
+      "style_loss": 6.53136922323938e-08,
+      "objective": 4.889623918136811
+    },
+    {
+      "candidate": "coarsex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.06238904595375061,
+      "photo_prob": 0.5014092922210693,
+      "ssim_content": 0.5463575124740601,
+      "content_loss": 0.016978073865175247,
+      "style_loss": 9.96352440552073e-08,
+      "objective": 5.9673546349553
+    },
+    {
+      "candidate": "uniformx4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.16247329115867615,
+      "photo_prob": 0.3366832435131073,
+      "ssim_content": 0.4147113561630249,
+      "content_loss": 0.10216633975505829,
+      "style_loss": 1.9038420617789598e-08,
+      "objective": 4.818140045786668
+    },
+    {
+      "candidate": "finex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.15805456042289734,
+      "photo_prob": 0.33380013704299927,
+      "ssim_content": 0.3982681334018707,
+      "content_loss": 0.0913664922118187,
+      "style_loss": 1.9889036195763765e-08,
+      "objective": 4.527475147998094
+    },
+    {
+      "candidate": "coarsex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.16042444109916687,
+      "photo_prob": 0.33226510882377625,
+      "ssim_content": 0.46604123711586,
+      "content_loss": 0.10841488093137741,
+      "style_loss": 2.0435489744841107e-08,
+      "objective": 5.626727574625972
+    }
+  ]
+}
