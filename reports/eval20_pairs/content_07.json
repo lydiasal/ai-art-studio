@@ -1,0 +1,190 @@
+{
+  "content": "content_07",
+  "style": "vangogh-fishing-in-spring.jpg",
+  "size": 384,
+  "steps": 300,
+  "baseline": {
+    "clip_content_sim": 0.7054347991943359,
+    "ssim_content": 0.26827195286750793,
+    "edge_iou_content": 0.14287584694445354,
+    "clip_style_sim": 0.7346406579017639,
+    "gram_heldout_dist": 1.4864754149801485e-07,
+    "colour_emd_style": 0.03946875024661268,
+    "tv_ratio": 0.9963265895411393,
+    "seconds": 47.485116958618164,
+    "content_loss": 0.053005434572696686,
+    "style_loss": 4.252312990615792e-08,
+    "search_objective_target_prob": 0.4304688572883606
+  },
+  "enhanced": {
+    "clip_content_sim": 0.7289367914199829,
+    "ssim_content": 0.4291975498199463,
+    "edge_iou_content": 0.1818428322063484,
+    "clip_style_sim": 0.7457503080368042,
+    "gram_heldout_dist": 2.7690266235502747e-07,
+    "colour_emd_style": 0.06328499449351291,
+    "tv_ratio": 1.005635120304079,
+    "seconds": 434.43450903892517,
+    "content_loss": 0.019965259358286858,
+    "style_loss": 1.1417598244634064e-07,
+    "search_objective_target_prob": 0.3727884888648987,
+    "candidate": "coarsex0.25",
+    "trials": 9,
+    "style_weight": 250000.0
+  },
+  "search_trace": [
+    {
+      "candidate": "uniformx1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.4304688572883606,
+      "photo_prob": 0.04122084379196167,
+      "ssim_content": 0.26827195286750793,
+      "content_loss": 0.053005434572696686,
+      "style_loss": 4.252312990615792e-08,
+      "objective": 3.4494709473554668
+    },
+    {
+      "candidate": "finex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.4605763554573059,
+      "photo_prob": 0.02187718264758587,
+      "ssim_content": 0.209588423371315,
+      "content_loss": 0.04943785071372986,
+      "style_loss": 3.62563170597241e-08,
+      "objective": 2.5781381468057525
+    },
+    {
+      "candidate": "coarsex1",
+      "style_weight": 1000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.5457489490509033,
+      "photo_prob": 0.031779516488313675,
+      "ssim_content": 0.36664557456970215,
+      "content_loss": 0.05660286545753479,
+      "style_loss": 4.334695802299393e-08,
+      "objective": 5.260732983864372
+    },
+    {
+      "candidate": "uniformx0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.4062013626098633,
+      "photo_prob": 0.045346591621637344,
+      "ssim_content": 0.36584725975990295,
+      "content_loss": 0.019846582785248756,
+      "style_loss": 9.435990477868472e-08,
+      "objective": 4.95264988084642
+    },
+    {
+      "candidate": "finex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.462412029504776,
+      "photo_prob": 0.034251466393470764,
+      "ssim_content": 0.3101489245891571,
+      "content_loss": 0.020886605605483055,
+      "style_loss": 7.384257116882509e-08,
+      "objective": 4.191083846829151
+    },
+    {
+      "candidate": "coarsex0.25",
+      "style_weight": 250000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.3727884888648987,
+      "photo_prob": 0.07149472832679749,
+      "ssim_content": 0.4291975498199463,
+      "content_loss": 0.019965259358286858,
+      "style_loss": 1.1417598244634064e-07,
+      "objective": 5.880416722963401
+    },
+    {
+      "candidate": "uniformx4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 1.0,
+        "conv2_1": 1.0,
+        "conv3_1": 1.0,
+        "conv4_1": 1.0,
+        "conv5_1": 1.0
+      },
+      "target_prob": 0.5110931396484375,
+      "photo_prob": 0.016114484518766403,
+      "ssim_content": 0.2023724913597107,
+      "content_loss": 0.12769068777561188,
+      "style_loss": 1.4793503311238965e-08,
+      "objective": 2.566756425738614
+    },
+    {
+      "candidate": "finex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 2.0,
+        "conv2_1": 1.5,
+        "conv3_1": 1.0,
+        "conv4_1": 0.5,
+        "conv5_1": 0.25
+      },
+      "target_prob": 0.4829024374485016,
+      "photo_prob": 0.02720019780099392,
+      "ssim_content": 0.1540585309267044,
+      "content_loss": 0.12098029255867004,
+      "style_loss": 1.5508957673660007e-08,
+      "objective": 1.7369958562341556
+    },
+    {
+      "candidate": "coarsex4",
+      "style_weight": 4000000.0,
+      "style_layer_weights": {
+        "conv1_1": 0.25,
+        "conv2_1": 0.5,
+        "conv3_1": 1.0,
+        "conv4_1": 1.5,
+        "conv5_1": 2.0
+      },
+      "target_prob": 0.5872830152511597,
+      "photo_prob": 0.014259484596550465,
+      "ssim_content": 0.30479350686073303,
+      "content_loss": 0.12635299563407898,
+      "style_loss": 1.5010032328177658e-08,
+      "objective": 4.344447672843955
+    }
+  ]
+}
