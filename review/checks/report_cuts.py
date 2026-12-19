@@ -103,5 +103,59 @@ has("Only AP on `final` excludes zero, and with 10 intervals", "3.4 intervals")
 for s in ("4/C²", "reference picks", "always_accept", "part1_ood.png", "part2_enhancement_failures.png",
           "Adam's own weight decay", "Do the two splits disagree", "leak between train", "invariant to adding"):
     gone(s)
+# §2.5 and §2.6, recomputed from the 20 per-photo files (not from the summary)
+pairs = [json.loads(q.read_text()) for q in sorted((ROOT / "reports" / "eval20_pairs").glob("*.json"))]
+assert len(pairs) == 20
+dif = {k: [q["enhanced"][k] - q["baseline"][k] for q in pairs] for k in pairs[0]["baseline"]}
+mean = lambda side, k: sum(q[side][k] for q in pairs) / 20  # noqa: E731
+
+
+def sign_p(w, n):
+    return min(1, 2 * sum(math.comb(n, i) for i in range(max(w, n - w), n + 1)) / 2**n)
+
+
+pv = {}
+for k, sign, label in (("clip_content_sim", 1, "Content"), ("colour_emd_style", -1, "Style"),
+                       ("edge_iou_content", 1, "Edge"), ("clip_style_sim", 1, "CLIP style"),
+                       ("ssim_content", 1, None), ("gram_heldout_dist", -1, None)):
+    w = sum(sign * x > 0 for x in dif[k])
+    pv[k] = sign_p(w, sum(x != 0 for x in dif[k]))
+    if label:
+        has(f"{mean('baseline', k):.4f} → {mean('enhanced', k):.4f}, better on {w}/20, p = {pv[k]:.4f}", f"2.6 {label}")
+assert {k for k, v in pv.items() if v < .05 / len(pv)} == {"colour_emd_style", "ssim_content"}
+has(f"0.05 / {len(pv)} = {.05 / len(pv):.4f}", "2.6 corrected level; only colour and SSIM pass it")
+old = J("eval20_first_evaluation")["kept_photos_new_to_old"]
+nw = [d for q, d in zip(pairs, dif["colour_emd_style"]) if q["content"] not in old]
+has(f"On the {len(nw)} new photos alone it is worse on {sum(d > 0 for d in nw)}.", "2.6 new photos only")
+prof = [q["enhanced"]["candidate"].split("x")[0] for q in pairs]
+for name in set(prof):
+    c = [d for x, d in zip(prof, dif["colour_emd_style"]) if x == name]
+    m = [d for x, d in zip(prof, dif["ssim_content"]) if x == name]
+    has(f"| {name} | {len(c)} | {sum(c) / len(c):+.4f} | {sum(d > 0 for d in c)}/{len(c)} | {sum(m) / len(m):+.4f} |",
+        f"2.6 table, {name}")
+assert all(x == "fine" for x, d in zip(prof, dif["colour_emd_style"]) if d < 0)
+has("It got better on only two photos, both with `fine`", "2.6 colour improved")
+assert sum(d < 0 for d in dif["colour_emd_style"]) == 2
+dv = []
+for q in tu["pairs"]:
+    best = max(q["candidates"], key=lambda c: math.log(max(c["full_target_prob"], 1e-9)) + 16 * c["ssim_content"])
+    ref = next(c for c in q["candidates"] if c["candidate"] == "uniformx1")
+    dv.append((best["candidate"].split("x")[0], best["colour_emd_style"] > ref["colour_emd_style"]))
+nc = [w for n, w in dv if n == "coarse"]
+assert all(nc)
+has(f"picks `coarse` on {len(nc)} of the {len(dv)} development pairs, and the colour distance gets worse on all {len(nc)}",
+    "2.6 development warning")
+tpk = "search_objective_target_prob"
+has(f"{mean('baseline', tpk):.3f} → {mean('enhanced', tpk):.3f}, higher on {sum(x > 0 for x in dif[tpk])} of 20",
+    "2.6 classifier probability")
+has(f"SSIM rose on {sum(x > 0 for x in dif['ssim_content'])} of 20 photos", "2.6 SSIM")
+bs, es = mean("baseline", "seconds"), mean("enhanced", "seconds")
+has(f"{bs:.0f} s per photo and the enhancement {es:.0f} s, **{es / bs:.1f} times**", "2.5 time")
+cands = {q["enhanced"]["candidate"] for q in pairs}
+assert len(cands) == 6 and len({c.split("x")[1] for c in cands}) == 3
+has("it used six of the nine candidates and all three style strengths", "2.5 candidates")
+has("After the run we corrected comments in `src/enhance.py`; the code is identical", "2.5 enhance.py (see enhance_comments_only.py)")
+for s in ("measured trade-off", "The warning sign", "killed the first objective", "none of the obvious ones", "Stated as a lesson"):
+    gone(s)
 print("report cuts:", "PASS" if ok else "FAIL")
 sys.exit(0 if ok else 1)

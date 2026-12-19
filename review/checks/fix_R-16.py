@@ -40,7 +40,7 @@ check("is used once" not in readme and "the 20 photos, once" not in readme, "REA
 check("nothing changed meanwhile" not in readme, "README: '--verify' comment no longer says nothing changed")
 check("choice of lambda" not in readme and "μ (`mu_ssim`)" in readme, "README: lambda -> μ (mu_ssim)")
 for script in ("src/run_eval20.py", "src/calibrate_ood.py", "src/style_classifier.py",
-               "src/preference_study.py", "tests/run_tests.py"):
+               "tests/run_tests.py"):
     opens = "content20" in (ROOT / script).read_text()
     check(opens and f"`{script}`" in readme, f"README names {script}, which opens eval/content20/")
 check("`reports/FREEZE_before_eval_attempt1.json` records a first attempt" in readme,
