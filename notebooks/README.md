@@ -17,7 +17,7 @@ The mapping from the suggested notebook order to the modules that do the work:
 | `04_extension` | `src/calibrate_ood.py`, `src/analysis_part1.py` |
 | `05_style_transfer` | `src/nst.py`, `src/compare_optimizers.py`, `src/tune_style.py` |
 | `06_style_classifier` | `src/style_classifier.py`, `src/tune_enhance.py` |
-| `07_final_evaluation` | `src/run_eval20.py`, `src/preference_study.py` |
+| `07_final_evaluation` | `src/run_eval20.py` |
 | `08_feature_b` | `src/run_feature_b.py`, `src/analysis_part3.py` |
 
 The run order, from the repository root, is the same as in `../run_all.sh` and
@@ -59,7 +59,6 @@ python -m src.tune_enhance select                         # picks λ; compares w
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # the 20 photos, once
 python -m src.freeze_evidence --verify                    # nothing changed meanwhile
-python -m src.preference_study build                      # then rate, then: score
 
 # --- Part 3 -------------------------------------------------------------
 python -m src.run_feature_b                               # never rerun: refits curator.pt

@@ -2,7 +2,8 @@
 
 The first attempt screened candidates with a short run (100 of 300 steps) at the
 full resolution. Measured on the development set, that scheme picked the same
-winner as the full run on only a third of the pairs: a high style weight
+winner as the full run only about half the time (52% on average over the seven
+penalty weights tried): a high style weight
 converges more slowly, so an early snapshot systematically flatters the weaker
 candidates. Screening like that would have made the search's choices close to
 arbitrary.

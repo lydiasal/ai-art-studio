@@ -48,14 +48,13 @@ src/
   validate_screening.py    Part 2 evidence that no cheap screening stage works
   metrics_style.py         Part 2 image metrics (its SSIM is also used inside the search objective)
   run_eval20.py            Part 2 final evaluation on the 20 personal photos
-  preference_study.py      Part 2 blinded 2-rater preference study
   freeze_evidence.py       timestamps + digests of 14 files the eval depends on
   curator.py               Part 3 CLIP retrieval, ranking metrics, ranker fitting
   run_feature_b.py         Part 3 experiment: baseline vs improvement
   build_dev_content.py     builds the Part-2 development content set
   analysis_part1.py        McNemar, per-class deltas, ImageNet-overlap split
-  analysis_part3.py        bootstrap intervals + the tag-overlap confound check
-  build_figures.py         15 report figures, from the JSON results and saved test logits; the rest come from `compare_optimizers`, `tune_style`, `tune_enhance` and `run_eval20`
+  analysis_part3.py        bootstrap intervals for the Part 3 results
+  build_figures.py         figures from the JSON results and saved test logits (the report uses some of them); the style strips and the appendix come from `tune_style` and `run_eval20`
   build_report.py          assembles reports/REPORT.md and REPORT.html
   split_sheet.py           cuts wide comparison sheets up for close inspection
 eval/
@@ -118,7 +117,6 @@ python -m src.tune_enhance select                         # picks λ; compares w
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # paints and scores the 20 photos
 python -m src.freeze_evidence --verify                    # compares today's files with FREEZE.json
-python -m src.preference_study build                      # then rate, then: score
 
 # --- Part 3 -------------------------------------------------------------
 python -m src.run_feature_b                               # never rerun: refits curator.pt
@@ -143,20 +141,16 @@ improvement is compared "on held-out queries". Concretely:
   `src/calibrate_ood.py` runs the Part 1 analyzer on them after its score and
   threshold are fixed, and saves the scores in `reports/ood_calibration.json`
   (key `personal_photos`); `src/style_classifier.py` lists them only to check
-  that none is a training photo; `src/preference_study.py` builds the rating
-  sheets from them after the evaluation; `tests/run_tests.py` checks them
+  that none is a training photo; `tests/run_tests.py` checks them
   against the development photos and against a 40-photo sample of the style
-  classifier's photo sources. The evaluation ran more than once:
-  `reports/FREEZE_before_eval_attempt1.json` records a first attempt, and the
-  saved results come from a later run that reused its cached paintings. The
-  style-transfer baseline weight was chosen on the development photos; report
-  §2.4 states what the saved files show about the enhancement weight μ
-  (`mu_ssim`), and §2.2 lists three design choices that took the 20 photos into
-  account. With the real weights in
-  place, `python -m src.freeze_evidence --verify` currently reports three files
-  changed since `FREEZE.json` (`src/metrics_style.py`,
-  `src/run_eval20.py`, `student/checkpoints/ood.json`); all three match the
-  later record `FREEZE_after_review_fixes.json`.
+  classifier's photo sources. This is the second set of 20 photos. The first
+  was evaluated on 9 December and replaced on 19 December, because 9 of its
+  files had black screenshot bars and two showed the same scene; 7 of its photos
+  were kept. Report §2.5 explains this, and
+  `reports/eval20_first_evaluation.json` keeps the first results. The
+  style-transfer baseline weight was chosen on the development photos, and §2.4
+  states what is known about the enhancement weight μ (`mu_ssim`). §2.2 says
+  which choices took the first set into account.
 * **Part 1's test split** (3669 images) is never used for training or tuning.
   It is scored only after a model and its settings are fixed: once for each
   saved model, and by the open-set calibration script for §1.5. Optuna

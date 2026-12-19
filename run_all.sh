@@ -14,11 +14,9 @@
 # run unless you set ALLOW_RETRAIN=1. The sections that are safe to rerun are `report`
 # and `tests`.
 #
-# Two steps are done outside the script, and it does not wait for them:
+# One step is done outside the script, and it does not wait for it:
 #   * choosing the style weight by looking at reports/figures/style_grid/ (part2 stops
 #     only if student/checkpoints/style_policy.json does not exist yet)
-#   * filling in the blinded preference study ballots (part2 builds them; scoring is a
-#     separate command)
 set -euo pipefail
 cd "$(dirname "$0")"
 PY=./.venv/bin/python
@@ -113,9 +111,6 @@ NOTE
   step "Part 2 — verify nothing changed during the evaluation"
   $PY -m src.freeze_evidence --verify
 
-  step "Part 2 — build the blinded preference study"
-  $PY -m src.preference_study build
-  echo "  fill in reports/preference_study/ballots/*.csv, then: $PY -m src.preference_study score"
 fi
 
 if [[ "$SECTION" == "all" || "$SECTION" == "part3" ]]; then
