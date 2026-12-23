@@ -256,10 +256,13 @@ def main(checkpoint: str = "analyzer_final.pt") -> None:
     personal = sorted(p for p in EVAL20.glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
     personal_rows = []
     if personal:
-        sc = compute_scores(*logits_for(model, loader_for(ImageList(personal, size)), device))
-        for path, value in zip(personal, sc[best_score]):
-            personal_rows.append({"file": path.name, "score": float(value),
-                                  "rejected": bool(value < best_thr)})
+        breed, species = logits_for(model, loader_for(ImageList(personal, size)), device)
+        sc = compute_scores(breed, species)
+        for i, (path, value) in enumerate(zip(personal, sc[best_score])):
+            row = {"file": path.name, "score": float(value), "rejected": bool(value < best_thr)}
+            if species is not None:  # what the species head says, also for rejected photos
+                row["species_head"] = data_pets.SPECIES_NAMES[int(species[i].argmax())]
+            personal_rows.append(row)
         n_rej = sum(1 for r in personal_rows if r["rejected"])
         print(f"\n20 personal photos: {n_rej}/{len(personal_rows)} "
               f"rejected as non-pet")

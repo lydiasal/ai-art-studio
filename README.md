@@ -117,7 +117,8 @@ python -m src.tune_enhance select                         # picks λ; compares w
 python -m src.freeze_evidence                             # digests, before the 20 photos
 python -m src.run_eval20                                  # paints and scores the 20 photos
 python -m src.freeze_evidence --verify                    # compares today's files with FREEZE.json
-# (it lists src/enhance.py: after the evaluation only comments in it were corrected)
+# (it lists src/enhance.py, src/style_classifier.py and src/metrics_style.py: after the
+#  evaluation only comments and one descriptive string in them were corrected)
 
 # --- Part 3 -------------------------------------------------------------
 python -m src.run_feature_b                               # never rerun: refits curator.pt

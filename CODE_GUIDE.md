@@ -949,7 +949,7 @@ $$
 
 ### Known stale comments in frozen files
 
-These files are in the FREEZE records (or are frozen data), so even a comment edit would change their fingerprint. Their wrong text stays, and this table gives the correct statement.
+These files are in the FREEZE records (or are frozen data), so even a comment edit would change their fingerprint. Their wrong text stays unless the row says it was corrected, and this table gives the correct statement.
 
 | Where | What it says | What is true |
 |---|---|---|
@@ -957,9 +957,9 @@ These files are in the FREEZE records (or are frozen data), so even a comment ed
 | `enhance.py:51–54` | Narrower multipliers (half and double) "produced candidates that were hard to tell apart on the development set". | No saved run with 0.5 or 2 exists, so the repo has no evidence for this. |
 | `enhance.py:73–74` | Absolute SSIM is said to double agreement with the reference picks of the best candidate (4/6 against a 1/3 chance rate). | 4 of 6 is agreement on the multiplier only; on the exact candidate it is 0 of 6. The report calls them the reference picks in `reports/human_candidate_picks.json` and states the result as a limitation (R-03). |
 | `enhance.py:79` | The short run "agreed with the full run's winner on only a third of the pairs". | `reports/enhance_tuning.json` → `screening_validity`: top-1 agreement ranges from 1/6 to 5/6 (mean 0.52) over the 7 λ values. |
-| `style_classifier.py:19–25` | A crop takes the split of the tile its centre is in, "so no validation crop region was ever trained on". | Crops are 18–45% of the painting's side and tiles 25%, so training crops centred next to a validation tile overlap it. The same split also chose the best epoch, so the validation accuracy is optimistic (R-14). |
-| `style_classifier.py:27–28`, and `:280` (the `negatives` text saved in `reports/style_classifier.json`) | The photograph class is Pet training images plus "Part-2 development photos". | The code (lines 81–120) takes 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes, and skips the development photos by their Places365 index. If `data/places365` was missing at training time, it silently used Pets only (lines 105–106); the saved files do not record which, and the report states this as a limitation (R-14). |
-| `metrics_style.py:1–8` | "Every metric here is deliberately disjoint from the objective." | Not SSIM: `ssim()` is inside the final objective (`enhance.py:218`, `245–247`). The other metrics are outside it. |
+| `style_classifier.py:19–25` | A crop takes the split of the tile its centre is in, "so no validation crop region was ever trained on". | **Corrected on 23 December 2026.** Crops are 18–45% of the painting's side and tiles 25%, so training crops centred next to a validation tile overlap it. The same split also chose the best epoch, so the validation accuracy is optimistic (R-14). |
+| `style_classifier.py:27–28`, and `:280` (the `negatives` text saved in `reports/style_classifier.json`) | The photograph class is Pet training images plus "Part-2 development photos". | **Corrected on 23 December 2026.** (The saved JSON keeps the old text.) The code (lines 81–120) takes 600 Oxford-IIIT Pet training images and 600 Places365 validation scenes, and skips the development photos by their Places365 index. If `data/places365` was missing at training time, it silently used Pets only (lines 105–106); the saved files do not record which, and the report states this as a limitation (R-14). |
+| `metrics_style.py:1–8` | "Every metric here is deliberately disjoint from the objective." | **Corrected on 23 December 2026.** Not SSIM: `ssim()` is inside the final objective (`enhance.py:218`, `245–247`). The other metrics are outside it. |
 | `metrics_style.py:78` | SSIM is said to be implemented directly because scikit-image is not allowed. | scikit-image is in the course environment file. SSIM is implemented directly by choice (R-46). |
 | `run_eval20.py:44–45` | "Eight different paintings are used." | `ASSIGNMENT` uses 11 different paintings (still at least 5). |
 | `nst.py:52–55` | The aspect cap exists because "most of the evaluation photographs are 945x2048". | True (15 of the 20, `eval/content20_manifest.json`). But it shows that the 1.6 cap was set with the final photos' format in mind, one of the choices that took them into account (R-06). |

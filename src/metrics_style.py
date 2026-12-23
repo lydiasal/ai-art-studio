@@ -1,11 +1,11 @@
-"""Part 2 evaluation metrics that sit OUTSIDE the search objective.
+"""Part 2 evaluation metrics, all but SSIM OUTSIDE the search objective.
 
-The enhancement's search objective is built from VGG-19 conv4_2 (content), Gram
-matrices at conv1_1/2_1/3_1/4_1/5_1 (style), and a style-classifier probability.
-Reporting those same quantities back as "quality" would only prove that the
-search optimised its own objective, which the assignment explicitly warns
-against ("Higher classifier confidence alone does not demonstrate better style
-transfer"). So every metric here is deliberately disjoint from the objective:
+Style transfer optimises VGG-19 conv4_2 (content) and Gram matrices at conv1_1 to
+conv5_1 (style). The search then maximises a style-classifier probability plus
+SSIM. Reporting those same quantities back as "quality" would only prove that the
+search optimised its own objective, which the assignment warns against. So every
+metric here is outside both, except ssim_content, which the report labels as a
+search score and does not use as evidence of quality:
 
   content preservation
     * clip_content_sim  — CLIP image-image cosine(output, content photo).

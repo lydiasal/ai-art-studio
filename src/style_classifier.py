@@ -22,11 +22,11 @@ There are only 20 paintings, so crops of the same painting could trivially leak
 between train and validation. Each painting is therefore divided into a 4x4 grid
 of tiles; 13 tiles per painting feed training crops and 3 feed validation crops,
 chosen once with a fixed seed. A crop belongs to the split of the tile its
-centre falls in, so no validation crop region was ever trained on.
+centre falls in, so training crops can still overlap the validation tiles.
 
-The photograph class uses Oxford-IIIT Pet *training* images and the Part-2
-development content photos. **The 20 personal evaluation photos are never used
-here** — that is asserted at build time.
+The photograph class uses Oxford-IIIT Pet *training* images, plus Places365 scenes
+when that dataset is present. **The Part-2 development photos and the 20 personal
+evaluation photos are never used here** — that is asserted at build time.
 """
 from __future__ import annotations
 
@@ -277,7 +277,7 @@ def train(epochs: int = 6, batch_size: int = 48, lr: float = 1e-3,
     result = {"best": best, "history": history, "classes": classes,
               "minutes": (time.time() - t0) / 60,
               "task": "21-way: which of the 20 gallery paintings is this patch from, or is it a photograph",
-              "negatives": "Oxford-IIIT Pet training images + Part-2 development photos; the 20 evaluation photos are excluded by assertion"}
+              "negatives": "Oxford-IIIT Pet training images, plus Places365 scenes when present; development and evaluation photos are excluded by assertion"}
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(result, indent=2))
     if run is not None:
