@@ -32,3 +32,7 @@ reports/preference_study_attempt1/
 # Raw weights from other tools
 *.pth
 *.ckpt
+
+# These show the 20 personal photos, so they stay off git
+reports/figures/eval20/
+reports/REPORT.pdf
