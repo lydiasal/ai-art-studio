@@ -62,7 +62,7 @@ def main() -> None:
             "clip_model": "ViT-B-32-quickgelu / openai (pretrained, never fine-tuned)",
             "gallery_size": len(gallery),
             "splits": {"dev": len(dev), "test": len(test), "final": len(final)},
-            "judgments": "graded 2/1/0, written by hand from the paintings before any "
+            "judgments": "graded 2/1/0, written from the paintings before any "
                          "model was run on them",
             "selection_rule": "5-fold cross-validated nDCG@5 within the dev split",
             "features": list(FEATURE_NAMES),

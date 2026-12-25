@@ -55,7 +55,7 @@ DEV_PAIRS: list[tuple[str, str]] = [
 LAMBDA_GRID: tuple[float, ...] = (0.0, 0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 CONTENT_TOLERANCE = 0.01
 SHEETS = ROOT / "reports" / "figures" / "candidate_sheets"
-HUMAN_PICKS = ROOT / "reports" / "human_candidate_picks.json"
+REFERENCE_PICKS = ROOT / "reports" / "human_candidate_picks.json"
 
 
 def _refuse_to_overwrite(force: bool) -> None:
@@ -94,7 +94,7 @@ def spearman(a: list[float], b: list[float]) -> float:
 def _candidate_sheet(stem: str, style_file: str, content: Image.Image,
                      style: Image.Image, images: dict[str, Image.Image],
                      order: list[str]) -> None:
-    """One labelled sheet per development pair, for the human pick used to choose lambda."""
+    """One labelled sheet per development pair, for the reference pick used to choose lambda."""
     from PIL import ImageDraw
 
     SHEETS.mkdir(parents=True, exist_ok=True)
@@ -119,7 +119,7 @@ def select_lambda(data: dict) -> dict:
     Two criteria, both outside the search objective:
       * metric criterion — the largest mean CLIP style similarity among lambdas whose
         mean CLIP content similarity stays within CONTENT_TOLERANCE of the baseline's;
-      * human criterion — agreement between the automatic pick and a human pick of the
+      * reference criterion — agreement between the automatic pick and a reference pick of the
         best of the nine candidates per development pair, when those picks exist in
         reports/human_candidate_picks.json. The assignment explicitly sanctions tuning
         by visual inspection on the development set, so this is the cleanest
@@ -127,8 +127,8 @@ def select_lambda(data: dict) -> dict:
     """
     pairs = data["pairs"]
     baseline_name = "uniformx1"
-    human = json.loads(HUMAN_PICKS.read_text()) if HUMAN_PICKS.is_file() else {}
-    human_picks = human.get("picks", {})
+    reference = json.loads(REFERENCE_PICKS.read_text()) if REFERENCE_PICKS.is_file() else {}
+    reference_picks = reference.get("picks", {})
 
     rows = {}
     for lam in LAMBDA_GRID:
@@ -148,9 +148,9 @@ def select_lambda(data: dict) -> dict:
             base_c.append(base["clip_content_sim"])
             base_s.append(base["clip_style_sim"])
             key = f"{pair['content']}__{Path(pair['style']).stem}"
-            if key in human_picks:
+            if key in reference_picks:
                 judged += 1
-                agree += int(human_picks[key] == pick["candidate"])
+                agree += int(reference_picks[key] == pick["candidate"])
         rows[f"{lam}"] = {
             "picks": picks,
             "mean_clip_content_sim": float(np.mean(clip_c)),
@@ -160,8 +160,8 @@ def select_lambda(data: dict) -> dict:
             "delta_clip_content_vs_baseline": float(np.mean(clip_c) - np.mean(base_c)),
             "delta_clip_style_vs_baseline": float(np.mean(clip_s) - np.mean(base_s)),
             "non_baseline_picks": int(sum(1 for p in picks if p != baseline_name)),
-            "human_agreement": (agree / judged) if judged else None,
-            "human_judged_pairs": judged,
+            "reference_agreement": (agree / judged) if judged else None,
+            "reference_judged_pairs": judged,
         }
 
     eligible = {k: v for k, v in rows.items()
@@ -170,16 +170,16 @@ def select_lambda(data: dict) -> dict:
         chosen = max(rows, key=lambda k: rows[k]["delta_clip_content_vs_baseline"])
         rule = ("no lambda stayed within the content tolerance, so the one preserving "
                 "content best was taken")
-    elif human_picks:
-        best_agreement = max(v["human_agreement"] or 0.0 for v in eligible.values())
+    elif reference_picks:
+        best_agreement = max(v["reference_agreement"] or 0.0 for v in eligible.values())
         tied = [k for k, v in eligible.items()
-                if (v["human_agreement"] or 0.0) >= best_agreement - 1e-9]
-        # Among lambdas tied on human agreement, prefer the middle of the tied range,
+                if (v["reference_agreement"] or 0.0) >= best_agreement - 1e-9]
+        # Among lambdas tied on reference agreement, prefer the middle of the tied range,
         # so the choice is not perched on the edge of a cliff.
         tied_sorted = sorted(tied, key=float)
         chosen = tied_sorted[len(tied_sorted) // 2]
-        rule = (f"highest agreement with the human pick of the best candidate "
-                f"({best_agreement:.0%} on {eligible[chosen]['human_judged_pairs']} dev pairs) "
+        rule = (f"highest agreement with the reference pick of the best candidate "
+                f"({best_agreement:.0%} on {eligible[chosen]['reference_judged_pairs']} dev pairs) "
                 f"among lambdas whose mean CLIP content similarity stays within "
                 f"{CONTENT_TOLERANCE} of the baseline's; ties broken by taking the middle "
                 f"of the tied range")
@@ -187,10 +187,10 @@ def select_lambda(data: dict) -> dict:
         chosen = max(eligible, key=lambda k: eligible[k]["delta_clip_style_vs_baseline"])
         rule = (f"largest mean CLIP style similarity among lambdas whose mean CLIP content "
                 f"similarity is within {CONTENT_TOLERANCE} of the baseline's "
-                f"(no human picks were available)")
+                f"(no reference picks were available)")
     return {"lambda_selection": rows, "chosen_lambda": float(chosen),
             "selection_rule": rule,
-            "human_picks_used": bool(human_picks)}
+            "reference_picks_used": bool(reference_picks)}
 
 
 def main(steps: int, size: int, screen_steps: int, style_weight: float,
@@ -276,7 +276,7 @@ def main(steps: int, size: int, screen_steps: int, style_weight: float,
             "baseline_style_weight": style_weight, "baseline_content_weight": content_weight,
             "candidates": [n for n, _ in candidates],
             "lambda_grid": list(LAMBDA_GRID),
-            "note": "lambda is selected with CLIP similarities and a human pick of the best "
+            "note": "lambda is selected with CLIP similarities and a reference pick of the best "
                     "candidate, neither of which is part of the search objective, so the "
                     "choice is not circular",
             "candidate_sheets": str(SHEETS.relative_to(ROOT)),
@@ -293,11 +293,11 @@ def main(steps: int, size: int, screen_steps: int, style_weight: float,
 def _report(data: dict) -> None:
     print()
     for lam, v in data["lambda_selection"].items():
-        agree = v["human_agreement"]
+        agree = v["reference_agreement"]
         print(f"lambda={lam:<5} Δclip_content={v['delta_clip_content_vs_baseline']:+.4f} "
               f"Δclip_style={v['delta_clip_style_vs_baseline']:+.4f} "
               f"non-baseline picks {v['non_baseline_picks']}/{len(v['picks'])}"
-              + (f" human agreement {agree:.0%}" if agree is not None else ""))
+              + (f" reference agreement {agree:.0%}" if agree is not None else ""))
     chosen = str(data["chosen_lambda"])
     print(f"\nCHOSEN lambda = {data['chosen_lambda']:g}")
     print(f"  rule: {data['selection_rule']}")
@@ -306,7 +306,7 @@ def _report(data: dict) -> None:
         print(f"  screening validity: rank rho "
               f"{s['mean_spearman_screen_vs_full']:+.3f}, top-1 agreement "
               f"{s['top1_agreement']:.0%}")
-    print(f"  candidate sheets for the human pick: {SHEETS}")
+    print(f"  candidate sheets for the reference pick: {SHEETS}")
     print(f"wrote {OUT}")
 
 
